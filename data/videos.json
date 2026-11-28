@@ -1,5 +1,19 @@
 [
  {
+  "id": "Mcn7StHN0Rs",
+  "title": "CISA Complete Course Part 2: Domains 4–5 | All 33 Lessons + Practice Questions (6+ Hours)",
+  "date": "2026-11-28",
+  "description": "CISA Complete Course, Part 2 of 2: Domains 4–5 in one video. All 33 lessons from the free CISA Complete Study Guide, with 3 exam-style practice questions in every lesson and the traps explained.\n\nPart 1 covers Domains 1–3; find it in the course playlist below.\n\nPrefer one domain at a time?\n▶️ Domain",
+  "thumb": "https://i.ytimg.com/vi/Mcn7StHN0Rs/hqdefault.jpg"
+ },
+ {
+  "id": "odxVaifqbDI",
+  "title": "CISA Complete Course Part 1: Domains 1–3 | All 32 Lessons + Practice Questions (6+ Hours)",
+  "date": "2026-11-28",
+  "description": "CISA Complete Course, Part 1 of 2: Domains 1–3 in one video. All 32 lessons from the free CISA Complete Study Guide, with 3 exam-style practice questions in every lesson and the traps explained.\n\nPart 2 covers Domains 4–5; find it in the course playlist below.\n\nPrefer one domain at a time?\n▶️ Domain",
+  "thumb": "https://i.ytimg.com/vi/odxVaifqbDI/hqdefault.jpg"
+ },
+ {
   "id": "Omz8Dk-gPrA",
   "title": "CISA Domain 5 Full Course: Protection of Information Assets | All 16 Lessons (3+ Hours)",
   "date": "2026-11-28",
@@ -21,13 +35,6 @@
   "thumb": "https://i.ytimg.com/vi/OJXLhhnxtUI/hqdefault.jpg"
  },
  {
-  "id": "iY9ArLaDCPg",
-  "title": "Turn AI Into Your Patient 24/7 Personal Tutor | AI for Common People",
-  "date": "2026-11-28",
-  "description": "Have you ever wanted to understand a tough topic, practice a new language, or help your kids with their school homework, but felt stuck because you didn't have someone patient to walk you through it?\n\nIn Episode 6 of AI for Common People from MirakX, learn how to turn any free AI app into a patient,",
-  "thumb": "https://i.ytimg.com/vi/iY9ArLaDCPg/hqdefault.jpg"
- },
- {
   "id": "dvBppusQ7mo",
   "title": "CISA Domain 2 Full Course: Governance and Management of IT | All 12 Lessons (2+ Hours)",
   "date": "2026-11-27",
@@ -42,25 +49,11 @@
   "thumb": "https://i.ytimg.com/vi/Lwa25PTlb9A/hqdefault.jpg"
  },
  {
-  "id": "1vLyQZB3xn8",
-  "title": "Use AI as Your Daily Life Organizer (Meals, Trips & Busy Schedules)",
-  "date": "2026-11-26",
-  "description": "Most of our daily stress doesn't come from big emergencies. It comes from a hundred tiny decisions — figuring out what to cook for dinner every night, planning a family trip without forgetting anything, or organizing a busy week.\n\nIn Episode 4 of AI for Common People from MirakX, turn a free AI app ",
-  "thumb": "https://i.ytimg.com/vi/1vLyQZB3xn8/hqdefault.jpg"
- },
- {
-  "id": "dQcN__Ez0uU",
-  "title": "What Is a .MD File? Complete Beginner's Guide | MirakX",
-  "date": "2026-11-25",
-  "description": "You keep seeing files ending in .md — in AI tools, on GitHub, in your downloads. What are they?\n\nIn this beginner friendly explainer from MirakX, you will learn exactly what a .MD file is, what it contains, and how to open and make one yourself. We cover what Markdown means, the five marks you will ",
-  "thumb": "https://i.ytimg.com/vi/dQcN__Ez0uU/hqdefault.jpg"
- },
- {
-  "id": "4Q0aQpGGK40",
-  "title": "Understand Any Bill, Contract, or Report in Seconds | AI for Common People",
-  "date": "2026-11-25",
-  "description": "Stared at a confusing electricity bill, a ten-page rental agreement, or a medical lab report full of complicated words — and wished someone would just explain it in plain English?\n\nIn Episode 3 of AI for Common People from MirakX, put the 3-part formula from Episode 2 to work on everyday paperwork. ",
-  "thumb": "https://i.ytimg.com/vi/4Q0aQpGGK40/hqdefault.jpg"
+  "id": "ja0M5fWhpug",
+  "title": "Muse Hijacked by One Webpage, Nvidia Faces SEC Probe | MirakX Daily Brief",
+  "date": "2026-11-22",
+  "description": "Welcome to the daily brief from the world of AI, technology, cyber, and around the world. Here are today's briefs.\n\nA lab test showed one malicious webpage could hijack Meta's Muse assistant, steal its private chats and memories, and take over its cloud machine. Researchers at NebuSec demonstrated t",
+  "thumb": "https://i.ytimg.com/vi/ja0M5fWhpug/hqdefault.jpg"
  },
  {
   "id": "mnnJP_5NbTg",
@@ -68,6 +61,13 @@
   "date": "2026-11-20",
   "description": "The complete CISA Domain 1 (Information System Auditing Process) in one video: all 11 lessons from the free CISA Complete Study Guide, with 3 exam-style practice questions in every lesson and the traps explained.\n\nUse the chapters to jump to any section, or watch the lessons one by one in the course",
   "thumb": "https://i.ytimg.com/vi/mnnJP_5NbTg/hqdefault.jpg"
+ },
+ {
+  "id": "ZOAAXygNJpM",
+  "title": "FBI Warns AI Hackers Hit Admin in 3 Hours, Gemini 4 Neon Lands | MirakX Daily Brief",
+  "date": "2026-11-20",
+  "description": "The FBI warns an AI tool called ARTEX lets hackers break in at machine speed, reaching admin access in under three hours. Barracuda says attackers walked through ten of its cloud accounts on a vendor key nobody retired.\n\nGoogle launched Gemini 4 Neon, a faster frontier model for coding and science, ",
+  "thumb": "https://i.ytimg.com/vi/ZOAAXygNJpM/hqdefault.jpg"
  },
  {
   "id": "AdW1zCpA63c",
@@ -124,13 +124,6 @@
   "date": "2026-11-13",
   "description": "Microsoft 365 went down worldwide on Thursday, and the outage spread to 74 countries within an hour. Outlook, Teams, Copilot, OneDrive and SharePoint all went down. Microsoft says it was not a cyberattack — a core server process became overwhelmed, servers failed health checks and dropped capacity. ",
   "thumb": "https://i.ytimg.com/vi/M21irMRTWn4/hqdefault.jpg"
- },
- {
-  "id": "Cb5Ya3jR_g8",
-  "title": "CISA Domain 1.6: Audit Testing & Sampling, Compliance vs Substantive, Discovery, PPS | Full Lesson",
-  "date": "2026-11-11",
-  "description": "🧪 CISA Domain 1, Section 1.6 in full: how an audit test turns an objective into evidence, and how sampling lets you conclude about a whole population.\n\n🔍 Compliance vs substantive testing, and direction of testing\n🎲 Population, frame, statistical and nonstatistical sampling\n🔢 Attribute vs variable s",
-  "thumb": "https://i.ytimg.com/vi/Cb5Ya3jR_g8/hqdefault.jpg"
  },
  {
   "id": "Cb5Ya3jR_g8",
