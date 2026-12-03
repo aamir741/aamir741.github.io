@@ -9,7 +9,7 @@
   var SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
   var dlg = document.getElementById("bookdlg");
   if (!dlg) return;
-  var BOOK = dlg.dataset.book || "cisa", ICAP = BOOK !== "cisa", user = null;
+  var DEFAULT = dlg.dataset.book || "cisa", BOOK = DEFAULT, ICAP = BOOK !== "cisa", user = null;
   if (dlg.dataset.page) PAGE = dlg.dataset.page;
   var form = document.getElementById("bkform"), msg = document.getElementById("bkmsg"), btn = form.querySelector("button[type=submit]"), label = btn.textContent;
   var src = form.elements.source, other = document.getElementById("bkother"), gbtn = document.getElementById("bkgoogle"), idToken = null;
@@ -20,6 +20,22 @@
       .then(function (j) { if (j.error) throw new Error(j.error.message || "Something went wrong. Please try again."); return j.result; });
   }
   function track(type) { call("bookEvent", { type: type, book: BOOK }).catch(function () { }); }
+  // "cisamock" reuses the CISA form: only the wording changes (the CISA study guide is the default)
+  var copy = { h: document.querySelector("#bkintro h2"), p: document.querySelector("#bkintro p"), img: document.querySelector("#bkintro img"),
+    sh: document.querySelector("#bksent h2"), sp: document.querySelector("#bksent p"), v: document.getElementById("bkverified") };
+  var orig = { h: copy.h.textContent, p: copy.p.textContent, sh: copy.sh.textContent, sp: copy.sp.innerHTML, v: copy.v.textContent, img: copy.img.getAttribute("src") };
+  function setBook(b) {
+    BOOK = b;
+    var m = b === "cisamock";
+    copy.h.textContent = m ? "Get your free CISA Mock Exam 1" : orig.h;
+    copy.p.textContent = m ? "Enter your details, or continue with Google, and we'll email the mock exam PDF to you straight away." : orig.p;
+    copy.img.setAttribute("src", m ? "/assets/cisa-mock-exam-1-cover.jpg" : orig.img);
+    copy.sh.textContent = m ? "The mock exam is on its way" : orig.sh;
+    copy.sp.innerHTML = m ? "Thank you for your interest! We've emailed the <b>CISA Mock Exam 1</b> (PDF) to <b data-email></b>." : orig.sp;
+    copy.v.textContent = m ? orig.v.replace("the book", "the mock exam") : orig.v;
+    label = m ? "Send me the mock exam" : "Send me the book";
+    btn.textContent = label;
+  }
   function show(id) {
     ["bkform", "bksent"].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
     document.getElementById("bkintro").hidden = id !== "bkform";
@@ -42,6 +58,7 @@
   document.querySelectorAll("a[data-book]").forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();
+      if (!ICAP) setBook(a.dataset.book || DEFAULT);
       track("formOpen");
       show("bkform");
     });
@@ -85,19 +102,19 @@
     if (!src.value) { msg.textContent = "Please tell us how you heard about the book."; return; }
     var prep = form.querySelector("input[name=certprepx]:checked");
     var utm = ["utm_source", "utm_medium", "utm_campaign"].map(function (k) { return q.get(k); }).filter(Boolean).join(" / ");
-    msg.textContent = ""; btn.disabled = true; btn.textContent = "Sending the book…";
+    msg.textContent = ""; btn.disabled = true; btn.textContent = "Sending…";
     call("bookLead", {
-      idToken: idToken, name: f.name.value, email: f.email.value, phone: f.phone.value, source: src.value, sourceOther: f.sourceOther.value,
+      book: BOOK, idToken: idToken, name: f.name.value, email: f.email.value, phone: f.phone.value, source: src.value, sourceOther: f.sourceOther.value,
       certprepx: prep ? prep.value : "", liveSessions: f.liveSessions.checked, updates: f.updates.checked,
       website: f.website.value, utm: utm, referrer: document.referrer
     }).then(function (r) {
-      btn.disabled = false; btn.textContent = "Send me the book";
+      btn.disabled = false; btn.textContent = label;
       document.querySelector("#bksent [data-email]").textContent = r.email || f.email.value.trim();
       document.getElementById("bkagain").hidden = !r.again;
       show("bksent");
     }, function (err) {
       msg.textContent = /fetch|network/i.test(err.message) ? "We couldn't reach the server. Please check your connection and try again." : err.message;
-      btn.disabled = false; btn.textContent = "Send me the book";
+      btn.disabled = false; btn.textContent = label;
     });
   });
 
