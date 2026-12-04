@@ -20,7 +20,7 @@
       [9, "Bank reconciliations"], [10, "Preparation of financial statements"]] },
     "icap-prc2": { name: "ICAP PRC-2 Quantitative Analysis for Business", short: "PRC-2", prc: true, chapters: [
       [1, "Linear and quadratic equations"], [2, "Coordinate system and its application"], [3, "Mathematical progression"],
-      [4, "Linear programming"], [5, "Financial mathematics"], [6, "Discounted cash flows"], [7, "Data: collection and representation"],
+      [4, "Linear programming"], [5, "Financial mathematics"], [6, "Discounted cash flows"], [7, "Data collection and representation"],
       [8, "Statistical measures of data"], [9, "Indices"], [10, "Correlation and regression"], [11, "Probability concepts"],
       [12, "Probability distributions"]] },
     "icap-prc3": { name: "ICAP PRC-3 Business and Economic Insights", short: "PRC-3", prc: true, chapters: [
