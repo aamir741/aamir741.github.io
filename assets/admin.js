@@ -34,7 +34,7 @@
 
   firebase.initializeApp(CONFIG);
   var auth = firebase.auth(), db = firebase.firestore(), fns = firebase.app().functions("asia-south1");
-  var app = document.getElementById("app"), me = null, role = null;
+  var app = document.getElementById("app"), me = null, role = null, MYSUBS = [];   // MYSUBS: subjects this staff member may see
   var subject = SUBJECTS[localStorage.getItem("mxaSubject")] ? localStorage.getItem("mxaSubject") : Object.keys(SUBJECTS)[0];
   var DS = {}, D = null;   // loaded exam-prep data per subject; D = the current subject's
   var REQ = null;          // access requests across all subjects
@@ -42,10 +42,10 @@
   var BOOKS = [
     { key: "cisa", name: "CISA Study Guide", page: "mirakx.com/learn/cisa" },
     { key: "cisamock", name: "CISA Mock Exam 1", page: "mirakx.com/learn/cisa" },
-    { key: "caf3", name: "CAF-3 Study Guide", page: "mirakx.com/learn/icap/caf3", icap: true },
-    { key: "prc1", name: "PRC-1 Revision Notes", page: "mirakx.com/learn/icap/prc1", icap: true },
-    { key: "prc2", name: "PRC-2 Revision Notes", page: "mirakx.com/learn/icap/prc2", icap: true },
-    { key: "prc3", name: "PRC-3 Revision Notes", page: "mirakx.com/learn/icap/prc3", icap: true }];
+    { key: "caf3", name: "CAF-3 Study Guide", page: "mirakx.com/learn/icap/caf3", icap: true, subject: "icap-caf3-dsr" },
+    { key: "prc1", name: "PRC-1 Revision Notes", page: "mirakx.com/learn/icap/prc1", icap: true, subject: "icap-prc1" },
+    { key: "prc2", name: "PRC-2 Revision Notes", page: "mirakx.com/learn/icap/prc2", icap: true, subject: "icap-prc2" },
+    { key: "prc3", name: "PRC-3 Revision Notes", page: "mirakx.com/learn/icap/prc3", icap: true, subject: "icap-prc3" }];
   var BK = {}; BOOKS.forEach(function (b) { BK[b.key] = b; });
   var bookFilter = "";   // "" = all books
 
@@ -103,8 +103,15 @@
     me = u.email.toLowerCase();
     $("#who").innerHTML = esc(me) + ' <button class="btn" id="out">Sign out</button>';
     $("#out").onclick = function () { auth.signOut(); };
-    db.collection("admins").limit(1).get().then(function () {   // rules let only owner/helpers read this
-      role = OWNERS.indexOf(me) >= 0 ? "owner" : "helper";
+    var isOwner = OWNERS.indexOf(me) >= 0;
+    (isOwner ? Promise.resolve(null) : db.collection("admins").doc(me).get()).then(function (doc) {   // rules: a helper reads only their own entry
+      if (!isOwner && !doc.exists) return signInScreen(me + " does not have admin access.");
+      role = isOwner ? "owner" : "helper";
+      MYSUBS = isOwner ? Object.keys(SUBJECTS) : (doc.data().subjects || []).filter(function (k) { return SUBJECTS[k]; });
+      if (!MYSUBS.length) return signInScreen("No subjects have been given to " + me + " yet. Ask the owner to tick your subjects.");
+      if (MYSUBS.indexOf(subject) < 0) subject = MYSUBS[0];
+      if (!isOwner) BOOKS = BOOKS.filter(function (b) { return b.subject && MYSUBS.indexOf(b.subject) >= 0; });   // helpers: their papers' books only
+      subjEl.innerHTML = MYSUBS.map(function (k) { return '<button data-s="' + k + '">' + SUBJECTS[k].short + "</button>"; }).join("");
       document.querySelectorAll("[data-owner]").forEach(function (a) { a.hidden = role !== "owner"; });
       document.getElementById("mainnav").hidden = false;
       route();
@@ -114,7 +121,6 @@
   });
 
   var subjEl = document.getElementById("subj");
-  subjEl.innerHTML = Object.keys(SUBJECTS).map(function (k) { return '<button data-s="' + k + '">' + SUBJECTS[k].short + "</button>"; }).join("");
   subjEl.onclick = function (e) {
     var k = e.target.dataset && e.target.dataset.s;
     if (!k || k === subject) return;
@@ -125,19 +131,26 @@
 
   // ---------------------------------------------------------------- data
   function all(q) { return q.get().then(function (s) { return s.docs.map(function (d) { var x = d.data(); x._id = d.id; return x; }); }); }
+  // helpers may read only the profiles of students enrolled in their subjects, one document at a time
+  function usersOf(s) {
+    return all(db.collection("enrollments").where("subject", "==", s)).then(function (ens) {
+      return Promise.all(ens.map(function (e) { return db.collection("users").doc(e.email).get().then(function (d) { var x = d.data() || {}; x._id = d.id; return x; }, function () { return { _id: e.email }; }); }));
+    });
+  }
   function loadAll() {
     app.innerHTML = '<p class="mxa-msg">Loading data…</p>';
     var s = subject;
     return Promise.all([
       all(db.collection("enrollments").where("subject", "==", s)),
-      all(db.collection("users")),
+      role === "owner" ? all(db.collection("users")) : usersOf(s),
       all(db.collection("attempts").where("subject", "==", s).orderBy("t", "desc").limit(3000)),
       all(db.collection("gradings").where("subject", "==", s)),
       all(db.collection("assignments").where("subject", "==", s)),
       all(db.collection("submissions").where("subject", "==", s)),
       role === "owner" ? all(db.collection("admins")) : Promise.resolve([]),
       all(db.collection("bookLeads").where("subject", "==", s)),
-      all(db.collection("enrollments").where("access", "==", "requested"))
+      Promise.all(MYSUBS.map(function (k) { return all(db.collection("enrollments").where("subject", "==", k).where("access", "==", "requested")); }))
+        .then(function (a) { return [].concat.apply([], a); })
     ]).then(function (r) {
       var users = {};
       r[1].forEach(function (u) { users[u._id] = u; });
@@ -220,7 +233,9 @@
   var B = null;
   function loadBooks() {
     app.innerHTML = '<p class="mxa-msg">Loading book data…</p>';
-    Promise.all([all(db.collection("bookLeads")), all(db.collection("bookStats")), all(db.collection("bookFeedback")).catch(function () { return []; })]).then(function (r) {
+    var leads = role === "owner" ? all(db.collection("bookLeads")) : Promise.all(MYSUBS.map(function (k) { return all(db.collection("bookLeads").where("subject", "==", k)); }))
+      .then(function (a) { return [].concat.apply([], a); });
+    Promise.all([leads, all(db.collection("bookStats")), role === "owner" ? all(db.collection("bookFeedback")).catch(function () { return []; }) : Promise.resolve([])]).then(function (r) {
       B = { leads: r[0].filter(function (l) { return BK[bookOf(l)] && TEST_EMAILS.indexOf(l.email) < 0; }).sort(function (a, b) { return (ts(b.lastAt) || 0) - (ts(a.lastAt) || 0); }), stats: r[1],
         feedback: r[2].sort(function (a, b) { return (ts(b.at) || 0) - (ts(a.at) || 0); }) };
       route();
@@ -644,16 +659,33 @@
 
   // ---------------------------------------------------------------- helpers (owner)
   function helpers() {
-    app.innerHTML = '<h2>Helpers</h2><div class="card"><p class="muted">Helpers can approve, reject, revoke or block access, see students and reports, and review AI marks. ' +
-      "Only you can create mocks and manage helpers.</p><div class=\"tools\" style=\"margin-top:12px\"><input type=\"email\" id=\"he\" placeholder=\"helper's Google email\">" +
-      '<button class="btn primary" id="hadd">Add helper</button><span id="hres"></span></div><table><tr><th>Email</th><th>Role</th><th></th></tr>' +
-      OWNERS.map(function (o) { return "<tr><td>" + esc(o) + "</td><td>owner</td><td></td></tr>"; }).join("") +
-      D.admins.map(function (a) { return "<tr><td>" + esc(a._id) + "</td><td>" + esc(a.role) + '</td><td><button class="btn red" data-rm="' + esc(a._id) + '">Remove</button></td></tr>'; }).join("") +
-      "</table></div>";
-    $("#hadd").onclick = function () {
-      var e = $("#he").value.trim();
-      call("setAdmin", { email: e, role: "helper" }).then(reload, function (er) { $("#hres").innerHTML = '<span class="err">' + esc(er.message) + "</span>"; });
+    var ticks = function (name, have) {
+      return Object.keys(SUBJECTS).map(function (k) { return '<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" name="' + name + '" value="' + k + '"' +
+        (have.indexOf(k) >= 0 ? " checked" : "") + "> " + SUBJECTS[k].short + "</label>"; }).join("");
     };
+    var picked = function (name) { return [].map.call(app.querySelectorAll('input[name="' + name + '"]:checked'), function (c) { return c.value; }); };
+    app.innerHTML = '<h2>Helpers</h2><div class="card"><p class="muted">A helper sees and works only in the subjects you tick: approve or block access, see students ' +
+      "and reports, review AI marks and message mock students, and resend those papers' books. Only you can create mocks and manage helpers.</p>" +
+      '<div class="tools" style="margin-top:12px;flex-wrap:wrap"><input type="email" id="he" placeholder="helper\'s Google email"><span>' + ticks("hnew", []) + "</span>" +
+      '<button class="btn primary" id="hadd">Add helper</button><span id="hres"></span></div><table><tr><th>Email</th><th>Subjects</th><th></th></tr>' +
+      OWNERS.map(function (o) { return "<tr><td>" + esc(o) + "</td><td>owner: all subjects</td><td></td></tr>"; }).join("") +
+      D.admins.map(function (a, i) {
+        var has = a.subjects || [];
+        return "<tr><td>" + esc(a._id) + "</td><td>" + (has.length ? "" : '<span class="err">No subjects yet: tick to give access</span><br>') + ticks("h" + i, has) +
+          ' <button class="btn" data-save="' + i + '">Save</button></td><td><button class="btn red" data-rm="' + esc(a._id) + '">Remove</button></td></tr>';
+      }).join("") + "</table></div>";
+    $("#hadd").onclick = function () {
+      var e = $("#he").value.trim(), subs = picked("hnew");
+      if (!subs.length) return ($("#hres").innerHTML = '<span class="err">Tick at least one subject.</span>');
+      call("setAdmin", { email: e, role: "helper", subjects: subs }).then(reload, function (er) { $("#hres").innerHTML = '<span class="err">' + esc(er.message) + "</span>"; });
+    };
+    app.querySelectorAll("[data-save]").forEach(function (b) {
+      b.onclick = function () {
+        var a = D.admins[+b.dataset.save], subs = picked("h" + b.dataset.save);
+        if (!subs.length) return alertBox("Tick at least one subject, or press Remove.");
+        call("setAdmin", { email: a._id, role: "helper", subjects: subs }).then(reload, function (er) { alertBox(er.message); });
+      };
+    });
     app.querySelectorAll("[data-rm]").forEach(function (b) {
       b.onclick = function () { if (confirmBox("Remove " + b.dataset.rm + " as a helper?")) call("setAdmin", { email: b.dataset.rm, role: null }).then(reload, function (er) { alertBox(er.message); }); };
     });

@@ -370,3 +370,5 @@ nav.top .dd ul li.m2 a{font-size:14px;padding:7px 12px}
 .fbk-msg{margin:0;color:#B42318}
 .fbk-msg.ok{color:#256B1E}
 @media (max-width:600px){.fbk-row{grid-template-columns:1fr}}
+/* Free books panel: one PRC tile with the three notes covers fanned */
+.fo-fan{position:relative;height:64px}.fo-fan img{position:absolute;top:2px;width:38px;height:auto}.fo-fan img:nth-child(1){left:-14px;transform:perspective(500px) rotateY(24deg) rotate(-8deg)}.fo-fan img:nth-child(2){left:0;z-index:1;transform:perspective(500px) rotateY(24deg)}.fo-fan img:nth-child(3){left:14px;z-index:2;transform:perspective(500px) rotateY(24deg) rotate(8deg)}
