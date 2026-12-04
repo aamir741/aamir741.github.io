@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 120 640 290" width="640" height="290" font-family="Segoe UI, Arial, sans-serif"><rect y="120" width="640" height="290" fill="#fff"/>
+<defs>
+<marker id="a1b2433" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b2433"/></marker>
+<marker id="ac0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+<marker id="a0f7a4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f7a4a"/></marker>
+</defs>
+<rect x="30" y="140" width="150" height="90" rx="8" fill="#f4f6fa" stroke="#1b2433" stroke-width="2"/><text x="105.0" y="190.0" text-anchor="middle" font-size="16" font-weight="700" fill="#1b2433">Households</text>
+<rect x="460" y="140" width="150" height="90" rx="8" fill="#f4f6fa" stroke="#1b2433" stroke-width="2"/><text x="535.0" y="190.0" text-anchor="middle" font-size="16" font-weight="700" fill="#1b2433">Firms</text>
+<line x1="460" y1="170" x2="182" y2="170" stroke="#1b2433" stroke-width="2.4"  marker-end="url(#a1b2433)"/>
+<text x="320" y="160" text-anchor="middle" font-size="13"  fill="#1b2433">Factor incomes: wages, rent, interest, profit</text>
+<line x1="180" y1="205" x2="458" y2="205" stroke="#1b2433" stroke-width="2.4"  marker-end="url(#a1b2433)"/>
+<text x="320" y="228" text-anchor="middle" font-size="13"  fill="#1b2433">Spending on goods and services (C)</text>
+<line x1="105" y1="232" x2="105" y2="298" stroke="#c0392b" stroke-width="2.4"  marker-end="url(#ac0392b)"/>
+<text x="113" y="268" text-anchor="start" font-size="13"  fill="#c0392b">S, T, M leak out</text>
+<rect x="30" y="300" width="220" height="80" rx="8" fill="#f4f6fa" stroke="#c0392b" stroke-width="2"/><text x="140.0" y="324.0" text-anchor="middle" font-size="16" font-weight="700" fill="#c0392b">LEAKAGES</text><text x="140.0" y="350.0" text-anchor="middle" font-size="13" fill="#1b2433">Saving S, taxes T,</text><text x="140.0" y="367.0" text-anchor="middle" font-size="13" fill="#1b2433">imports M</text>
+<rect x="390" y="300" width="220" height="80" rx="8" fill="#f4f6fa" stroke="#0f7a4a" stroke-width="2"/><text x="500.0" y="324.0" text-anchor="middle" font-size="16" font-weight="700" fill="#0f7a4a">INJECTIONS</text><text x="500.0" y="350.0" text-anchor="middle" font-size="13" fill="#1b2433">Investment I, govt spending G,</text><text x="500.0" y="367.0" text-anchor="middle" font-size="13" fill="#1b2433">exports X</text>
+<line x1="252" y1="340" x2="388" y2="340" stroke="#1b2433" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#a1b2433)"/>
+<text x="320" y="330" text-anchor="middle" font-size="12"  fill="#1b2433">equal at equilibrium</text>
+<line x1="535" y1="298" x2="535" y2="232" stroke="#0f7a4a" stroke-width="2.4"  marker-end="url(#a0f7a4a)"/>
+<text x="527" y="268" text-anchor="end" font-size="13"  fill="#0f7a4a">I, G, X flow in</text>
+<text x="320" y="400" text-anchor="middle" font-size="12"  fill="#1b2433">Saving goes to banks, taxes to the government, imports to the rest of the world.</text>
+</svg>

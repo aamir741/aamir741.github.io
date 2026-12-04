@@ -9,7 +9,7 @@
   "use strict";
   var LETTERS = "ABCDEF", SEC_PER_Q = 90;
   // Per-subject settings from the page's data-cfg (JSON); the defaults are CAF-3 DSR.
-  var REG_OPT = false, VIDEO = "", BASE = "/learn/icap/caf3/", NAME = "CAF-3 DSR", KP = "caf3:", NCH = 17, PATTERN = null, SBL = "Written", FS_CHS = [10], FS_NAME = "financial-statement";
+  var TABLES = "", REG_OPT = false, VIDEO = "", BASE = "/learn/icap/caf3/", NAME = "CAF-3 DSR", KP = "caf3:", NCH = 17, PATTERN = null, SBL = "Written", FS_CHS = [10], FS_NAME = "financial-statement";
 
   // ---------------------------------------------------------------- helpers
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -27,8 +27,17 @@
   function prep(q) {
     var order = shuffle(q.options.map(function (o, i) { return i; })), multi = Array.isArray(q.answer);
     return { id: q.id, q: q.q, explain: q.explain, opts: order.map(function (i) { return q.options[i]; }), multi: multi,
-      answer: multi ? q.answer.map(function (a) { return order.indexOf(a); }).sort() : order.indexOf(q.answer), chosen: multi ? [] : null };
+      answer: multi ? q.answer.map(function (a) { return order.indexOf(a); }).sort() : order.indexOf(q.answer), chosen: multi ? [] : null,
+      table: q.table, figure: q.figure, figureAlt: q.figureAlt, marks: q.marks, part: q.part };
   }
+  // A question's data table and diagram, shown under its stem.
+  function extras(q) {
+    return (q.table ? table(q.table) : "") +
+      (q.figure ? '<img class="qz-fig" src="' + esc(q.figure) + '" alt="' + esc(q.figureAlt || "Diagram for this question") + '" loading="lazy">' : "");
+  }
+  // "Which TWO…" items have exactly two answers; other multi-answer items are "select all that apply".
+  function multiNote(q) { return q.answer.length === 2 ? "Select TWO" : "Select all that apply"; }
+  function marksTag(q) { return q.marks ? ' <span class="qz-marks">(' + q.marks + " marks)</span>" : ""; }
   function isRight(x) {
     return x.multi ? x.chosen.length === x.answer.length && x.answer.every(function (a) { return x.chosen.indexOf(a) >= 0; }) : x.chosen === x.answer;
   }
@@ -368,10 +377,11 @@
       var answered = st.qs.filter(isDone);
       var correct = answered.filter(isRight).length;
       var html = '<div class="qz-card"><div class="qz-top"><span>' + (opts.label ? opts.label + " · " : "") + "Question <b>" + (st.i + 1) + "</b> of " + n + "</span>" +
+        (TABLES ? '<a class="qz-tables" href="' + TABLES + '" target="_blank" rel="noopener">📊 Maths tables</a>' : "") +
         (learn ? '<span class="qz-score">Score ' + correct + "/" + answered.length + "</span>"
           : '<span class="qz-timer">⏱ ' + clock(opts.seconds - (Date.now() - st.started) / 1000) + "</span>") +
         '</div><div class="qz-bar"><i style="width:' + ((learn ? st.i + (done ? 1 : 0) : answered.length) / n * 100) + '%"></i></div>' +
-        '<p class="qz-q">' + esc(q.q) + '</p>' + (q.table ? table(q.table) : "") + (q.multi ? '<p class="qz-note">Select all that apply, then ' + (learn ? "check your answer." : "move on.") + "</p>" : "") +
+        '<p class="qz-q">' + esc(q.q) + marksTag(q) + '</p>' + extras(q) + (q.multi ? '<p class="qz-note">' + multiNote(q) + ", then " + (learn ? "check your answer." : "move on.") + "</p>" : "") +
         '<div class="qz-opts">' +
         q.opts.map(function (o, k) {
           var cls = "qz-opt", isAns = q.multi ? q.answer.indexOf(k) >= 0 : k === q.answer, picked = q.multi ? q.chosen.indexOf(k) >= 0 : k === q.chosen;
@@ -460,7 +470,7 @@
       (wrong && wrong < qs.length ? '<label class="qz-check"><input type="checkbox" class="qz-wrongonly"> Wrong answers only</label>' : "") + "</div>" +
       qs.map(function (x, k) {
         var ok = isRight(x), show = function (v) { return esc(x.multi ? optText(x, v) : x.opts[v]); };
-        return '<div class="qz-ritem ' + (ok ? "ok" : "no") + '"><p><b>' + (k + 1) + ".</b> " + esc(x.q) + "</p>" + (x.table ? table(x.table) : "") +
+        return '<div class="qz-ritem ' + (ok ? "ok" : "no") + '"><p><b>' + (k + 1) + ".</b> " + esc(x.q) + marksTag(x) + "</p>" + extras(x) +
           (ok ? '<p class="a ok">✔ ' + show(x.answer) + "</p>"
             : '<p class="a no">✘ Your answer: ' + (!has(x) ? "<i>not answered</i>" : show(x.chosen)) + '</p><p class="a ok">✔ Correct: ' + show(x.answer) + "</p>") +
           '<p class="why">' + esc(x.explain) + "</p></div>";
@@ -605,6 +615,11 @@
   function hrs(min) { var h = Math.floor(min / 60), m = min % 60; return (h ? h + (h > 1 ? " hours" : " hour") : "") + (h && m ? " " : "") + (m ? m + " minutes" : ""); }
   function qRange(n) { return n > 1 ? "Questions 2 to " + (n + 1) : "Question 2"; }
   function round5(min) { return Math.max(5, Math.round(min / 5) * 5); }
+  // PRC-3's two papers (Business, Economics) as tagged by the server; one entry for single-paper subjects.
+  function paperParts(paper) {
+    var names = uniq(paper.mcq.map(function (q) { return q.part || ""; }));
+    return names.map(function (nm) { return { name: nm, qs: paper.mcq.filter(function (q) { return (q.part || "") === nm; }) }; });
+  }
   function paperMin(paper) { return paper.minutes || (PATTERN ? PATTERN.minutes : FULL_MIN); }   // papers built before 4 Dec have no minutes
 
   function mock(root) {
@@ -634,13 +649,17 @@
       var papers = papersKept(), canBuild = ACCESS.mocksLeft > 0;
       root.innerHTML = '<div class="qz-card qz-setup">' + whoBar() +
         "<h3>1. Choose chapters</h3>" +
-        '<div class="qz-chips"><button type="button" class="qz-chip qz-all">Select all</button><button type="button" class="qz-chip qz-none">Clear</button></div>' +
+        '<div class="qz-chips"><button type="button" class="qz-chip qz-all">Select all</button>' +
+        (PATTERN && PATTERN.parts ? PATTERN.parts.map(function (pt, k) { return '<button type="button" class="qz-chip" data-part="' + k + '">' + esc(pt.name) + " paper</button>"; }).join("") : "") +
+        '<button type="button" class="qz-chip qz-none">Clear</button></div>' +
         '<div class="mk-chapters">' + CHS.map(function (c) {
           return '<label class="qz-check mk-ch"><input type="checkbox" value="' + c.chapter + '"><span><b>Ch ' + c.chapter + "</b> " + esc(c.title) + "</span></label>";
         }).join("") + "</div>" +
         "<h3>2. Choose the type of mock</h3>" +
         '<div class="qz-modes"><label class="qz-mode"><input type="radio" name="mtype" value="full" checked><span><b>Full mock exam</b>' +
-        (PATTERN ? "The PRC exam pattern, sized to the chapters you choose. 4 or more chapters gives the full " + hrs(PATTERN.minutes) + ", 100-mark paper."
+        (PATTERN && PATTERN.parts ? "The ICAP pattern: one subject (100 marks), sat as two 1-hour computer tests, " + PATTERN.parts.map(function (pt) { return pt.name; }).join(" and ") +
+            " (25 MCQs, 50 marks each). 4 or more chapters of a test gives that test in full; tick chapters from both to sit both tests back to back."
+          : PATTERN ? "The PRC exam pattern, sized to the chapters you choose. 4 or more chapters gives the full " + hrs(PATTERN.minutes) + ", 100-mark paper."
           : "The ICAP paper pattern, sized to the chapters you choose. 4 or more chapters gives the full 100-mark paper in " + hrs(FULL_MIN) + ".") + "</span></label>" +
         '<label class="qz-mode"><input type="radio" name="mtype" value="mcq"><span><b>MCQ-only mock</b>' +
         "Just MCQs, timed. You choose how many.</span></label></div>" +
@@ -683,10 +702,22 @@
       function preview() {
         var chs = [].filter.call(boxes, function (b) { return b.checked; }).map(function (b) { return +b.value; }), n = chs.length;
         var s = SIZES[Math.min(Math.max(n, 1), SIZES.length) - 1], items, marks, total, fullPaper = n >= SIZES.length;
-        if (PATTERN) {
+        if (PATTERN && PATTERN.parts) {
+          var groups = PATTERN.parts.map(function (pt) { return { name: pt.name, n: chs.filter(function (c) { return pt.chapters.indexOf(c) >= 0; }).length }; })
+            .filter(function (g) { return g.n; });
+          if (!groups.length) groups = [{ name: PATTERN.parts[0].name, n: 1 }];
+          var qn = groups.map(function (g) { return SIZES[Math.min(g.n, SIZES.length) - 1]; });
+          marks = qn.reduce(function (a, b) { return a + b; }, 0) * PATTERN.mcqMarks; total = round5(marks * PATTERN.minutes / 100);
+          fullPaper = groups.every(function (g) { return g.n >= SIZES.length; });
+          items = groups.map(function (g, k) {
+            return "<li><b>" + esc(g.name) + "</b> · " + qn[k] + " MCQs, " + PATTERN.mcqMarks + " marks each" + (g.n >= SIZES.length ? " (the full paper)" : "") + "</li>";
+          }).join("") + "<li>" + hrs(total) + " in total, marked as soon as you submit</li>";
+        } else if (PATTERN) {
           var fsChs = FS_CHS, withFs = !!PATTERN.fs && chs.some(function (c) { return fsChs.indexOf(c) >= 0; });
+          var bigIn = PATTERN.big && chs.some(function (c) { return PATTERN.big.chapters.indexOf(c) >= 0; }), nm = bigIn ? s - PATTERN.big.marks / PATTERN.mcqMarks : s;
           marks = s * PATTERN.mcqMarks + (withFs ? PATTERN.fsMarks : 0); total = round5(marks * PATTERN.minutes / 100);
-          items = "<li><b>" + (PATTERN.fs ? "Part 1</b> · " : "MCQs</b> · ") + s + " MCQs, " + PATTERN.mcqMarks + " marks each, answered online</li>" +
+          items = "<li><b>" + (PATTERN.fs ? "Part 1</b> · " : "MCQs</b> · ") + nm + " MCQs, " + PATTERN.mcqMarks + " marks each" +
+            (bigIn ? ", plus one " + PATTERN.big.marks + "-mark question" : "") + ", answered online</li>" +
             (!PATTERN.fs ? "" : withFs ? "<li><b>Part 2</b> · a structured " + FS_NAME + " question (" + PATTERN.fsMarks + " marks): you enter the figures online</li>"
               : "<li>The structured " + FS_NAME + " question (" + PATTERN.fsMarks + " marks) is added when Chapter " + fsChs.join(" or ") + " is included</li>") +
             "<li>" + hrs(total) + " in total, marked as soon as you submit</li>";
@@ -705,6 +736,13 @@
       preview();
       on(root, ".qz-all", function () { boxes.forEach(function (b) { b.checked = true; }); preview(); });
       on(root, ".qz-none", function () { boxes.forEach(function (b) { b.checked = false; }); preview(); });
+      root.querySelectorAll("[data-part]").forEach(function (btn) {
+        btn.onclick = function () {
+          var pc = PATTERN.parts[+btn.dataset.part].chapters;
+          boxes.forEach(function (b) { b.checked = pc.indexOf(+b.value) >= 0; });
+          preview();
+        };
+      });
       on(root, ".qz-edit", function () { register(root, builder, builder); });
       on(root, ".mk-go", function () {
         var err = root.querySelector(".qz-err"), go = root.querySelector(".mk-go");
@@ -885,9 +923,13 @@
 
     // ------------------------------------------------------------ PRC pattern: MCQs, then the structured question, one clock
     function prcExam(paper) {
-      var n = paper.mcq.length, P = PATTERN, part2 = (paper.fs || []).length;
+      var P = PATTERN, part2 = (paper.fs || []).length, big = paper.mcq.filter(function (q) { return q.marks; });
+      var n = paper.mcq.length - big.length, parts = paperParts(paper);
       root.innerHTML = '<div class="qz-card mk-intro"><span class="pill ok">' + esc(paper.code) + "</span><h3>" + esc(NAME) + " mock exam</h3>" +
-        "<p><b>Part 1:</b> " + n + " MCQs (" + P.mcqMarks + " marks each)." + (part2 ? " <b>Part 2:</b> a structured question (" + P.fsMarks + " marks)." : "") +
+        (parts.length > 1 ? "<p>" + parts.map(function (pt) { return "<b>" + esc(pt.name) + ":</b> " + pt.qs.length + " MCQs (" + pt.qs.length * P.mcqMarks + " marks)"; }).join(" · ") +
+          ". In the exam these are two 1-hour tests of the same subject; here they run back to back on one clock.</p>" : "") +
+        "<p><b>Part 1:</b> " + n + " MCQs (" + P.mcqMarks + " marks each)" + (big.length ? " and " + big.length + " " + big[0].marks + "-mark question" : "") + "." +
+        (part2 ? " <b>Part 2:</b> a structured question (" + P.fsMarks + " marks)." : "") +
         " You have <b>" + hrs(paperMin(paper)) + "</b> for the whole paper, and it submits itself when time runs out." +
         (part2 ? " When you finish the MCQs, press <b>Submit</b> to move on to Part 2." : "") + " Pass mark: 50%.</p>" +
         '<button type="button" class="btn primary mk-start">Start the exam →</button></div>';
@@ -925,7 +967,9 @@
     }
 
     function prcResult(paper, r, f, q, t0, timeUp) {
-      var per = PATTERN.mcqMarks, mm = r.right * per, mmax = r.qs.length * per;
+      var per = PATTERN.mcqMarks, mm = 0, mmax = 0;
+      r.qs.forEach(function (x) { mmax += x.marks || per; if (isRight(x)) mm += x.marks || per; });
+      var parts = paperParts({ mcq: r.qs });
       var tot = mm + (f ? f.marks : 0), max = mmax + (f ? f.max : 0), pct = max ? Math.round(tot / max * 100) : 0, secs = (Date.now() - t0) / 1000;
       paper.secA = r.right;
       paper.secB = f ? f.marks + "/" + f.max : null;
@@ -940,7 +984,10 @@
         (timeUp ? '<p class="qz-timeup">Time is up. Your paper was submitted automatically.</p>' : "") +
         '<span class="pill ok">' + esc(paper.code) + '</span><h3>Mock exam result: ' + (pct >= 50 ? "Pass" : "Below the pass mark") + "</h3>" +
         '<div class="qz-ring" style="--p:' + pct + '"><b>' + pct + "%</b><small>" + tot + " / " + max + "</small></div><h3>" + b[1] + "</h3>" +
-        '<div class="mk-scores"><div><b>' + mm + " / " + mmax + "</b><small>Part 1 · MCQs (" + r.right + "/" + r.qs.length + " correct)</small></div>" +
+        '<div class="mk-scores">' + (parts.length > 1 ? parts.map(function (pt) {
+          var got = pt.qs.filter(isRight).length;
+          return "<div><b>" + got * per + " / " + pt.qs.length * per + "</b><small>" + esc(pt.name) + " (" + got + "/" + pt.qs.length + " correct)</small></div>";
+        }).join("") : '<div><b>' + mm + " / " + mmax + "</b><small>Part 1 · MCQs (" + r.right + "/" + r.qs.length + " correct)</small></div>") +
         (f ? "<div><b>" + f.marks + " / " + f.max + "</b><small>Part 2 · structured question</small></div>" : "") +
         '<div class="tot"><b>' + tot + " / " + max + "</b><small>Total · pass mark 50%</small></div></div>" +
         '<p class="qz-meta">Time ' + clock(secs) + " · " + esc(chapterLabel(paper.chapters)) + ' · <a href="' + BASE + 'progress/">See your readiness score</a></p>' +
@@ -1085,12 +1132,15 @@
       "<p>" + esc(q.scenario) + "</p>" + (q.tables || []).map(table).join("") +
       '<p class="qz-note">Enter each amount in rupees, without "Rs." Use a minus sign or brackets for a loss or negative figure.</p><div class="fs-lines">' +
       q.lines.map(function (l, i) {
-        return '<label class="fs-line"><span>' + esc(l.label) + ' <small>(' + l.marks + ")</small></span><input type=\"text\" inputmode=\"numeric\" data-i=\"" + i + '" autocomplete="off"></label>';
+        var field = l.choices ? '<select data-i="' + i + '"><option value="">Select the correct option</option>' + l.choices.map(function (c, k) {
+          return '<option value="' + k + '">' + esc(c) + "</option>"; }).join("") + "</select>"
+          : '<input type="text" inputmode="numeric" data-i="' + i + '" autocomplete="off">';
+        return '<label class="fs-line"><span>' + esc(l.label) + " <small>(" + l.marks + ")</small></span>" + field + "</label>";
       }).join("") + "</div></div>";
   }
   function fsValues(root, q) {
     var out = {};
-    root.querySelectorAll('[data-fs="' + q.id + '"] input').forEach(function (inp) { if (inp.value.trim()) out[inp.dataset.i] = inp.value.trim(); });
+    root.querySelectorAll('[data-fs="' + q.id + '"] input, [data-fs="' + q.id + '"] select').forEach(function (inp) { if (inp.value.trim()) out[inp.dataset.i] = inp.value.trim(); });
     return out;
   }
   function fsNum(v) {
@@ -1100,18 +1150,18 @@
   function fsScore(q, entries) {
     var marks = 0, max = 0;
     var lines = q.lines.map(function (l, i) {
-      var got = fsNum((entries || {})[i]), ok = got !== null && Math.abs(got - l.answer) <= 0.5;
+      var got = fsNum((entries || {})[i]), ok = got !== null && (l.choices ? got === l.answer : Math.abs(got - l.answer) <= 0.5);
       if (ok) marks += l.marks;
       max += l.marks;
-      return { label: l.label, entered: got, answer: l.answer, marks: ok ? l.marks : 0, max: l.marks, ok: ok };
+      return { label: l.label, entered: got, answer: l.answer, choices: l.choices, marks: ok ? l.marks : 0, max: l.marks, ok: ok };
     });
     return { id: q.id, marks: marks, max: max, lines: lines };
   }
   function fsReview(r, q) {
-    var n = function (v) { return v == null ? "–" : Number(v).toLocaleString("en-PK"); };
+    var n = function (v, l) { return v == null ? "–" : l && l.choices ? esc(l.choices[v] == null ? "–" : l.choices[v]) : Number(v).toLocaleString("en-PK"); };
     return '<div class="qz-card"><h3 style="margin-top:0">Structured question: ' + r.marks + " / " + r.max + " marks</h3>" +
       '<table class="pg-table"><tr><th>Line</th><th>Your answer</th><th>Correct</th><th>Marks</th></tr>' + r.lines.map(function (l) {
-        return '<tr class="' + (l.ok ? "ok" : "no") + '"><td>' + esc(l.label) + "</td><td>" + (l.ok ? "✔ " : "✘ ") + n(l.entered) + "</td><td>" + n(l.answer) + "</td><td>" + l.marks + "/" + l.max + "</td></tr>";
+        return '<tr class="' + (l.ok ? "ok" : "no") + '"><td>' + esc(l.label) + "</td><td>" + (l.ok ? "✔ " : "✘ ") + n(l.entered, l) + "</td><td>" + n(l.answer, l) + "</td><td>" + l.marks + "/" + l.max + "</td></tr>";
       }).join("") + "</table>" + (q && q.explain ? '<details class="mk-q"><summary>Worked solution</summary><p style="white-space:pre-line">' + esc(q.explain) + "</p></details>" : "") + "</div>";
   }
 
@@ -1211,7 +1261,8 @@
         ". Answer every MCQ" + (p.secb.length ? ", write " + qRange(p.secb.length) + " on paper, then upload clear photos or a PDF of your answer sheets" : "") +
         ". You get your result as soon as you submit.</p></div>" +
         (p.mcq.length ? '<div class="qz-card"><h3 style="margin-top:0">Question 1: MCQs</h3>' + p.mcq.map(function (q, i) {
-          return '<fieldset class="as-q"><legend><b>' + (i + 1) + ".</b> " + esc(q.q) + "</legend>" + q.options.map(function (o, k) {
+          return '<fieldset class="as-q"><legend><b>' + (i + 1) + ".</b> " + esc(q.q) + marksTag(q) + "</legend>" + extras(q) +
+            (q.multi ? '<p class="qz-note">Tick every correct option.</p>' : "") + q.options.map(function (o, k) {
             return '<label class="as-opt"><input type="' + (q.multi ? "checkbox" : "radio") + '" name="' + esc(q.id) + '" value="' + k + '"> ' + LETTERS[k] + ". " + esc(o) + "</label>";
           }).join("") + "</fieldset>";
         }).join("") + "</div>" : "") +
@@ -1272,7 +1323,7 @@
       (r.fs || []).map(fsReview).join("") +
       '<div class="qz-card"><h3 style="margin-top:0">' + (PATTERN ? "MCQ review" : "Question 1 review") + "</h3>" + r.mcqReview.map(function (x, i) {
         var q = byId[x.id] || { q: "", options: [] };
-        return '<div class="as-rev ' + (x.ok ? "ok" : "bad") + '"><p><b>' + (i + 1) + ".</b> " + esc(q.q) + "</p><p>" + (x.ok ? "✔ " : "✘ ") +
+        return '<div class="as-rev ' + (x.ok ? "ok" : "bad") + '"><p><b>' + (i + 1) + ".</b> " + esc(q.q) + "</p>" + extras(q) + "<p>" + (x.ok ? "✔ " : "✘ ") +
           (x.chosen == null ? "Not answered" : "Your answer: " + [].concat(x.chosen).map(function (k) { return LETTERS[k]; }).join(", ")) +
           (x.ok ? "" : " · Correct: " + [].concat(x.answer).map(function (k) { return LETTERS[k] + ". " + esc(q.options[k]); }).join("; ")) + "</p>" +
           (x.explain ? '<p class="qz-note">' + esc(x.explain) + "</p>" : "") + "</div>";
@@ -1347,7 +1398,7 @@
     var cfg = host && host.dataset.cfg ? JSON.parse(host.dataset.cfg) : null;
     VIDEO = (host && host.dataset.video) || "";
     if (cfg) {
-      BASE = cfg.base; NAME = cfg.name; KP = SUBJECT + ":"; NCH = cfg.nch; PATTERN = cfg.pattern || null; if (cfg.sizes) SIZES = cfg.sizes; SBL = cfg.sbLabel || SBL; REG_OPT = !!cfg.regOptional; if (cfg.fsChapters) FS_CHS = cfg.fsChapters; if (cfg.fsName) FS_NAME = cfg.fsName;
+      BASE = cfg.base; NAME = cfg.name; KP = SUBJECT + ":"; NCH = cfg.nch; PATTERN = cfg.pattern || null; TABLES = cfg.tables || ""; if (cfg.sizes) SIZES = cfg.sizes; SBL = cfg.sbLabel || SBL; REG_OPT = !!cfg.regOptional; if (cfg.fsChapters) FS_CHS = cfg.fsChapters; if (cfg.fsName) FS_NAME = cfg.fsName;
       if (cfg.areas) AREAS = cfg.areas;
     }
   } catch (e) { }

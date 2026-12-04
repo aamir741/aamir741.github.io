@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="Segoe UI, Arial, sans-serif">
+<rect width="560" height="380" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2433"/></marker></defs>
+<line x1="70" y1="324" x2="506" y2="324" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="70" y1="324" x2="70" y2="16" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="284.0" y="366" text-anchor="middle" font-size="15" fill="#1b2433">Quantity (kg a week)</text>
+<text x="18" y="174.0" text-anchor="middle" font-size="15" fill="#1b2433" transform="rotate(-90 18 174.0)">Price (Rs. per kg)</text>
+<text x="62" y="340" text-anchor="end" font-size="13" fill="#1b2433">0</text>
+<text x="155.60000000000002" y="342" text-anchor="middle" font-size="13" fill="#1b2433">200</text>
+<text x="326.8" y="342" text-anchor="middle" font-size="13" fill="#1b2433">600</text>
+<text x="62" y="278.0" text-anchor="end" font-size="13" fill="#1b2433">50</text>
+<text x="62" y="228.0" text-anchor="end" font-size="13" fill="#1b2433">100</text>
+<text x="62" y="178.0" text-anchor="end" font-size="13" fill="#1b2433">150</text>
+<text x="62" y="128.0" text-anchor="end" font-size="13" fill="#1b2433">200</text>
+<text x="62" y="78.0" text-anchor="end" font-size="13" fill="#1b2433">250</text>
+<line x1="70" y1="184.0" x2="498" y2="184.0" stroke="#6b7280" stroke-dasharray="5 4"/>
+<text x="498" y="178.0" text-anchor="end" font-size="14" font-weight="600" fill="#1b2433">Floor Rs. 140</text>
+<line x1="258.32" y1="324" x2="258.32" y2="24" stroke="#6b7280" stroke-dasharray="5 4"/>
+<text x="258.32" y="342" text-anchor="middle" font-size="14" fill="#1b2433">Qd = 440</text>
+<line x1="395.28000000000003" y1="324" x2="395.28000000000003" y2="24" stroke="#6b7280" stroke-dasharray="5 4"/>
+<text x="395.28000000000003" y="342" text-anchor="middle" font-size="14" fill="#1b2433">Qs = 760</text>
+<path d="M112.8,99.0 L455.2,299.0" fill="none" stroke="#1f4e9c" stroke-width="2.6" stroke-linecap="round" />
+<text x="461.2" y="295.0" text-anchor="start" font-size="15" font-weight="700" fill="#1f4e9c">D</text>
+<path d="M172.7,314.0 L498.0,124.0" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" />
+<text x="504.0" y="120.0" text-anchor="start" font-size="15" font-weight="700" fill="#c0392b">S</text>
+<line x1="262.6" y1="74.0" x2="391.0" y2="74.0" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<circle cx="326.8" cy="224.0" r="4.5" fill="#1b2433"/>
+<text x="334.8" y="216.0" font-size="15" font-weight="700" fill="#1b2433">E</text>
+<text x="309.68000000000006" y="69.0" text-anchor="middle" font-size="14" fill="#1b2433">Surplus</text>
+</svg>

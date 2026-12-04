@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="Segoe UI, Arial, sans-serif">
+<rect width="560" height="380" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2433"/></marker></defs>
+<line x1="70" y1="324" x2="506" y2="324" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="70" y1="324" x2="70" y2="16" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="284.0" y="366" text-anchor="middle" font-size="15" fill="#1b2433">National income Y (Rs. bn)</text>
+<text x="18" y="174.0" text-anchor="middle" font-size="15" fill="#1b2433" transform="rotate(-90 18 174.0)">Planned expenditure AE (Rs. bn)</text>
+<text x="62" y="340" text-anchor="end" font-size="13" fill="#1b2433">0</text>
+<text x="198.4" y="342" text-anchor="middle" font-size="13" fill="#1b2433">30</text>
+<text x="262.6" y="342" text-anchor="middle" font-size="13" fill="#1b2433">45</text>
+<text x="62" y="276.57142857142856" text-anchor="end" font-size="13" fill="#1b2433">12</text>
+<text x="62" y="250.85714285714286" text-anchor="end" font-size="13" fill="#1b2433">18</text>
+<text x="62" y="199.42857142857144" text-anchor="end" font-size="13" fill="#1b2433">30</text>
+<text x="62" y="135.14285714285714" text-anchor="end" font-size="13" fill="#1b2433">45</text>
+<path d="M70.0,324.0 L369.6,24.0" fill="none" stroke="#6b7280" stroke-width="2.6" stroke-linecap="round" />
+<text x="375.59999999999997" y="38.0" text-anchor="start" font-size="15" font-weight="700" fill="#6b7280">45° line</text>
+<path d="M70.0,272.6 L369.6,92.6" fill="none" stroke="#1f4e9c" stroke-width="2.6" stroke-linecap="round" />
+<text x="375.59999999999997" y="88.57142857142856" text-anchor="start" font-size="15" font-weight="700" fill="#1f4e9c">AE</text>
+<path d="M70.0,246.9 L369.6,66.9" fill="none" stroke="#0f7a4a" stroke-width="2.6" stroke-linecap="round" />
+<text x="375.59999999999997" y="62.85714285714289" text-anchor="start" font-size="15" font-weight="700" fill="#0f7a4a">AE₁</text>
+<path d="M70,195.42857142857144 H198.4 V324" fill="none" stroke="#6b7280" stroke-dasharray="5 4"/>
+<circle cx="198.4" cy="195.42857142857144" r="4.5" fill="#1b2433"/>
+<text x="206.4" y="187.42857142857144" font-size="15" font-weight="700" fill="#1b2433"></text>
+<path d="M70,131.14285714285714 H262.6 V324" fill="none" stroke="#6b7280" stroke-dasharray="5 4"/>
+<circle cx="262.6" cy="131.14285714285714" r="4.5" fill="#1b2433"/>
+<text x="270.6" y="123.14285714285714" font-size="15" font-weight="700" fill="#1b2433"></text>
+<text x="378.15999999999997" y="289.7142857142857" text-anchor="middle" font-size="14" fill="#1b2433">Investment +6 raises Y by 15</text>
+<text x="219.79999999999998" y="212.57142857142856" text-anchor="middle" font-size="14" fill="#1b2433">E</text>
+<text x="288.28" y="165.42857142857142" text-anchor="middle" font-size="14" fill="#1b2433">E₁</text>
+</svg>

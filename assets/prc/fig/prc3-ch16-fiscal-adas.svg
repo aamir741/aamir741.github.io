@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="Segoe UI, Arial, sans-serif">
+<rect width="560" height="380" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2433"/></marker></defs>
+<line x1="70" y1="324" x2="506" y2="324" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="70" y1="324" x2="70" y2="16" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="284.0" y="366" text-anchor="middle" font-size="15" fill="#1b2433">Real GDP</text>
+<text x="18" y="174.0" text-anchor="middle" font-size="15" fill="#1b2433" transform="rotate(-90 18 174.0)">Price level</text>
+<text x="62" y="340" text-anchor="end" font-size="13" fill="#1b2433">0</text>
+<line x1="326.8" y1="324" x2="326.8" y2="24" stroke="#6b7280" stroke-dasharray="5 4"/>
+<text x="326.8" y="342" text-anchor="middle" font-size="14" fill="#1b2433">Yp</text>
+<path d="M112.8,264.0 L455.2,54.0" fill="none" stroke="#0f7a4a" stroke-width="2.6" stroke-linecap="round" />
+<text x="461.2" y="50.0" text-anchor="start" font-size="15" font-weight="700" fill="#0f7a4a">SRAS</text>
+<path d="M112.8,114.0 L455.2,294.0" fill="none" stroke="#1f4e9c" stroke-width="2.6" stroke-linecap="round" />
+<text x="461.2" y="290.0" text-anchor="start" font-size="15" font-weight="700" fill="#1f4e9c">AD1</text>
+<path d="M198.4,65.2 L455.2,200.2" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" />
+<text x="461.2" y="196.25" text-anchor="start" font-size="15" font-weight="700" fill="#c0392b">AD2</text>
+<line x1="391.0" y1="234.0" x2="446.64" y2="255.0" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M70,183.3 H244.624 V324" fill="none" stroke="#6b7280" stroke-dasharray="5 4"/>
+<circle cx="244.624" cy="183.3" r="4.5" fill="#1b2433"/>
+<text x="252.624" y="175.3" font-size="15" font-weight="700" fill="#1b2433">E1</text>
+<path d="M70,132.75 H326.8 V324" fill="none" stroke="#6b7280" stroke-dasharray="5 4"/>
+<circle cx="326.8" cy="132.75" r="4.5" fill="#1b2433"/>
+<text x="334.8" y="124.75" font-size="15" font-weight="700" fill="#1b2433">E2</text>
+</svg>

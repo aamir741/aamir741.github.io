@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="Segoe UI, Arial, sans-serif">
+<rect width="560" height="380" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2433"/></marker></defs>
+<line x1="70" y1="324" x2="506" y2="324" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="70" y1="324" x2="70" y2="16" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="284.0" y="366" text-anchor="middle" font-size="15" fill="#1b2433">Output (units a day)</text>
+<text x="18" y="174.0" text-anchor="middle" font-size="15" fill="#1b2433" transform="rotate(-90 18 174.0)">Cost per unit (Rs.)</text>
+<text x="62" y="340" text-anchor="end" font-size="13" fill="#1b2433">0</text>
+<text x="147.8181818181818" y="342" text-anchor="middle" font-size="13" fill="#1b2433">2</text>
+<text x="225.63636363636365" y="342" text-anchor="middle" font-size="13" fill="#1b2433">4</text>
+<text x="303.45454545454544" y="342" text-anchor="middle" font-size="13" fill="#1b2433">6</text>
+<text x="381.2727272727273" y="342" text-anchor="middle" font-size="13" fill="#1b2433">8</text>
+<text x="459.09090909090907" y="342" text-anchor="middle" font-size="13" fill="#1b2433">10</text>
+<text x="62" y="285.14285714285717" text-anchor="end" font-size="13" fill="#1b2433">100</text>
+<text x="62" y="242.28571428571428" text-anchor="end" font-size="13" fill="#1b2433">200</text>
+<text x="62" y="199.42857142857144" text-anchor="end" font-size="13" fill="#1b2433">300</text>
+<text x="62" y="156.57142857142858" text-anchor="end" font-size="13" fill="#1b2433">400</text>
+<text x="62" y="113.71428571428572" text-anchor="end" font-size="13" fill="#1b2433">500</text>
+<text x="62" y="70.85714285714289" text-anchor="end" font-size="13" fill="#1b2433">600</text>
+<line x1="70" y1="161.14285714285717" x2="498" y2="161.14285714285717" stroke="#6b7280" stroke-dasharray="5 4"/>
+<text x="498" y="155.14285714285717" text-anchor="end" font-size="14" font-weight="600" fill="#1b2433"></text>
+<path d="M70.0,152.6 C76.5,160.1 95.9,184.7 108.9,197.6 C121.9,210.4 134.8,221.1 147.8,229.7 C160.8,238.3 173.8,244.7 186.7,249.0 C199.7,253.3 212.7,255.4 225.6,255.4 C238.6,255.4 251.6,253.3 264.5,249.0 C277.5,244.7 290.5,238.3 303.5,229.7 C316.4,221.1 329.4,210.4 342.4,197.6 C355.3,184.7 368.3,169.7 381.3,152.6 C394.2,135.4 407.2,116.1 420.2,94.7 C433.2,73.3 452.6,35.8 459.1,24.0" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" />
+<text x="465.09090909090907" y="38.0" text-anchor="start" font-size="15" font-weight="700" fill="#c0392b">MC</text>
+<path d="M147.8,66.9 C154.3,76.5 173.8,109.7 186.7,124.7 C199.7,139.7 212.7,148.3 225.6,156.9 C238.6,165.4 251.6,171.1 264.5,176.1 C277.5,181.1 290.5,184.4 303.5,186.9 C316.4,189.3 329.4,190.5 342.4,190.8 C355.3,191.2 368.3,190.5 381.3,189.0 C394.2,187.5 407.2,185.1 420.2,181.8 C433.2,178.6 452.6,171.7 459.1,169.7" fill="none" stroke="#1f4e9c" stroke-width="2.6" stroke-linecap="round" />
+<text x="465.09090909090907" y="165.71428571428572" text-anchor="start" font-size="15" font-weight="700" fill="#1f4e9c">ATC</text>
+<path d="M70.0,152.6 C76.5,156.5 95.9,169.0 108.9,176.1 C121.9,183.3 134.8,189.7 147.8,195.4 C160.8,201.1 173.8,206.1 186.7,210.4 C199.7,214.7 212.7,218.3 225.6,221.1 C238.6,224.0 251.6,226.1 264.5,227.6 C277.5,229.0 290.5,229.7 303.5,229.7 C316.4,229.7 329.4,229.0 342.4,227.6 C355.3,226.1 368.3,224.0 381.3,221.1 C394.2,218.3 407.2,214.7 420.2,210.4 C433.2,206.1 452.6,197.9 459.1,195.4" fill="none" stroke="#0f7a4a" stroke-width="2.6" stroke-linecap="round" />
+<text x="465.09090909090907" y="191.42857142857144" text-anchor="start" font-size="15" font-weight="700" fill="#0f7a4a">AVC</text>
+<path d="M70,161.14285714285717 H374.6581818181818 V324" fill="none" stroke="#6b7280" stroke-dasharray="5 4"/>
+<circle cx="374.6581818181818" cy="161.14285714285717" r="4.5" fill="#1b2433"/>
+<text x="382.6581818181818" y="153.14285714285717" font-size="15" font-weight="700" fill="#1b2433">E</text>
+<circle cx="374.6581818181818" cy="189.68571428571428" r="4.5" fill="#1b2433"/>
+<text x="382.6581818181818" y="181.68571428571428" font-size="15" font-weight="700" fill="#1b2433"></text>
+<text x="334.58181818181816" y="175.28571428571428" text-anchor="middle" font-size="14" fill="#1b2433">Profit</text>
+<text x="128.36363636363637" y="144.0" text-anchor="middle" font-size="14" fill="#1b2433">P = MR = AR</text>
+</svg>

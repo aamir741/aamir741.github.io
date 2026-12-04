@@ -236,3 +236,11 @@ a.c3-ch:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,42,116,.1
 /* PRC worked examples (chapter pages), formula sheet, MCQ data tables */
 .c3-ex{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;background:#fff}.c3-ex summary{font-weight:600;cursor:pointer;color:var(--ink)}.c3-ex ol{margin:8px 0 8px 22px;line-height:1.7}
 .pg-table.fx{margin:6px 0 26px}.pg-table.fx td:first-child{width:38%}.qz-card .pg-table{margin:-6px 0 18px}.pg-table caption{text-align:left;font-weight:600;padding-bottom:6px}
+.qz-fig{display:block;max-width:100%;height:auto;margin:10px 0 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.qz-marks{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.fs-line select{width:190px;flex:none;font:600 15px/1.2 inherit;padding:9px 8px;border:1px solid #c9d3e2;border-radius:8px;background:#fff}
+.qz-tables{font-size:13px;font-weight:600;text-decoration:none;color:var(--accent,#0f7a4a);margin-left:auto;margin-right:12px}
+.tbl-wrap{overflow-x:auto;margin:8px 0 26px}
+.pg-table.mt{font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg-table.mt td,.pg-table.mt th{padding:3px 7px;text-align:right}
+.pg-table.mt tr td:first-child,.pg-table.mt tr th:first-child{font-weight:700;background:#f3f6fa;position:sticky;left:0}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="Segoe UI, Arial, sans-serif">
+<rect width="560" height="380" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2433"/></marker></defs>
+<line x1="70" y1="324" x2="506" y2="324" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="70" y1="324" x2="70" y2="16" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="284.0" y="366" text-anchor="middle" font-size="15" fill="#1b2433">Output (units a day)</text>
+<text x="18" y="174.0" text-anchor="middle" font-size="15" fill="#1b2433" transform="rotate(-90 18 174.0)">Price and cost (Rs.)</text>
+<text x="62" y="340" text-anchor="end" font-size="13" fill="#1b2433">0</text>
+<text x="112.80000000000001" y="342" text-anchor="middle" font-size="13" fill="#1b2433">2</text>
+<text x="155.60000000000002" y="342" text-anchor="middle" font-size="13" fill="#1b2433">4</text>
+<text x="198.4" y="342" text-anchor="middle" font-size="13" fill="#1b2433">6</text>
+<text x="241.20000000000002" y="342" text-anchor="middle" font-size="13" fill="#1b2433">8</text>
+<text x="284.0" y="342" text-anchor="middle" font-size="13" fill="#1b2433">10</text>
+<text x="326.8" y="342" text-anchor="middle" font-size="13" fill="#1b2433">12</text>
+<text x="369.59999999999997" y="342" text-anchor="middle" font-size="13" fill="#1b2433">14</text>
+<text x="412.40000000000003" y="342" text-anchor="middle" font-size="13" fill="#1b2433">16</text>
+<text x="455.2" y="342" text-anchor="middle" font-size="13" fill="#1b2433">18</text>
+<text x="62" y="268.0" text-anchor="end" font-size="13" fill="#1b2433">200</text>
+<text x="62" y="208.0" text-anchor="end" font-size="13" fill="#1b2433">400</text>
+<text x="62" y="148.0" text-anchor="end" font-size="13" fill="#1b2433">600</text>
+<text x="62" y="118.0" text-anchor="end" font-size="13" fill="#1b2433">700</text>
+<text x="62" y="88.0" text-anchor="end" font-size="13" fill="#1b2433">800</text>
+<path d="M70.0,24.0 L476.6,309.0" fill="none" stroke="#1f4e9c" stroke-width="2.6" stroke-linecap="round" />
+<text x="482.59999999999997" y="305.0" text-anchor="start" font-size="15" font-weight="700" fill="#1f4e9c">D = AR</text>
+<path d="M70.0,24.0 L284.0,324.0" fill="none" stroke="#0f7a4a" stroke-width="2.6" stroke-linecap="round" />
+<text x="290.0" y="314.0" text-anchor="start" font-size="15" font-weight="700" fill="#0f7a4a">MR</text>
+<path d="M70.0,204.0 L412.4,204.0" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" />
+<text x="418.40000000000003" y="200.0" text-anchor="start" font-size="15" font-weight="700" fill="#c0392b">MC</text>
+<path d="M70,204.0 H198.4 V324" fill="none" stroke="#6b7280" stroke-dasharray="5 4"/>
+<circle cx="198.4" cy="204.0" r="4.5" fill="#1b2433"/>
+<text x="206.4" y="196.0" font-size="15" font-weight="700" fill="#1b2433">A</text>
+<path d="M70,114.0 H198.4 V324" fill="none" stroke="#6b7280" stroke-dasharray="5 4"/>
+<circle cx="198.4" cy="114.0" r="4.5" fill="#1b2433"/>
+<text x="206.4" y="106.0" font-size="15" font-weight="700" fill="#1b2433">B</text>
+<text x="348.2" y="60.0" text-anchor="middle" font-size="14" fill="#1b2433">Monopoly: Q = 6, P = 700</text>
+<text x="348.2" y="78.00000000000003" text-anchor="middle" font-size="14" fill="#1b2433">Competitive: Q = 12, P = 400</text>
+</svg>

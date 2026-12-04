@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="Segoe UI, Arial, sans-serif">
+<rect width="560" height="380" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2433"/></marker></defs>
+<line x1="70" y1="324" x2="506" y2="324" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="70" y1="324" x2="70" y2="16" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="284.0" y="366" text-anchor="middle" font-size="15" fill="#1b2433">Output (units a day)</text>
+<text x="18" y="174.0" text-anchor="middle" font-size="15" fill="#1b2433" transform="rotate(-90 18 174.0)">Price and cost (Rs.)</text>
+<text x="62" y="340" text-anchor="end" font-size="13" fill="#1b2433">0</text>
+<text x="284.0" y="342" text-anchor="middle" font-size="13" fill="#1b2433">50</text>
+<text x="62" y="231.57142857142856" text-anchor="end" font-size="13" fill="#1b2433">45</text>
+<text x="62" y="199.42857142857144" text-anchor="end" font-size="13" fill="#1b2433">60</text>
+<text x="62" y="113.71428571428572" text-anchor="end" font-size="13" fill="#1b2433">100</text>
+<path d="M112.8,52.6 L284.0,109.7" fill="none" stroke="#1f4e9c" stroke-width="2.6" stroke-linecap="round" />
+<path d="M284.0,109.7 L498.0,270.4" fill="none" stroke="#1f4e9c" stroke-width="2.6" stroke-linecap="round" />
+<path d="M112.8,66.9 L284.0,181.1" fill="none" stroke="#0f7a4a" stroke-width="2.6" stroke-linecap="round" />
+<text x="290.0" y="177.1357142857143" text-anchor="start" font-size="15" font-weight="700" fill="#0f7a4a">MR</text>
+<path d="M284.0,270.4 L319.7,324.0" fill="none" stroke="#0f7a4a" stroke-width="2.6" stroke-linecap="round" />
+<path d="M70.0,227.6 L498.0,227.6" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" />
+<text x="504.0" y="223.57142857142856" text-anchor="start" font-size="15" font-weight="700" fill="#c0392b">MC</text>
+<path d="M70.0,195.4 L498.0,195.4" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="504.0" y="191.42857142857144" text-anchor="start" font-size="15" font-weight="700" fill="#c0392b">MC2</text>
+<path d="M70,109.71428571428572 H284.0 V324" fill="none" stroke="#6b7280" stroke-dasharray="5 4"/>
+<circle cx="284.0" cy="109.71428571428572" r="4.5" fill="#1b2433"/>
+<text x="292.0" y="101.71428571428572" font-size="15" font-weight="700" fill="#1b2433">kink</text>
+<text x="249.76" y="259.7142857142857" text-anchor="middle" font-size="14" fill="#1b2433">MR gap</text>
+<text x="185.56" y="34.71428571428572" text-anchor="middle" font-size="14" fill="#1b2433">Elastic: rivals ignore a rise</text>
+<text x="412.40000000000003" y="77.57142857142858" text-anchor="middle" font-size="14" fill="#1b2433">Inelastic: rivals match a cut</text>
+<text x="99.96000000000001" y="49.71428571428572" text-anchor="middle" font-size="14" fill="#1b2433">D</text>
+</svg>

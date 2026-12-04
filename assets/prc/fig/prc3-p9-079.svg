@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="Segoe UI, Arial, sans-serif">
+<rect width="560" height="380" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2433"/></marker></defs>
+<line x1="70" y1="324" x2="506" y2="324" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="70" y1="324" x2="70" y2="16" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="284.0" y="366" text-anchor="middle" font-size="15" fill="#1b2433">Cloth (thousand metres)</text>
+<text x="18" y="174.0" text-anchor="middle" font-size="15" fill="#1b2433" transform="rotate(-90 18 174.0)">Cement (thousand bags)</text>
+<text x="62" y="340" text-anchor="end" font-size="13" fill="#1b2433">0</text>
+<path d="M70.0,54.0 C84.3,56.0 123.5,57.0 155.6,66.0 C187.7,75.0 230.5,90.0 262.6,108.0 C294.7,126.0 323.2,151.0 348.2,174.0 C373.2,197.0 396.0,221.0 412.4,246.0 C428.8,271.0 440.9,311.0 446.6,324.0" fill="none" stroke="#1f4e9c" stroke-width="2.6" stroke-linecap="round" />
+<text x="452.64" y="314.0" text-anchor="start" font-size="15" font-weight="700" fill="#1f4e9c">PPF</text>
+<circle cx="262.6" cy="108.0" r="4.5" fill="#1b2433"/>
+<text x="270.6" y="100.0" font-size="15" font-weight="700" fill="#1b2433">P</text>
+<circle cx="262.6" cy="204.0" r="4.5" fill="#1b2433"/>
+<text x="270.6" y="196.0" font-size="15" font-weight="700" fill="#1b2433">Q</text>
+<circle cx="412.40000000000003" cy="144.0" r="4.5" fill="#1b2433"/>
+<text x="420.40000000000003" y="136.0" font-size="15" font-weight="700" fill="#1b2433">R</text>
+<circle cx="412.40000000000003" cy="246.0" r="4.5" fill="#1b2433"/>
+<text x="420.40000000000003" y="238.0" font-size="15" font-weight="700" fill="#1b2433">S</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410" width="600" height="410" font-family="Segoe UI, Arial, sans-serif">
+<rect width="600" height="410" fill="#fff"/>
+<defs>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e9c"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f7a4a"/></marker>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+</defs>
+<g fill="none" stroke-width="2.4">
+<path d="M70,150 V62 H540 V150" stroke="#1f4e9c" marker-end="url(#m)"/>
+<path d="M470,150 V102 H130 V150" stroke="#0f7a4a" marker-end="url(#g)"/>
+<path d="M540,220 V330 H70 V220" stroke="#1f4e9c" marker-end="url(#m)"/>
+<path d="M130,220 V290 H470 V220" stroke="#0f7a4a" marker-end="url(#g)"/>
+<path d="M160,185 H235" stroke="#c0392b" marker-end="url(#k)"/>
+<path d="M365,185 H440" stroke="#c0392b" marker-end="url(#k)"/>
+</g>
+<g stroke="#1b2433" stroke-width="2" fill="#f3f6fb">
+<rect x="30" y="150" width="130" height="70" rx="6"/>
+<rect x="440" y="150" width="130" height="70" rx="6"/>
+<rect x="235" y="155" width="130" height="60" rx="6" fill="#fdf1ef"/>
+</g>
+<g font-size="15" fill="#1b2433" text-anchor="middle">
+<text x="95" y="191" font-weight="700">Households</text>
+<text x="505" y="191" font-weight="700">Firms</text>
+<text x="300" y="181" font-size="13">Banks, government,</text>
+<text x="300" y="199" font-size="13">rest of world</text>
+<text x="300" y="50" fill="#1f4e9c">Spending on goods and services (Rs.)</text>
+<text x="300" y="86" font-size="13" font-weight="700" letter-spacing="1">PRODUCT MARKET</text>
+<text x="300" y="122" fill="#0f7a4a">Goods and services</text>
+<text x="300" y="282" fill="#0f7a4a">Labour, land, capital, enterprise</text>
+<text x="300" y="316" font-size="13" font-weight="700" letter-spacing="1">FACTOR MARKET</text>
+<text x="300" y="352" fill="#1f4e9c">Wages, rent, interest, profit (Rs.)</text>
+<text x="198" y="176" font-size="13" fill="#c0392b" font-weight="700">S, T, M</text>
+<text x="402" y="176" font-size="13" fill="#c0392b" font-weight="700">I, G, X</text>
+<text x="300" y="385" font-size="13" fill="#6b7280">Blue = money. Green = goods and resources. Red = withdrawals out of and injections into the flow.</text>
+</g>
+</svg>

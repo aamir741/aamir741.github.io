@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="Segoe UI, Arial, sans-serif">
+<rect width="560" height="380" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b2433"/></marker></defs>
+<line x1="70" y1="324" x2="506" y2="324" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="70" y1="324" x2="70" y2="16" stroke="#1b2433" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="284.0" y="366" text-anchor="middle" font-size="15" fill="#1b2433">Unemployment rate (%)</text>
+<text x="18" y="174.0" text-anchor="middle" font-size="15" fill="#1b2433" transform="rotate(-90 18 174.0)">Inflation rate (%)</text>
+<text x="62" y="340" text-anchor="end" font-size="13" fill="#1b2433">0</text>
+<text x="141.33333333333331" y="342" text-anchor="middle" font-size="13" fill="#1b2433">2</text>
+<text x="212.66666666666666" y="342" text-anchor="middle" font-size="13" fill="#1b2433">4</text>
+<text x="284.0" y="342" text-anchor="middle" font-size="13" fill="#1b2433">6</text>
+<text x="355.3333333333333" y="342" text-anchor="middle" font-size="13" fill="#1b2433">8</text>
+<text x="426.6666666666667" y="342" text-anchor="middle" font-size="13" fill="#1b2433">10</text>
+<text x="62" y="278.0" text-anchor="end" font-size="13" fill="#1b2433">2</text>
+<text x="62" y="228.0" text-anchor="end" font-size="13" fill="#1b2433">4</text>
+<text x="62" y="178.0" text-anchor="end" font-size="13" fill="#1b2433">6</text>
+<text x="62" y="128.0" text-anchor="end" font-size="13" fill="#1b2433">8</text>
+<text x="62" y="78.0" text-anchor="end" font-size="13" fill="#1b2433">10</text>
+<path d="M123.5,99.0 C127.5,109.4 139.7,145.5 147.7,161.3 C155.8,177.1 163.8,185.2 171.9,194.0 C180.0,202.8 188.1,208.5 196.1,214.1 C204.2,219.8 212.2,223.9 220.3,227.8 C228.4,231.7 236.5,234.8 244.5,237.7 C252.6,240.6 260.6,242.9 268.7,245.2 C276.8,247.4 284.8,249.2 292.9,251.0 C301.0,252.8 309.1,254.3 317.1,255.7 C325.2,257.1 333.2,258.4 341.3,259.6 C349.4,260.8 357.5,261.8 365.5,262.8 C373.6,263.8 381.6,264.7 389.7,265.5 C397.8,266.4 405.9,267.2 413.9,267.9 C422.0,268.6 430.0,269.3 438.1,269.9 C446.2,270.6 458.3,271.4 462.3,271.7" fill="none" stroke="#1f4e9c" stroke-width="2.6" stroke-linecap="round" />
+<text x="468.3333333333333" y="267.725" text-anchor="start" font-size="15" font-weight="700" fill="#1f4e9c">PC1</text>
+<path d="M184.1,112.6 C187.7,117.5 198.2,133.6 205.3,141.6 C212.3,149.5 219.4,155.1 226.4,160.4 C233.5,165.7 240.5,169.8 247.6,173.6 C254.6,177.4 261.7,180.5 268.7,183.4 C275.7,186.3 282.8,188.6 289.8,190.9 C296.9,193.2 303.9,195.1 311.0,196.9 C318.0,198.7 325.1,200.3 332.1,201.8 C339.2,203.2 346.3,204.6 353.3,205.8 C360.4,207.0 367.4,208.1 374.5,209.2 C381.5,210.2 388.6,211.2 395.6,212.1 C402.6,213.0 409.7,213.8 416.7,214.6 C423.8,215.4 430.8,216.1 437.9,216.8 C444.9,217.5 452.0,218.1 459.0,218.7 C466.1,219.3 476.6,220.1 480.2,220.4" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round" />
+<text x="486.1666666666667" y="216.425" text-anchor="start" font-size="15" font-weight="700" fill="#c0392b">PC2</text>
+<circle cx="141.33333333333331" cy="149.0" r="4.5" fill="#1b2433"/>
+<text x="149.33333333333331" y="141.0" font-size="15" font-weight="700" fill="#1b2433">A</text>
+<circle cx="212.66666666666666" cy="224.0" r="4.5" fill="#1b2433"/>
+<text x="220.66666666666666" y="216.0" font-size="15" font-weight="700" fill="#1b2433">B</text>
+<circle cx="355.3333333333333" cy="261.5" r="4.5" fill="#1b2433"/>
+<text x="363.3333333333333" y="253.5" font-size="15" font-weight="700" fill="#1b2433">C</text>
+<circle cx="248.33333333333334" cy="174.0" r="4.5" fill="#1b2433"/>
+<text x="256.33333333333337" y="166.0" font-size="15" font-weight="700" fill="#1b2433">D</text>
+</svg>
