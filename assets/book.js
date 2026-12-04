@@ -70,6 +70,7 @@
   });
   // links to /...#study-guide or /learn/cisa/#book (menu, floating tiles) open the form straight away
   if (location.hash === (ICAP ? "#study-guide" : "#book")) { track("formOpen"); show("bkform"); }
+  if (!ICAP && location.hash === "#mock") { setBook("cisamock"); track("formOpen"); show("bkform"); }   // "Get the free mock exam" in the guide emails
   dlg.querySelector(".x").onclick = function () { dlg.close(); };
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });   // click on the backdrop
   document.getElementById("bkchange").onclick = function () { show("bkform"); form.elements.email.focus(); };

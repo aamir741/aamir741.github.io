@@ -343,7 +343,7 @@ nav.top .dd ul li.m2 a{font-size:14px;padding:7px 12px}
 @media (max-width:900px){nav.top .dd ul li.mh{border-top-color:rgba(255,255,255,.15)}nav.top .dd ul li.mh a{color:#9CD20C}nav.top .dd ul li.m1 a{color:#fff}nav.top .dd ul li.m2{border-left-color:rgba(255,255,255,.2)}}
 .qz-field[hidden]{display:none}
 /* book feedback + reviews (#feedback) */
-.fbk{margin:56px 0 0;max-width:720px}
+.fbk{margin:56px 0 0;max-width:720px;scroll-margin-top:90px}
 .fbk h2{font-size:24px;margin:0 0 14px}
 .fbk-say{margin-bottom:36px}
 .fbk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
