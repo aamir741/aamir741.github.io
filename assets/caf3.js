@@ -9,7 +9,7 @@
   "use strict";
   var LETTERS = "ABCDEF", SEC_PER_Q = 90;
   // Per-subject settings from the page's data-cfg (JSON); the defaults are CAF-3 DSR.
-  var REG_OPT = false, VIDEO = "", BASE = "/learn/icap/caf3/", NAME = "CAF-3 DSR", KP = "caf3:", NCH = 17, PATTERN = null, SBL = "Q2–7";
+  var REG_OPT = false, VIDEO = "", BASE = "/learn/icap/caf3/", NAME = "CAF-3 DSR", KP = "caf3:", NCH = 17, PATTERN = null, SBL = "Written";
 
   // ---------------------------------------------------------------- helpers
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -220,7 +220,7 @@
   function lockCard(title, why) {
     return '<div class="qz-card ax-lock"><span class="pill ok">FREE FULL ACCESS</span><h3>' + title + "</h3><p>" + why + "</p>" +
       "<p><b>Full access includes:</b></p><ul class=\"ax-list\"><li>Every MCQ in all " + NCH + " chapters</li><li>More mock papers in the ICAP pattern</li>" +
-      (PATTERN ? "" : "<li>AI marking of your handwritten Questions 2 to 7</li>") + "<li>Your exam readiness score and the chapters to work on next</li></ul>" +
+      (PATTERN ? "" : "<li>AI marking of your handwritten mock answers</li>") + "<li>Your exam readiness score and the chapters to work on next</li></ul>" +
       '<p class="qz-note">There is no charge. Requests only help us keep the platform for genuine ' + NAME.split(" ")[0] + ' students and protect the questions from being copied.</p>' +
       '<div class="ax-req"></div></div>';
   }
@@ -598,7 +598,14 @@
   // Full mock = the real ICAP paper: Question 1 has 15 MCQs (15 marks), Questions 2-7 carry 85 marks.
   // An MCQ-only mock lets the student choose any number of MCQs instead, with no written part.
   // The papers themselves are built by the server; these sizes are for the builder's text and the custom-count box.
-  var MCQ_COUNT = 15, SECB_MARKS = 85, MCQ_ONLY_MAX = 100;
+  var MCQ_COUNT = 15, SECB_MARKS = 85, MCQ_ONLY_MAX = 100, FULL_MIN = 195;
+  // Mock size by chapters chosen (1, 2, 3, 4+): CAF-3 [Q1 MCQs, written questions], PRC (from cfg) MCQs. A copy of
+  // SUBJECTS[..].sizes in firebase/functions/config.js, which builds the papers; here only for the builder's preview.
+  var SIZES = [[4, 2], [8, 3], [11, 5], [15, 6]];
+  function hrs(min) { var h = Math.floor(min / 60), m = min % 60; return (h ? h + (h > 1 ? " hours" : " hour") : "") + (h && m ? " " : "") + (m ? m + " minutes" : ""); }
+  function qRange(n) { return n > 1 ? "Questions 2 to " + (n + 1) : "Question 2"; }
+  function round5(min) { return Math.max(5, Math.round(min / 5) * 5); }
+  function paperMin(paper) { return paper.minutes || (PATTERN ? PATTERN.minutes : FULL_MIN); }   // papers built before 4 Dec have no minutes
 
   function mock(root) {
     var CHS = JSON.parse(document.getElementById("chapters").textContent), PAPERS = KP + "mock:papers";
@@ -633,15 +640,11 @@
         }).join("") + "</div>" +
         "<h3>2. Choose the type of mock</h3>" +
         '<div class="qz-modes"><label class="qz-mode"><input type="radio" name="mtype" value="full" checked><span><b>Full mock exam</b>' +
-        (PATTERN ? "The PRC exam pattern: " + PATTERN.mcqs + " MCQs and " + PATTERN.fs + " structured question, 100 marks."
-          : "The real ICAP paper pattern: 7 questions, 100 marks.") + "</span></label>" +
+        (PATTERN ? "The PRC exam pattern, sized to the chapters you choose. 4 or more chapters gives the full " + hrs(PATTERN.minutes) + ", 100-mark paper."
+          : "The ICAP paper pattern, sized to the chapters you choose. 4 or more chapters gives the full 100-mark paper in " + hrs(FULL_MIN) + ".") + "</span></label>" +
         '<label class="qz-mode"><input type="radio" name="mtype" value="mcq"><span><b>MCQ-only mock</b>' +
         "Just MCQs, timed. You choose how many.</span></label></div>" +
-        '<ul class="mk-pattern mk-full">' + (PATTERN ? "<li><b>Part 1</b> · " + PATTERN.mcqs + " MCQs, " + PATTERN.mcqMarks + " marks each, answered online</li>" +
-          "<li><b>Part 2</b> · a structured financial-statement question (" + PATTERN.fsMarks + " marks): you enter the figures online</li>" +
-          "<li>" + PATTERN.minutes + " minutes in total, marked as soon as you submit</li></ul>" : '<li><b>Question 1</b> · ' + MCQ_COUNT + " MCQs, 1 mark each, taken online and timed (" + Math.round(MCQ_COUNT * SEC_PER_Q / 60) + " minutes)</li>" +
-        "<li><b>Questions 2 to 7</b> · descriptive and scenario questions (" + SECB_MARKS + " marks), downloaded as a PDF paper with a separate " +
-        "model-answer PDF, then marked by AI or by you</li></ul>") +
+        '<p class="qz-note mk-size mk-full"></p><ul class="mk-pattern mk-full"></ul>' +
         '<div class="mk-mcqonly" hidden><p class="qz-note" style="margin:12px 0 8px">How many MCQs? (1.5 minutes each)</p><div class="qz-chips">' +
         [15, 20, 30, 50].map(function (n) { return '<button type="button" class="qz-chip" data-n="' + n + '">' + n + "</button>"; }).join("") +
         '<label class="qz-custom">Custom <input type="number" min="5" max="' + MCQ_ONLY_MAX + '" value="20" aria-label="Number of MCQs"></label></div></div>' +
@@ -659,7 +662,7 @@
           return '<div class="mk-paper"><span><b>' + esc(p.code) + "</b> · " + new Date(p.date).toLocaleDateString() + " · " + esc(chapterLabel(p.chapters)) +
             (mcqOnly ? " · MCQ-only: " + p.secA + "/" + p.mcq.length
               : p.type === "prc" ? " · MCQs " + p.secA + "/" + p.mcq.length + (p.secB != null ? " · Structured " + p.secB : "")
-              : " · Q1 " + p.secA + "/" + p.mcq.length + (p.secB != null ? " · Q2–7 " + p.secB : "")) + "</span>" +
+              : " · Q1 " + p.secA + "/" + p.mcq.length + (p.secB != null ? " · Written " + p.secB : "")) + "</span>" +
             (mcqOnly || p.type === "prc" ? "" : '<span><button type="button" class="qz-link" data-pdf="q" data-k="' + k + '">Paper PDF</button><button type="button" class="qz-link" data-pdf="a" data-k="' + k + '">Answers PDF</button>' +
               (ENDPOINT && GCLIENT && !p.ai ? '<button type="button" class="qz-link" data-grade="' + k + '">Upload answers for AI marking</button>' : "") + "</span>") + "</div>";
         }).join("") + "</div>" : "");
@@ -672,12 +675,36 @@
       root.querySelectorAll('input[name="mtype"]').forEach(function (r) {
         r.onchange = function () {
           var mcq = root.querySelector('input[name="mtype"]:checked').value === "mcq";
-          root.querySelector(".mk-full").hidden = mcq;
+          root.querySelectorAll(".mk-full").forEach(function (el) { el.hidden = mcq; });
           root.querySelector(".mk-mcqonly").hidden = !mcq;
         };
       });
-      on(root, ".qz-all", function () { boxes.forEach(function (b) { b.checked = true; }); });
-      on(root, ".qz-none", function () { boxes.forEach(function (b) { b.checked = false; }); });
+      // What the full mock will look like for the chapters ticked so far (the server builds the same size).
+      function preview() {
+        var chs = [].filter.call(boxes, function (b) { return b.checked; }).map(function (b) { return +b.value; }), n = chs.length;
+        var s = SIZES[Math.min(Math.max(n, 1), SIZES.length) - 1], items, marks, total, fullPaper = n >= SIZES.length;
+        if (PATTERN) {
+          var withFs = chs.indexOf(10) >= 0;   // shortcut: PRC-1's structured questions are all in Chapter 10; read it from the bank if that changes
+          marks = s * PATTERN.mcqMarks + (withFs ? PATTERN.fsMarks : 0); total = round5(marks * PATTERN.minutes / 100);
+          items = "<li><b>Part 1</b> · " + s + " MCQs, " + PATTERN.mcqMarks + " marks each, answered online</li>" +
+            (withFs ? "<li><b>Part 2</b> · a structured financial-statement question (" + PATTERN.fsMarks + " marks): you enter the figures online</li>"
+              : "<li>The structured financial-statement question (" + PATTERN.fsMarks + " marks) is added when Chapter 10 is included</li>") +
+            "<li>" + hrs(total) + " in total, marked as soon as you submit</li>";
+        } else {
+          var wm = Math.round(SECB_MARKS * s[1] / SIZES[SIZES.length - 1][1]);
+          marks = s[0] + wm; total = round5(marks * FULL_MIN / 100);
+          items = "<li><b>Question 1</b> · " + s[0] + " MCQs, 1 mark each, taken online and timed (" + Math.round(s[0] * SEC_PER_Q / 60) + " minutes)</li>" +
+            "<li><b>" + qRange(s[1]) + "</b> · " + s[1] + " descriptive and scenario questions (about " + wm + " marks), downloaded as a PDF paper with a separate " +
+            "model-answer PDF, then marked by AI or by you</li><li>About " + hrs(total) + " in total</li>";
+        }
+        root.querySelector(".mk-size").innerHTML = (n ? "<b>" + n + " chapter" + (n > 1 ? "s" : "") + ": " : "<b>For 1 chapter: ") + (fullPaper ? "the full paper" : "a shorter paper") +
+          ", about " + marks + " marks, " + hrs(total) + ".</b>" + (fullPaper ? "" : " Choose " + SIZES.length + " or more chapters for the full exam-length paper.");
+        root.querySelector("ul.mk-full").innerHTML = items;
+      }
+      boxes.forEach(function (b) { b.onchange = preview; });
+      preview();
+      on(root, ".qz-all", function () { boxes.forEach(function (b) { b.checked = true; }); preview(); });
+      on(root, ".qz-none", function () { boxes.forEach(function (b) { b.checked = false; }); preview(); });
       on(root, ".qz-edit", function () { register(root, builder, builder); });
       on(root, ".mk-go", function () {
         var err = root.querySelector(".qz-err"), go = root.querySelector(".mk-go");
@@ -711,7 +738,7 @@
       root.querySelectorAll("[data-grade]").forEach(function (b) {
         b.onclick = function () {
           var p = papers[+b.dataset.grade];
-          root.innerHTML = '<div class="qz-card mk-next"><span class="pill ok">' + esc(p.code) + "</span><h3>AI marking for Questions 2–7</h3>" +
+          root.innerHTML = '<div class="qz-card mk-next"><span class="pill ok">' + esc(p.code) + "</span><h3>AI marking for " + qRange(p.secb.length) + "</h3>" +
             '<p class="qz-meta">' + esc(chapterLabel(p.chapters)) + " · Question 1: " + p.secA + "/" + p.mcq.length + "</p>" +
             '<div class="mk-ai"></div><button type="button" class="qz-link mk-new">← Back to the mock builder</button></div>';
           on(root, ".mk-new", builder);
@@ -725,14 +752,14 @@
     function aiGrade(box, paper) {
       if (!ENDPOINT || !GCLIENT || !box) return;
       if (!full()) {
-        box.innerHTML = lockCard("AI marking is part of full access", "With full access, upload photos or a PDF of your handwritten Questions 2 to 7 " +
-          "and get marks and feedback for every part, plus your total out of 100. Until then, mark yourself with the model-answer PDF.");
+        box.innerHTML = lockCard("AI marking is part of full access", "With full access, upload photos or a PDF of your handwritten answers " +
+          "and get marks and feedback for every part, plus your mock total. Until then, mark yourself with the model-answer PDF.");
         return wireAccess(box);
       }
       var files = [];
-      box.innerHTML = '<div class="mk-aicard"><h3>Get Questions 2–7 marked by AI <span class="pill ok">BETA</span></h3>' +
+      box.innerHTML = '<div class="mk-aicard"><h3>Get ' + qRange(paper.secb.length) + ' marked by AI <span class="pill ok">BETA</span></h3>' +
         '<p class="qz-note">When you have finished, take a clear photo of each answer page in order (or scan them into one PDF) and upload them here. ' +
-        "Write only your paper code <b>" + esc(paper.code) + "</b> on the sheets, not your name. You get marks and feedback for every part, and your total out of 100. " +
+        "Write only your paper code <b>" + esc(paper.code) + "</b> on the sheets, not your name. You get marks and feedback for every part, and your mock total. " +
         "Up to 2 papers a day.</p>" +
         '<label class="mk-drop"><input type="file" accept="image/*,application/pdf" multiple><span>📷 Add answer-sheet photos or a PDF</span></label>' +
         '<div class="mk-files"></div><p class="qz-err" role="alert"></p>' +
@@ -784,7 +811,7 @@
         questions: max, correct: grand, pct: pct, seconds: "" });
       track("caf3_ai_grade_done", { paper: paper.code, score_pct: secbPct });
       box.innerHTML = '<div class="mk-aicard mk-graded"><h3>Your AI-marked result</h3>' +
-        '<div class="mk-scores"><div><b>' + d.total + " / " + d.max + "</b><small>Questions 2–7</small></div>" +
+        '<div class="mk-scores"><div><b>' + d.total + " / " + d.max + "</b><small>" + qRange(paper.secb.length) + "</small></div>" +
         "<div><b>" + q1 + " / " + q1max + "</b><small>Question 1</small></div>" +
         '<div class="tot"><b>' + grand + " / " + max + "</b><small>Mock total · " + pct + "%</small></div></div>" +
         (d.legibility === "poor" ? '<p class="qz-timeup">Parts of your script were hard to read, so some marks may be missing. Clearer photos give fairer marks.</p>' : "") +
@@ -806,7 +833,7 @@
       root.innerHTML = '<div class="qz-card mk-intro"><span class="pill ok">' + esc(paper.code) + "</span><h3>" +
         (mcqOnly ? "MCQ-only mock" : "Question 1: Multiple-choice questions") + "</h3>" +
         "<p>" + n + " MCQs from " + esc(chapterLabel(paper.chapters)) + ". You have <b>" + clock(secs) + " minutes</b>; the paper submits itself when time runs out. " +
-        (mcqOnly ? "You will see your score and a full review at the end." : "After Question 1 you will download Questions 2 to 7.") + "</p>" +
+        (mcqOnly ? "You will see your score and a full review at the end." : "After Question 1 you will download " + qRange(paper.secb.length) + ".") + "</p>" +
         '<button type="button" class="btn primary mk-start">Start ' + (mcqOnly ? "the MCQs" : "Question 1") + " →</button></div>";
       on(root, ".mk-start", function () {
         runQuiz(root, paper.mcq.map(prep), { mode: "test", seconds: secs, label: mcqOnly ? "MCQ mock" : "Q1",
@@ -827,14 +854,14 @@
         (r.timeUp ? '<p class="qz-timeup">Time is up. Question 1 was submitted automatically.</p>' : "") +
         '<span class="pill ok">' + esc(paper.code) + "</span><h3>Question 1 result</h3>" + scoreRing(r) +
         '<p class="qz-meta">Time ' + clock(r.secs) + " · " + esc(chapterLabel(paper.chapters)) + "</p></div>" +
-        '<div class="qz-card mk-next"><h3 style="margin-top:0">Now Questions 2 to 7 (' + total + " marks)</h3>" +
-        "<p>Download your paper and write your answers on paper in about 2 hours 45 minutes. Then upload photos of your answer sheets " +
+        '<div class="qz-card mk-next"><h3 style="margin-top:0">Now ' + qRange(paper.secb.length) + " (" + total + " marks)</h3>" +
+        "<p>Download your paper and write your answers on paper in about " + hrs(round5(paperMin(paper) - paper.mcq.length * SEC_PER_Q / 60)) + ". Then upload photos of your answer sheets " +
         "for AI marking, or open the model answers and mark yourself.</p>" +
-        '<div class="qz-actions" style="justify-content:flex-start"><button type="button" class="btn primary mk-pdfq">Download Questions 2–7 (PDF)</button>' +
+        '<div class="qz-actions" style="justify-content:flex-start"><button type="button" class="btn primary mk-pdfq">Download ' + qRange(paper.secb.length) + ' (PDF)</button>' +
         '<button type="button" class="btn outline mk-pdfa">Download model answers (PDF)</button></div>' +
         '<div class="mk-ai"></div>' +
         '<details class="mk-selfwrap"' + (full() ? "" : " open") + "><summary>" + (full() ? "Prefer to mark yourself?" : "Mark yourself") + "</summary>" +
-        '<div class="mk-self"><label class="qz-field"><span>After marking: your marks for Questions 2–7 (out of ' + total + ')</span>' +
+        '<div class="mk-self"><label class="qz-field"><span>After marking: your marks for ' + qRange(paper.secb.length) + ' (out of ' + total + ')</span>' +
         '<input type="number" min="0" max="' + total + '" class="mk-secb"></label><button type="button" class="btn outline mk-save">Save my total</button></div>' +
         '<p class="mk-total"></p></details><button type="button" class="qz-link mk-new">Build another mock</button></div>' + review(r.qs);
       on(root, ".mk-pdfq", function () { pdf(paper, false); });
@@ -858,15 +885,15 @@
 
     // ------------------------------------------------------------ PRC pattern: MCQs, then the structured question, one clock
     function prcExam(paper) {
-      var n = paper.mcq.length, P = PATTERN;
+      var n = paper.mcq.length, P = PATTERN, part2 = (paper.fs || []).length;
       root.innerHTML = '<div class="qz-card mk-intro"><span class="pill ok">' + esc(paper.code) + "</span><h3>" + esc(NAME) + " mock exam</h3>" +
-        "<p><b>Part 1:</b> " + n + " MCQs (" + P.mcqMarks + " marks each). <b>Part 2:</b> a structured question (" + P.fsMarks + " marks). " +
-        "You have <b>" + P.minutes + " minutes</b> for the whole paper, and it submits itself when time runs out. When you finish the MCQs, press " +
-        "<b>Submit</b> to move on to Part 2. Pass mark: 50%.</p>" +
+        "<p><b>Part 1:</b> " + n + " MCQs (" + P.mcqMarks + " marks each)." + (part2 ? " <b>Part 2:</b> a structured question (" + P.fsMarks + " marks)." : "") +
+        " You have <b>" + hrs(paperMin(paper)) + "</b> for the whole paper, and it submits itself when time runs out." +
+        (part2 ? " When you finish the MCQs, press <b>Submit</b> to move on to Part 2." : "") + " Pass mark: 50%.</p>" +
         '<button type="button" class="btn primary mk-start">Start the exam →</button></div>';
       on(root, ".mk-start", function () {
         var t0 = Date.now();
-        runQuiz(root, paper.mcq.map(prep), { mode: "test", seconds: P.minutes * 60, label: "Part 1",
+        runQuiz(root, paper.mcq.map(prep), { mode: "test", seconds: paperMin(paper) * 60, label: "Part 1",
           onFinish: function (r) { prcPart2(paper, r, t0); } });
       });
     }
@@ -874,7 +901,7 @@
     function prcPart2(paper, r, t0) {
       var q = (paper.fs || [])[0];
       if (!q || r.timeUp) return prcResult(paper, r, q ? fsScore(q, {}) : null, q, t0, r.timeUp);
-      var end = t0 + PATTERN.minutes * 60000, over = false, timer;
+      var end = t0 + paperMin(paper) * 60000, over = false, timer;
       root.innerHTML = '<div class="qz-card"><div class="qz-top"><span>Part 2 · Structured question</span><span class="qz-timer"></span></div>' + fsForm(q) +
         '<p class="qz-err" role="alert"></p><div class="qz-nav"><button type="button" class="btn primary fs-submit">Submit my paper</button></div></div>';
       function tick() {
@@ -1006,11 +1033,12 @@
       doc.setFont("helvetica", "bold"); doc.setFontSize(15);
       doc.text("CAF-3 Data, Systems and Risks: Mock Examination", M, 14);
       doc.setFont("helvetica", "normal"); doc.setFontSize(10);
-      doc.text(answers ? "Questions 2 to 7: MODEL ANSWERS" : "Questions 2 to 7 (Question 1 MCQs are taken online)", M, 21);
+      doc.text(answers ? qRange(paper.secb.length) + ": MODEL ANSWERS" : qRange(paper.secb.length) + " (Question 1 MCQs are taken online)", M, 21);
       doc.text("Paper " + paper.code + "  ·  " + plain(chapterLabel(paper.chapters)) + "  ·  " + (me ? plain(me.name) : ""), M, 27);
       y = 44;
       if (!answers) {
-        text("Marks: " + total + "    Suggested time: 2 hours 45 minutes (the full paper is 100 marks in 3 hours 15 minutes, including Question 1).", { bold: true });
+        text("Marks: " + total + "    Suggested time: " + hrs(round5(paperMin(paper) - paper.mcq.length * SEC_PER_Q / 60)) + " (this paper is " + (paper.mcq.length + total) +
+          " marks in " + hrs(paperMin(paper)) + ", including Question 1).", { bold: true });
         text("Instructions: Answer ALL questions. Read each scenario carefully, relate every point to the facts given, and show the marks you are aiming for in each part. When finished, mark yourself with the model-answer PDF.", { gap: 4 });
       } else {
         text("Use these answers to mark your own script. Award marks only for points you actually made and applied to the scenario. Equivalent valid points also earn credit.", { italic: true, gap: 4 });
@@ -1043,7 +1071,7 @@
         doc.text("© " + new Date().getFullYear() + " mirakx.com · All rights reserved  ·  Muhammad Aamir  ·  Paper " + paper.code, M, H - 8);
         doc.text("Page " + i + " of " + pages, W - M, H - 8, { align: "right" });
       }
-      doc.save("CAF3-DSR-Mock-" + paper.code + (answers ? "-Model-Answers" : "-Questions-2-7") + ".pdf");
+      doc.save("CAF3-DSR-Mock-" + paper.code + (answers ? "-Model-Answers" : "-Written-Questions") + ".pdf");
     }
   }
 
@@ -1166,7 +1194,7 @@
       if (!d.assignments.length) { box.remove(); return; }
       box.innerHTML = '<h3 style="margin-top:0">My assigned mocks</h3>' + d.assignments.map(function (a) {
         var late = Date.now() > a.deadline;
-        return '<div class="mk-paper"><span><b>' + esc(a.title) + "</b> · " + (a.type === "mcq" ? a.mcqs + " MCQs" : a.type === "prc" ? a.mcqs + " MCQs + " + a.fs + " structured question" : "15 MCQs + Questions 2–7") +
+        return '<div class="mk-paper"><span><b>' + esc(a.title) + "</b> · " + (a.type === "mcq" ? a.mcqs + " MCQs" : a.type === "prc" ? a.mcqs + " MCQs + " + a.fs + " structured question" : a.mcqs + " MCQs + " + a.secb + " written question" + (a.secb > 1 ? "s" : "")) +
           " · due " + new Date(a.deadline).toLocaleString() + "</span>" +
           (a.result ? "<b>" + a.result.total + "/" + a.result.max + " (" + a.result.pct + "%)</b>"
             : late ? '<b class="qz-err">Deadline passed</b>' : '<button type="button" class="btn primary" data-asg="' + esc(a.id) + '">Start →</button>') + "</div>";
@@ -1180,14 +1208,14 @@
     fnCall("startAssignment", { id: id }).then(function (d) {
       var p = d.paper, files = [];
       root.innerHTML = '<div class="qz-card"><span class="pill ok">ASSIGNED MOCK</span><h3>' + esc(p.title) + '</h3><p class="qz-note">Due ' + new Date(p.deadline).toLocaleString() +
-        ". Answer every MCQ" + (p.secb.length ? ", write Questions 2 to 7 on paper, then upload clear photos or a PDF of your answer sheets" : "") +
+        ". Answer every MCQ" + (p.secb.length ? ", write " + qRange(p.secb.length) + " on paper, then upload clear photos or a PDF of your answer sheets" : "") +
         ". You get your result as soon as you submit.</p></div>" +
         (p.mcq.length ? '<div class="qz-card"><h3 style="margin-top:0">Question 1: MCQs</h3>' + p.mcq.map(function (q, i) {
           return '<fieldset class="as-q"><legend><b>' + (i + 1) + ".</b> " + esc(q.q) + "</legend>" + q.options.map(function (o, k) {
             return '<label class="as-opt"><input type="' + (q.multi ? "checkbox" : "radio") + '" name="' + esc(q.id) + '" value="' + k + '"> ' + LETTERS[k] + ". " + esc(o) + "</label>";
           }).join("") + "</fieldset>";
         }).join("") + "</div>" : "") +
-        (p.secb.length ? '<div class="qz-card"><h3 style="margin-top:0">Questions 2 to 7 (write on paper)</h3>' + p.secb.map(function (q, i) {
+        (p.secb.length ? '<div class="qz-card"><h3 style="margin-top:0">' + qRange(p.secb.length) + ' (write on paper)</h3>' + p.secb.map(function (q, i) {
           return '<div class="as-secb"><h4>Question ' + (i + 2) + " · " + esc(q.topic || "") + " (" + q.marks + " marks)</h4>" +
             (q.scenario ? "<p>" + esc(q.scenario) + "</p>" : "") + (q.tables || []).map(function (t) {
               return '<table class="pg-table"><caption>' + esc(t.caption || "") + "</caption><tr>" + (t.headers || []).map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr>" +
@@ -1216,7 +1244,7 @@
         (p.fs || []).forEach(function (q) { fsIn[q.id] = fsValues(root, q); });
         err.textContent = "";
         if (missing && !window.confirm(missing + " MCQ(s) are unanswered. Submit anyway?")) return;
-        if (p.secb.length && !files.length) { err.textContent = "Please add photos or a PDF of your Questions 2 to 7."; return; }
+        if (p.secb.length && !files.length) { err.textContent = "Please add photos or a PDF of your written answers."; return; }
         if (files.length > 15) { err.textContent = "Please upload at most 15 pages."; return; }
         this.disabled = true;
         var wait = root.querySelector(".as-wait");
@@ -1235,8 +1263,8 @@
     root.innerHTML = '<div class="qz-card qz-result ' + (r.pct >= 60 ? "good" : r.pct >= 40 ? "ok" : "low") + '"><div class="qz-ring" style="--p:' + r.pct + '"><b>' + r.pct +
       "%</b><small>" + r.total + " / " + r.max + "</small></div><h3>" + esc(p.title) + ": submitted</h3>" +
       '<p class="qz-meta">Question 1: ' + r.mcqReview.filter(function (x) { return x.ok; }).length + " / " + r.mcqReview.length +
-      (r.secb ? " · Questions 2–7: " + r.secb.total + " / " + r.secb.max + " (AI-marked)" : "") + "</p></div>" +
-      (r.secb ? '<div class="qz-card"><h3 style="margin-top:0">Questions 2–7 feedback</h3>' + (r.secb.overall ? '<p class="mk-overall">' + esc(r.secb.overall) + "</p>" : "") +
+      (r.secb ? " · " + qRange(p.secb.length) + ": " + r.secb.total + " / " + r.secb.max + " (AI-marked)" : "") + "</p></div>" +
+      (r.secb ? '<div class="qz-card"><h3 style="margin-top:0">Written questions feedback</h3>' + (r.secb.overall ? '<p class="mk-overall">' + esc(r.secb.overall) + "</p>" : "") +
         r.secb.perQ.map(function (q) {
           return "<details class=mk-q><summary><b>Question " + q.number + "</b> · " + esc(q.topic || "") + "<span>" + q.marks + " / " + q.max + "</span></summary>" +
             q.parts.map(function (pt) { return "<p><b>(" + esc(pt.label) + ") " + pt.awarded + "/" + pt.max + "</b> " + esc(pt.feedback) + "</p>"; }).join("") + "</details>";
@@ -1279,7 +1307,7 @@
         }).join("") + "</div></div>" +
         '<div class="qz-card"><h3 style="margin-top:0">Work on these next</h3><div class="pg-focus">' + focus.map(function (c) {
           var why = !c.answered && c.sb == null ? "Not practised yet" : c.conf < 1 ? "Only " + c.answered + " MCQs answered so far"
-            : c.sb != null && (c.mcq == null || c.sb < c.mcq) ? (PATTERN ? "Structured questions " : "Q2–7 written answers ") + pc(c.sb) : "MCQ accuracy " + pc(c.mcq);
+            : c.sb != null && (c.mcq == null || c.sb < c.mcq) ? (PATTERN ? "Structured questions " : "Written answers ") + pc(c.sb) : "MCQ accuracy " + pc(c.mcq);
           return '<a href="' + BASE + info[c.ch].slug + '/"><b>Chapter ' + c.ch + "</b> " + esc(info[c.ch].title) + "<small>" + why + "</small></a>";
         }).join("") + "</div></div>" +
         '<div class="qz-card"><h3 style="margin-top:0">By chapter</h3><table class="pg-table"><tr><th>Chapter</th><th>MCQs</th><th>MCQ score</th><th>' + SBL + '</th><th>Mastery</th></tr>' +
@@ -1319,7 +1347,7 @@
     var cfg = host && host.dataset.cfg ? JSON.parse(host.dataset.cfg) : null;
     VIDEO = (host && host.dataset.video) || "";
     if (cfg) {
-      BASE = cfg.base; NAME = cfg.name; KP = SUBJECT + ":"; NCH = cfg.nch; PATTERN = cfg.pattern || null; SBL = cfg.sbLabel || SBL; REG_OPT = !!cfg.regOptional;
+      BASE = cfg.base; NAME = cfg.name; KP = SUBJECT + ":"; NCH = cfg.nch; PATTERN = cfg.pattern || null; if (cfg.sizes) SIZES = cfg.sizes; SBL = cfg.sbLabel || SBL; REG_OPT = !!cfg.regOptional;
       if (cfg.areas) AREAS = cfg.areas;
     }
   } catch (e) { }
