@@ -341,3 +341,32 @@ nav.top .dd ul li.m1 a{font-weight:700;padding-left:12px}
 nav.top .dd ul li.m2{margin-left:22px;border-left:2px solid var(--line)}
 nav.top .dd ul li.m2 a{font-size:14px;padding:7px 12px}
 @media (max-width:900px){nav.top .dd ul li.mh{border-top-color:rgba(255,255,255,.15)}nav.top .dd ul li.mh a{color:#9CD20C}nav.top .dd ul li.m1 a{color:#fff}nav.top .dd ul li.m2{border-left-color:rgba(255,255,255,.2)}}
+.qz-field[hidden]{display:none}
+/* book feedback + reviews (#feedback) */
+.fbk{margin:56px 0 0;max-width:720px}
+.fbk h2{font-size:24px;margin:0 0 14px}
+.fbk-say{margin-bottom:36px}
+.fbk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.fbk-card{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.fbk-card blockquote{margin:6px 0 10px;font-size:15px;color:var(--ink)}
+.fbk-card figcaption{font-size:13px;color:var(--muted)}
+.fbk-stars{color:#E8A100;letter-spacing:2px}
+.fbk-form{display:grid;gap:14px}
+.fbk-form label,.fbk-form legend{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px;color:var(--ink)}
+.fbk-form fieldset{border:0;padding:0;margin:0}
+.fbk-form input:not([type=checkbox]):not([type=radio]),.fbk-form select,.fbk-form textarea{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;width:100%}
+.fbk-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fbk-form .fbk-chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400}
+.fbk-chk input{width:auto;accent-color:var(--teal)}
+.fbk-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fbk-form button{border:0;cursor:pointer;font-family:inherit;justify-self:start}
+.fbk-form button[disabled]{opacity:.6;cursor:default}
+.stars{display:flex;gap:4px}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.fbk-form .stars label{flex-direction:row;font-size:32px;line-height:1;color:#C5CDD9;cursor:pointer}
+.stars label.on,.stars label:hover,.stars label:hover~label{color:#C5CDD9}
+.stars label.on{color:#E8A100}
+.stars label:has(input:focus-visible),.stars input:focus-visible+label{outline:2px solid var(--teal);border-radius:4px}
+.fbk-msg{margin:0;color:#B42318}
+.fbk-msg.ok{color:#256B1E}
+@media (max-width:600px){.fbk-row{grid-template-columns:1fr}}

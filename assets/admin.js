@@ -5,6 +5,7 @@
   var CONFIG = { apiKey: "AIzaSyAA-ddrw3baU8EGPIZgSay0gOFqQi1ScOs", authDomain: "mirakx-35901.firebaseapp.com", projectId: "mirakx-35901",
     storageBucket: "mirakx-35901.firebasestorage.app", messagingSenderId: "513880017632", appId: "1:513880017632:web:42705981297f201b26de85" };
   var OWNERS = ["aamir741@gmail.com"];   // keep in step with firebase/functions/config.js
+  var TEST_EMAILS = OWNERS.concat(["aamir@mirakx.com"]);   // owner's own test requests: left out of book numbers
   var SUBJECTS = {
     "icap-caf3-dsr": { name: "ICAP CAF-3 Data, Systems & Risks", short: "CAF-3", chapters: [
       [1, "Types of Data & Sources"], [2, "Data Governance & Management"], [3, "Introduction to Data Analytics"], [4, "Big Data"],
@@ -183,7 +184,9 @@
     var titles = {}; SUBJECTS[subject].chapters.forEach(function (c) { titles[c[0]] = c[1]; });
     var chRows = Object.keys(ch).map(function (c) { return [c, Math.round(ch[c][0] / ch[c][1]), ch[c][1]]; }).sort(function (a, b) { return a[1] - b[1]; });
     var group = function (key) {
-      var g = {}, label = {}; D.students.forEach(function (s) { var raw = (s[key] || "").trim().replace(/\s+/g, " ").replace(/^--.*--$/, "") || "—", v = raw.toLowerCase().replace(/[^a-z0-9 ]/g, ""); label[v] = label[v] || raw; g[v] = (g[v] || 0) + 1; });   // "Skans" / "SKANS" / "skans" count together
+      var g = {}, label = {}; D.students.forEach(function (s) { var raw = (s[key] || "").trim().replace(/\s+/g, " ").replace(/^--.*--$/, "") || "—";
+        if (key === "institute" && /skans/i.test(raw)) raw = "SKANS School of Accountancy";   // typed six different ways
+        var v = raw.toLowerCase().replace(/[^a-z0-9 ]/g, ""); label[v] = label[v] || raw; g[v] = (g[v] || 0) + 1; });   // "Skans" / "SKANS" / "skans" count together
       return hbars(Object.keys(g).map(function (x) { return [label[x], g[x]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10));
     };
     app.innerHTML = "<h2>Dashboard · " + esc(SUBJECTS[subject].name) + "</h2>" +
@@ -203,8 +206,9 @@
   var B = null;
   function loadBooks() {
     app.innerHTML = '<p class="mxa-msg">Loading book data…</p>';
-    Promise.all([all(db.collection("bookLeads")), all(db.collection("bookStats"))]).then(function (r) {
-      B = { leads: r[0].filter(function (l) { return BK[bookOf(l)]; }).sort(function (a, b) { return (ts(b.lastAt) || 0) - (ts(a.lastAt) || 0); }), stats: r[1] };
+    Promise.all([all(db.collection("bookLeads")), all(db.collection("bookStats")), all(db.collection("bookFeedback")).catch(function () { return []; })]).then(function (r) {
+      B = { leads: r[0].filter(function (l) { return BK[bookOf(l)] && TEST_EMAILS.indexOf(l.email) < 0; }).sort(function (a, b) { return (ts(b.lastAt) || 0) - (ts(a.lastAt) || 0); }), stats: r[1],
+        feedback: r[2].sort(function (a, b) { return (ts(b.at) || 0) - (ts(a.at) || 0); }) };
       route();
     }, function (e) { app.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
   }
@@ -252,10 +256,27 @@
       '<div class="grid2"><div class="card"><h3 style="margin-top:0">How they heard about us</h3>' + countBy(L, function (l) { return l.source; }) +
       "<h3>Will they use CertPrepX?</h3>" + countBy(L, function (l) { return l.certprepx; }) + '</div><div class="card"><h3 style="margin-top:0">Live supervised sessions</h3>' +
       countBy(L, function (l) { return l.liveSessions ? "Interested" : "Not ticked"; }) + "<h3>Study updates</h3>" + countBy(L, function (l) { return l.updates ? "Opted in" : "Not ticked"; }) + "</div></div>";
+    // reader feedback for the chosen book(s); approved ones show on that book's page
+    var FB = B.feedback.filter(function (f) { return keys.indexOf(f.book) >= 0; }), rated = FB.filter(function (f) { return f.rating; });
+    var fresh = FB.filter(function (f) { return f.status === "new"; }).length;
+    var feedback = '<div class="card"><h3 style="margin-top:0">Reader feedback · ' + esc(b1 ? b1.name : "all books") + ' <span class="badge">' + (fresh || "") + "</span>" +
+      (rated.length ? ' <span class="muted" style="font-weight:400">' + (rated.reduce(function (n, f) { return n + f.rating; }, 0) / rated.length).toFixed(1) + "★ average from " + rated.length + "</span>" : "") + "</h3>" +
+      (FB.length ? "<table><tr><th>When</th><th>Book</th><th>Rating</th><th>Reader</th><th>Feedback</th><th>On site?</th><th></th></tr>" + FB.map(function (f) {
+        return "<tr><td>" + fmt(f.at) + "</td><td>" + esc((BK[f.book] || {}).name || f.book) + "</td><td>" + "★★★★★".slice(0, f.rating || 0) + "</td><td><b>" + esc(f.name) + "</b><br><span class=muted>" + esc(f.email || "") +
+          "</span></td><td>" + esc(f.text) + (f.suggestion ? '<br><span class="muted">Suggestion: ' + esc(f.suggestion) + "</span>" : "") + "</td><td>" +
+          (f.status === "approved" ? '<span class="ok">shown</span>' : f.status === "hidden" ? '<span class="muted">hidden</span>' : '<span class="err">new</span>') +
+          (f.consent ? "" : '<br><span class="muted">no permission to show</span>') + '</td><td style="white-space:nowrap">' +
+          (f.consent && f.status !== "approved" ? '<button class="btn primary" data-fb="approved" data-id="' + esc(f._id) + '">Show on site</button>' : "") +
+          (f.status !== "hidden" ? '<button class="btn" data-fb="hidden" data-id="' + esc(f._id) + '">' + (f.status === "approved" ? "Remove from site" : "Hide") + "</button>" : "") + "</td></tr>";
+      }).join("") + "</table>" : '<p class="muted">No feedback yet.</p>') + "</div>";
+    // one-time bonus mailing of the CISA mock to past CISA guide readers (CISA track only; owner only)
+    var campaign = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock") ?
+      '<div class="card"><h3 style="margin-top:0">Bonus: CISA Mock Exam 1 for past CISA guide readers</h3><p class="muted">Sends the mock (PDF), the full-course link and the feedback link, once per person. ICAP students are never included.</p>' +
+      '<p style="margin-top:10px"><button class="btn" id="mcdry">Check who gets it</button> <button class="btn" id="mctest">Send a test to me</button> <button class="btn primary" id="mcgo" disabled>Send to everyone listed</button></p><div id="mcres"></div></div>' : "";
     app.innerHTML = "<h2>Books</h2>" + summary +
       '<div class="chipbar" id="bchips"><button data-b="">All books</button>' + BOOKS.map(function (b) { return '<button data-b="' + b.key + '">' + esc(b.name) + "</button>"; }).join("") + "</div>" +
       '<div class="card"><h3 style="margin-top:0">Visits per day, last 30 days · ' + esc(b1 ? b1.name : "all books") + ' <span class="muted" style="font-weight:400">(green = books emailed)</span></h3><div class="bars">' + bars + "</div></div>" +
-      details +
+      details + feedback + campaign +
       '<h3>People · ' + esc(b1 ? b1.name : "all books") + '</h3><div class="tools"><input type="search" id="bq" placeholder="Search name, email, phone, city, institute, source">' +
       '<select id="bf"><option value="">Everyone</option><option value="failed">Email failed</option><option value="google">Signed in with Google</option><option value="typed">Typed their email</option>' +
       '<option value="upd">Opted in to updates</option><option value="live">Interested in live sessions (CISA)</option><option value="cpx">Will use CertPrepX (CISA)</option></select>' +
@@ -263,6 +284,39 @@
     $("#bchips").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.b === bookFilter); });
     $("#bchips").onclick = function (e) { if (e.target.dataset.b != null) { bookFilter = e.target.dataset.b; books(); } };
     app.querySelectorAll("tr[data-b]").forEach(function (tr) { tr.onclick = function () { bookFilter = tr.dataset.b; books(); }; });
+    app.querySelectorAll("[data-fb]").forEach(function (b) {
+      b.onclick = function () {
+        b.disabled = true;
+        call("setFeedbackStatus", { id: b.dataset.id, status: b.dataset.fb }).then(function () {
+          B.feedback.forEach(function (f) { if (f._id === b.dataset.id) f.status = b.dataset.fb; });
+          books();
+        }, function (e) { b.disabled = false; alertBox(e.message); });
+      };
+    });
+    if (campaign) {
+      var mres = $("#mcres"), listed = 0;
+      $("#mcdry").onclick = function () {
+        mres.textContent = "Checking…";
+        call("mockCampaign", { dryRun: true }).then(function (r) {
+          listed = r.count;
+          mres.innerHTML = "<p><b>" + r.count + "</b> " + (r.count === 1 ? "person has" : "people have") + " not had the mock yet:</p><p class=muted>" +
+            r.people.map(function (p) { return esc(p.name || p.email) + " &lt;" + esc(p.email) + "&gt;"; }).join("<br>") + "</p>";
+          $("#mcgo").disabled = !r.count;
+          $("#mcgo").textContent = "Send to " + r.count + " " + (r.count === 1 ? "person" : "people");
+        }, function (e) { mres.innerHTML = '<span class="err">' + esc(e.message) + "</span>"; });
+      };
+      $("#mctest").onclick = function () {
+        call("mockCampaign", { testTo: me }).then(function () { mres.innerHTML = '<span class="ok">Test queued to ' + esc(me) + ". Check your inbox in a minute.</span>"; },
+          function (e) { mres.innerHTML = '<span class="err">' + esc(e.message) + "</span>"; });
+      };
+      $("#mcgo").onclick = function () {
+        if (!confirmBox("Email the CISA mock to " + listed + " CISA guide readers now? Each person gets it once.")) return;
+        var btn = this; btn.disabled = true;
+        call("mockCampaign", {}).then(function (r) {
+          mres.innerHTML = '<span class="ok">Queued for ' + r.queued + " people." + (r.remaining ? " " + r.remaining + " more tomorrow (daily limit): press the button again then." : "") + "</span>";
+        }, function (e) { btn.disabled = false; mres.innerHTML = '<span class="err">' + esc(e.message) + "</span>"; });
+      };
+    }
     function filtered() {
       var q = $("#bq").value.toLowerCase().trim(), f = $("#bf").value;
       return L.filter(function (l) {
@@ -282,7 +336,8 @@
     function status(l) {
       if (l.mailError) return '<span class="err" title="' + esc(l.mailError) + '">❌ not sent</span><br><button class="btn" data-rs="' + esc(l._id) + '">Resend</button>';
       var n = sentN(l);
-      return (n ? "📧 sent" + (n > 1 ? " ×" + n : "") : '<span class="muted">sending…</span>') + (google(l) ? "<br>✅ Google" : "");
+      return (n ? "📧 sent" + (n > 1 ? " ×" + n : "") : '<span class="muted">sending…</span>') + (l.followups ? "<br>🎁 mock bonus sent" : "") +
+        (l.followupError ? '<br><span class="err" title="' + esc(l.followupError) + '">mock bonus failed</span>' : "") + (google(l) ? "<br>✅ Google" : "");
     }
     function draw() {
       var rows = filtered();

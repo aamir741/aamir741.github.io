@@ -261,6 +261,25 @@
     };
   }
 
+  // Must match CITIES / INSTITUTES in build_site.py. Brand names from ICAP's Fellow / Registered / Affiliate RAET pages.
+  var CITIES = ["Islamabad", "Rawalpindi", "Lahore", "Karachi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Gujranwala", "Sialkot", "Hyderabad",
+    "Sargodha", "Bahawalpur", "Sukkur", "Abbottabad", "Mardan", "Gujrat", "Sahiwal", "Rahim Yar Khan", "Sheikhupura", "Jhelum",
+    "Mirpur (AJK)", "Muzaffarabad", "Gilgit", "Dera Ghazi Khan", "Mianwali", "Outside Pakistan", "Other (type it)"];
+  var INSTITUTES = ["Al-Hamd Academy", "ARM Business School", "ARTT Business School", "Catsrise College", "Center for Professional Excellence",
+    "CFE College of Accountancy and Finance", "College of Accountancy & Professional Studies (CAPS)", "College of Accounting and Management Sciences (CAMS)",
+    "College of Certified Accountancy", "Crescent College of Accountancy", "IQ School of Finance", "KnS School of Business Studies", "Mannabi Business School",
+    "Millennium Universal College", "PAC (Professionals' Academy of Commerce)", "Rise Premier School of Accountancy",
+    "Saylani School of Business and Islamic Leadership", "School of Business and Management", "School of Business Intelligence", "SKANS School of Accountancy",
+    "STT Solutions", "Tabani's School of Accountancy (TSA)", "TIPS College of Accountancy (TCA)", "Wah College of Accountancy",
+    "Self-study / no institute", "Other (type it)"];
+  var OTHER = "Other (type it)";
+  // dropdown + hidden text box; a saved value that is not in the list is shown in the text box
+  function pickField(name, label, list, ph, otherLabel, saved) {
+    var hit = list.filter(function (o) { return o.toLowerCase() === String(saved || "").toLowerCase(); })[0], typed = saved && !hit;
+    return '<label class="qz-field"><span>' + label + '</span><select name="' + name + '"><option value="">' + ph + "</option>" +
+      list.map(function (o) { return "<option" + (o === hit || (typed && o === OTHER) ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select></label>" +
+      '<label class="qz-field qz-other" data-other="' + name + '"' + (typed ? "" : " hidden") + "><span>" + otherLabel + '</span><input name="' + name + 'Other" maxlength="120" value="' + esc(typed ? saved : "") + '"></label>';
+  }
   function register(root, done, cancel) {
     var v = me || {};
     function field(name, label, type, extra) {
@@ -275,17 +294,20 @@
       '<div class="qz-after" hidden><div class="qz-fields">' + field("name", "Full name", "text", 'autocomplete="name" maxlength="80"') +
       field("email", "Email address", "email", 'autocomplete="email" maxlength="120" readonly') +
       field("phone", "Mobile number", "tel", 'autocomplete="tel" placeholder="03001234567" maxlength="20"') +
-      field("city", "City", "text", 'autocomplete="address-level2" placeholder="e.g. Lahore" maxlength="60"') +
-      field("institute", "Institute / college", "text", 'placeholder="e.g. your CA tuition institute" maxlength="120"') +
+      pickField("city", "City", CITIES, "Choose your city", "Type your city", v.city) +
+      pickField("institute", "Institute / college", INSTITUTES, "Choose your institute", "Type your institute", v.institute) +
       field("icapRegNo", "ICAP registration number" + (REG_OPT ? " (optional)" : ""), "text", 'maxlength="30"') +
       '<label class="qz-field"><span>How did you hear about us?</span><select name="source"><option value="">Choose one</option>' +
-      ["YouTube", "LinkedIn", "Facebook", "Instagram", "TikTok", "Google search", "Friend or colleague", "My institute / teacher", "WhatsApp group", "Other"]
+      ["YouTube", "LinkedIn", "Facebook", "Instagram", "TikTok", "Google search", "Friend or colleague", "My institute / teacher", "WhatsApp group", "ChatGPT", "Gemini", "Other AI assistant", "Other"]
         .map(function (o) { return "<option" + (me && me.source === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select></label></div>" +
       '<label class="qz-check"><input type="checkbox" name="consent"' + (again ? " checked" : "") + '><span>I agree that my details and practice results are stored as described in the <a href="' + BASE + 'privacy/" target="_blank">' + NAME + ' Exam Prep privacy notice</a>.</span></label>' +
       '<p class="qz-err" role="alert"></p><button type="submit" class="btn primary">' + (again ? "Save details" : "Continue →") + "</button></div>" +
       (cancel ? ' <button type="button" class="qz-link qz-cancel">Cancel</button>' : "") + "</form>";
     var form = root.querySelector("form"), signed = null;
     on(root, ".qz-cancel", cancel);
+    ["city", "institute"].forEach(function (n) {
+      form.elements[n].onchange = function () { form.querySelector("[data-other=" + n + "]").hidden = form.elements[n].value !== OTHER; };
+    });
     // Name and email come from the Google account; the student adds mobile, city and institute.
     function useGoogle(p) {
       signed = p;
@@ -300,7 +322,8 @@
     form.onsubmit = function (e) {
       e.preventDefault();
       var d = {}, err = "";
-      ["name", "email", "phone", "city", "institute", "icapRegNo"].forEach(function (k) { d[k] = form.elements[k].value.trim(); });
+      ["name", "email", "phone", "icapRegNo"].forEach(function (k) { d[k] = form.elements[k].value.trim(); });
+      ["city", "institute"].forEach(function (k) { var x = form.elements[k].value; d[k] = (x === OTHER ? form.elements[k + "Other"].value : x).trim(); });
       d.google = true;
       d.source = form.elements.source.value;
       d.phone = d.phone.replace(/[\s-]/g, "");
@@ -308,8 +331,8 @@
       else if (d.name.length < 3) err = "Please enter your full name.";
       else if (!/^\S+@\S+\.\S{2,}$/.test(d.email)) err = "Please enter a valid email address.";
       else if (!/^(03\d{9}|\+923\d{9}|\+\d{10,15})$/.test(d.phone)) err = "Please enter a valid mobile number, e.g. 03001234567.";
-      else if (d.city.length < 2) err = "Please enter your city.";
-      else if (d.institute.length < 2) err = "Please enter your institute or college.";
+      else if (d.city.length < 2) err = "Please choose your city (or type it under Other).";
+      else if (d.institute.length < 2) err = "Please choose your institute (or Self-study, or type it under Other).";
       else if ((d.icapRegNo || !REG_OPT) && !/^[A-Za-z0-9\-\/ ]{3,30}$/.test(d.icapRegNo)) err = "Please enter your ICAP registration number as shown on your ICAP documents.";
       else if (!form.elements.consent.checked) err = "Please tick the box to agree to the privacy notice.";
       if (err) { root.querySelector(".qz-err").textContent = err; return; }
