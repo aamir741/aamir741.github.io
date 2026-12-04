@@ -155,6 +155,7 @@
     subjEl.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.s === subject); });
     if (!D) return loadAll().then(route, function (e) { app.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
     if (tab === "helpers" && role !== "owner") tab = "dashboard";
+    badges();   // the marking badge belongs to the subject now shown
     document.querySelectorAll(".mxa-tabs a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + tab); });
     ({ dashboard: dashboard, requests: requests, students: students, marking: marking, mocks: mocks, helpers: helpers }[tab] || dashboard)();
   }
