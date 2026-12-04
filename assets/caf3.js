@@ -9,7 +9,7 @@
   "use strict";
   var LETTERS = "ABCDEF", SEC_PER_Q = 90;
   // Per-subject settings from the page's data-cfg (JSON); the defaults are CAF-3 DSR.
-  var REG_OPT = false, VIDEO = "", BASE = "/learn/icap/caf3/", NAME = "CAF-3 DSR", KP = "caf3:", NCH = 17, PATTERN = null, SBL = "Written";
+  var REG_OPT = false, VIDEO = "", BASE = "/learn/icap/caf3/", NAME = "CAF-3 DSR", KP = "caf3:", NCH = 17, PATTERN = null, SBL = "Written", FS_CHS = [10], FS_NAME = "financial-statement";
 
   // ---------------------------------------------------------------- helpers
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -371,7 +371,7 @@
         (learn ? '<span class="qz-score">Score ' + correct + "/" + answered.length + "</span>"
           : '<span class="qz-timer">⏱ ' + clock(opts.seconds - (Date.now() - st.started) / 1000) + "</span>") +
         '</div><div class="qz-bar"><i style="width:' + ((learn ? st.i + (done ? 1 : 0) : answered.length) / n * 100) + '%"></i></div>' +
-        '<p class="qz-q">' + esc(q.q) + '</p>' + (q.multi ? '<p class="qz-note">Select all that apply, then ' + (learn ? "check your answer." : "move on.") + "</p>" : "") +
+        '<p class="qz-q">' + esc(q.q) + '</p>' + (q.table ? table(q.table) : "") + (q.multi ? '<p class="qz-note">Select all that apply, then ' + (learn ? "check your answer." : "move on.") + "</p>" : "") +
         '<div class="qz-opts">' +
         q.opts.map(function (o, k) {
           var cls = "qz-opt", isAns = q.multi ? q.answer.indexOf(k) >= 0 : k === q.answer, picked = q.multi ? q.chosen.indexOf(k) >= 0 : k === q.chosen;
@@ -460,7 +460,7 @@
       (wrong && wrong < qs.length ? '<label class="qz-check"><input type="checkbox" class="qz-wrongonly"> Wrong answers only</label>' : "") + "</div>" +
       qs.map(function (x, k) {
         var ok = isRight(x), show = function (v) { return esc(x.multi ? optText(x, v) : x.opts[v]); };
-        return '<div class="qz-ritem ' + (ok ? "ok" : "no") + '"><p><b>' + (k + 1) + ".</b> " + esc(x.q) + "</p>" +
+        return '<div class="qz-ritem ' + (ok ? "ok" : "no") + '"><p><b>' + (k + 1) + ".</b> " + esc(x.q) + "</p>" + (x.table ? table(x.table) : "") +
           (ok ? '<p class="a ok">✔ ' + show(x.answer) + "</p>"
             : '<p class="a no">✘ Your answer: ' + (!has(x) ? "<i>not answered</i>" : show(x.chosen)) + '</p><p class="a ok">✔ Correct: ' + show(x.answer) + "</p>") +
           '<p class="why">' + esc(x.explain) + "</p></div>";
@@ -684,11 +684,11 @@
         var chs = [].filter.call(boxes, function (b) { return b.checked; }).map(function (b) { return +b.value; }), n = chs.length;
         var s = SIZES[Math.min(Math.max(n, 1), SIZES.length) - 1], items, marks, total, fullPaper = n >= SIZES.length;
         if (PATTERN) {
-          var withFs = chs.indexOf(10) >= 0;   // shortcut: PRC-1's structured questions are all in Chapter 10; read it from the bank if that changes
+          var fsChs = FS_CHS, withFs = !!PATTERN.fs && chs.some(function (c) { return fsChs.indexOf(c) >= 0; });
           marks = s * PATTERN.mcqMarks + (withFs ? PATTERN.fsMarks : 0); total = round5(marks * PATTERN.minutes / 100);
-          items = "<li><b>Part 1</b> · " + s + " MCQs, " + PATTERN.mcqMarks + " marks each, answered online</li>" +
-            (withFs ? "<li><b>Part 2</b> · a structured financial-statement question (" + PATTERN.fsMarks + " marks): you enter the figures online</li>"
-              : "<li>The structured financial-statement question (" + PATTERN.fsMarks + " marks) is added when Chapter 10 is included</li>") +
+          items = "<li><b>" + (PATTERN.fs ? "Part 1</b> · " : "MCQs</b> · ") + s + " MCQs, " + PATTERN.mcqMarks + " marks each, answered online</li>" +
+            (!PATTERN.fs ? "" : withFs ? "<li><b>Part 2</b> · a structured " + FS_NAME + " question (" + PATTERN.fsMarks + " marks): you enter the figures online</li>"
+              : "<li>The structured " + FS_NAME + " question (" + PATTERN.fsMarks + " marks) is added when Chapter " + fsChs.join(" or ") + " is included</li>") +
             "<li>" + hrs(total) + " in total, marked as soon as you submit</li>";
         } else {
           var wm = Math.round(SECB_MARKS * s[1] / SIZES[SIZES.length - 1][1]);
@@ -1347,7 +1347,7 @@
     var cfg = host && host.dataset.cfg ? JSON.parse(host.dataset.cfg) : null;
     VIDEO = (host && host.dataset.video) || "";
     if (cfg) {
-      BASE = cfg.base; NAME = cfg.name; KP = SUBJECT + ":"; NCH = cfg.nch; PATTERN = cfg.pattern || null; if (cfg.sizes) SIZES = cfg.sizes; SBL = cfg.sbLabel || SBL; REG_OPT = !!cfg.regOptional;
+      BASE = cfg.base; NAME = cfg.name; KP = SUBJECT + ":"; NCH = cfg.nch; PATTERN = cfg.pattern || null; if (cfg.sizes) SIZES = cfg.sizes; SBL = cfg.sbLabel || SBL; REG_OPT = !!cfg.regOptional; if (cfg.fsChapters) FS_CHS = cfg.fsChapters; if (cfg.fsName) FS_NAME = cfg.fsName;
       if (cfg.areas) AREAS = cfg.areas;
     }
   } catch (e) { }

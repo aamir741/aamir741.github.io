@@ -64,7 +64,7 @@ a.c3-ch:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,42,116,.1
 .qz-timer.low{color:#C62828}
 .qz-bar{height:6px;background:var(--bg);border-radius:6px;margin:10px 0 22px;overflow:hidden}
 .qz-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2));transition:width .3s}
-.qz-q{font-size:18.5px;font-weight:600;color:var(--ink);line-height:1.5;margin-bottom:18px}
+.qz-q{font-size:18.5px;font-weight:600;color:var(--ink);line-height:1.5;margin-bottom:18px;white-space:pre-line}
 .qz-opts{display:grid;gap:10px}
 .qz-opt{display:flex;gap:14px;align-items:flex-start;text-align:left;font:500 16px/1.5 Inter,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;cursor:pointer;transition:.12s}
 .qz-opt b{flex:none;width:28px;height:28px;border-radius:8px;background:var(--bg);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:14px}
@@ -233,3 +233,6 @@ a.c3-ch:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,42,116,.1
 .c3-vacc{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start;margin:34px 0 46px}
 .c3-vacc .c3-faq{margin-top:0 !important}
 @media (max-width:900px){.c3-vacc{grid-template-columns:1fr}}
+/* PRC worked examples (chapter pages), formula sheet, MCQ data tables */
+.c3-ex{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;background:#fff}.c3-ex summary{font-weight:600;cursor:pointer;color:var(--ink)}.c3-ex ol{margin:8px 0 8px 22px;line-height:1.7}
+.pg-table.fx{margin:6px 0 26px}.pg-table.fx td:first-child{width:38%}.qz-card .pg-table{margin:-6px 0 18px}.pg-table caption{text-align:left;font-weight:600;padding-bottom:6px}

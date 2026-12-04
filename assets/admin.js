@@ -17,7 +17,19 @@
     "icap-prc1": { name: "ICAP PRC-1 Fundamentals of Accounting", short: "PRC-1", prc: true, chapters: [
       [1, "Accounting basics"], [2, "Books of prime entry"], [3, "Ledgers and trial balance"], [4, "Accruals and prepayments"],
       [5, "Bad and doubtful debts"], [6, "Property, plant and equipment"], [7, "Inventories"], [8, "Correction of errors"],
-      [9, "Bank reconciliations"], [10, "Preparation of financial statements"]] }
+      [9, "Bank reconciliations"], [10, "Preparation of financial statements"]] },
+    "icap-prc2": { name: "ICAP PRC-2 Quantitative Analysis for Business", short: "PRC-2", prc: true, chapters: [
+      [1, "Linear and quadratic equations"], [2, "Coordinate system and its application"], [3, "Mathematical progression"],
+      [4, "Linear programming"], [5, "Financial mathematics"], [6, "Discounted cash flows"], [7, "Data: collection and representation"],
+      [8, "Statistical measures of data"], [9, "Indices"], [10, "Correlation and regression"], [11, "Probability concepts"],
+      [12, "Probability distributions"]] },
+    "icap-prc3": { name: "ICAP PRC-3 Business and Economic Insights", short: "PRC-3", prc: true, chapters: [
+      [1, "Nature of business"], [2, "Ownership of business"], [3, "Organisation of business"], [4, "Sources of business finance"],
+      [5, "Information systems"], [6, "Business ethics"], [7, "Branding and marketing"], [8, "Human resource strategies"],
+      [9, "Nature and scope of economics"], [10, "Demand, supply and market equilibrium"], [11, "Elasticity of demand and supply"],
+      [12, "Theory of the firm"], [13, "National income and its determination"], [14, "Consumption, saving and investment"],
+      [15, "Multiplier and accelerator"], [16, "Public finance"], [17, "Money"], [18, "Inflation and unemployment"],
+      [19, "Monetary policy"], [20, "Balance of trade and payments"]] }
   };
 
   firebase.initializeApp(CONFIG);
@@ -31,7 +43,9 @@
     { key: "cisa", name: "CISA Study Guide", page: "mirakx.com/learn/cisa" },
     { key: "cisamock", name: "CISA Mock Exam 1", page: "mirakx.com/learn/cisa" },
     { key: "caf3", name: "CAF-3 Study Guide", page: "mirakx.com/learn/icap/caf3", icap: true },
-    { key: "prc1", name: "PRC-1 Revision Notes", page: "mirakx.com/learn/icap/prc1", icap: true }];
+    { key: "prc1", name: "PRC-1 Revision Notes", page: "mirakx.com/learn/icap/prc1", icap: true },
+    { key: "prc2", name: "PRC-2 Revision Notes", page: "mirakx.com/learn/icap/prc2", icap: true },
+    { key: "prc3", name: "PRC-3 Revision Notes", page: "mirakx.com/learn/icap/prc3", icap: true }];
   var BK = {}; BOOKS.forEach(function (b) { BK[b.key] = b; });
   var bookFilter = "";   // "" = all books
 
@@ -553,7 +567,7 @@
     var local = new Date(def.getTime() - def.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
     app.innerHTML = "<h2>Assigned mocks</h2><div class=\"card\"" + (role === "owner" ? "" : " hidden") + "><h3 style=\"margin-top:0\">Create a mock</h3><div class=\"form\">" +
       '<label>Title<input id="mt" maxlength="120" placeholder="e.g. Week 3 test: Chapters 1-5"></label>' +
-      '<label>Type<select id="mty"><option value="full">' + (SUBJECTS[subject].prc ? "PRC exam pattern (40 MCQs + structured question)" : "Full ICAP paper (15 MCQs + Q2–Q7, AI-marked)") + '</option><option value="mcq">MCQs only</option></select></label>' +
+      '<label>Type<select id="mty"><option value="full">' + (SUBJECTS[subject].prc ? (subject === "icap-prc1" ? "PRC exam pattern (40 MCQs + structured question)" : "PRC exam pattern (50 MCQs)") : "Full ICAP paper (15 MCQs + Q2–Q7, AI-marked)") + '</option><option value="mcq">MCQs only</option></select></label>' +
       '<label id="mnw" hidden>Number of MCQs<input id="mn" type="number" min="5" max="100" value="30"></label>' +
       '<label>Deadline<input id="md" type="datetime-local" value="' + local + '"></label>' +
       '<label>Send to<select id="mtg"><option value="all">All approved students</option><option value="institute">One institute</option><option value="emails">Chosen students</option></select></label>' +
