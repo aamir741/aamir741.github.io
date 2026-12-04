@@ -130,8 +130,6 @@
     var phone = f.phone.value.replace(/[\s-]/g, ""), radio = function (n) { var r = form.querySelector("input[name=" + n + "]:checked"); return r ? r.value : ""; };
     var err = f.name.value.trim().length < 3 ? "Please enter your full name."
       : !/^(03\d{9}|\+923\d{9}|\+\d{10,15})$/.test(phone) ? "Please enter a valid mobile number, e.g. 03001234567."
-      : !picked("city") ? "Please choose your city (or type it under Other)."
-      : !picked("institute") ? "Please choose your institute (or Self-study, or type it under Other)."
       : !src.value ? "Please tell us how you heard about us."
       : !f.consent.checked ? "Please tick the box to agree to the privacy notice." : "";
     if (err) { msg.textContent = err; return; }
