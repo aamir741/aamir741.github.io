@@ -499,7 +499,9 @@
     var d = drawer("<h2>" + esc(s.name) + "</h2><p>" + esc(email) + " · " + esc(s.phone) + "<br>" + esc(s.institute) + " · " + esc(s.city) +
       "<br>ICAP reg. no.: <b>" + esc(s.icapRegNo || "not given") + "</b></p><p style=\"margin:10px 0\">" + pill(s.en.access) +
       (s.en.approvedAt ? ' <span class="muted">approved ' + fmt(s.en.approvedAt) + (s.en.approvedBy ? " by " + esc(s.en.approvedBy) : "") + "</span>" : "") + "</p>" +
-      "<p>" + accessButtons(s) + "</p>" +
+      "<p>" + accessButtons(s) + ' <button class="btn" id="msg1">✉ Message this student</button></p>' +
+      ((s.en.messages || []).length ? "<h3>Messages sent</h3><ul style=\"margin:0 0 0 18px\">" + s.en.messages.slice(-5).reverse().map(function (m) {
+        return "<li>" + fmt(m.at) + " · " + esc(m.by) + "<br><span class=muted>" + esc(m.text) + "</span></li>"; }).join("") + "</ul>" : "") +
       "<h3>Usage</h3><p>" + (s.en.mcqsUsed || (s.en.seenM || []).length || 0) + " MCQs seen · " + (s.en.mockPapers || 0) + " mock papers · " + att.length + " attempts</p>" +
       "<h3>Assigned mocks</h3>" + (sub.length ? "<table><tr><th>Mock</th><th>Submitted</th><th>Score</th></tr>" + sub.map(function (x) {
         return "<tr><td>" + esc(titles[x.assignment] || x.assignment) + "</td><td>" + (x.submitted ? fmt(x.submitted) : "started, not submitted") + "</td><td>" +
@@ -513,7 +515,65 @@
           (a.questions ? a.correct + "/" + a.questions + " (" + a.pct + "%)" : "—") + "</td></tr>";
       }).join("") + "</table>" : '<p class="muted">None.</p>'));
     wireAccess(d);
+    $("#msg1", d).onclick = function () { messageOne(email); };
     d.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { review("grading", b.dataset.g); }; });
+  }
+
+  // an email to one student in the current subject (owner and helpers); replies go to the owner's inbox
+  function messageOne(email) {
+    var s = D.students.filter(function (x) { return x.email === email; })[0] || { email: email };
+    var d = drawer("<h2>Message " + esc(s.name || email) + "</h2><p class=muted>" + esc(email) + " · " + esc(SUBJECTS[subject].short) + "</p>" +
+      '<textarea id="m1t" rows="7" maxlength="1500" style="width:100%" placeholder="Write your message"></textarea>' +
+      '<p><button class="btn primary" id="m1s">Send email</button> <button class="btn" id="m1b">Back to profile</button> <span id="m1r"></span></p>');
+    $("#m1b", d).onclick = function () { profile(email); };
+    $("#m1s", d).onclick = function () {
+      var btn = this, text = $("#m1t", d).value.trim();
+      if (!text) return ($("#m1r", d).innerHTML = '<span class="err">Write a message.</span>');
+      btn.disabled = true;
+      call("messageStudent", { email: email, subject: subject, text: text }).then(function () {
+        $("#m1r", d).innerHTML = '<span class="ok">Sent.</span>';
+        if (s.en) (s.en.messages = s.en.messages || []).push({ at: Date.now(), by: me, text: text });
+      }, function (er) { $("#m1r", d).innerHTML = '<span class="err">' + esc(er.message) + "</span>"; btn.disabled = false; });
+    };
+  }
+
+  // the assigned paper with answers and model answers: staff only, fetched from the server (the bank is never readable here)
+  function viewPaper(a) {
+    var d = drawer("<h2>" + esc(a.title) + '</h2><p class="muted">Loading the paper…</p>');
+    var tbl = function (t) {
+      return '<table><caption style="text-align:left;font-weight:600">' + esc(t.caption || "") + "</caption><tr>" + (t.headers || []).map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") + "</tr>" +
+        (t.rows || []).map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>";
+    };
+    call("assignmentPaper", { id: a._id }).then(function (r) {
+      var p = r.paper, ok = function (q, i) { return Array.isArray(q.answer) ? q.answer.indexOf(i) >= 0 : q.answer === i; };
+      d.innerHTML = '<button class="btn x">Close ✕</button><h2>' + esc(p.title) + '</h2><p class="muted">Staff only: answers and model answers are never shown to students. Ch ' +
+        p.chapters.join(", ") + " · deadline " + fmt(p.deadline) + ' <button class="btn" id="pprint">Print</button></p>' +
+        (p.mcq.length ? "<h3>MCQs (" + p.mcq.length + ")</h3>" + p.mcq.map(function (q, n) {
+          return '<div style="margin:14px 0;padding-bottom:10px;border-bottom:1px solid #eee"><p><b>' + (n + 1) + ".</b> " + esc(q.q) + (q.marks ? " <span class=muted>(" + q.marks + " marks)</span>" : "") + "</p>" +
+            (q.table ? tbl(q.table) : "") + (q.figure ? '<img src="' + esc(q.figure) + '" alt="" style="max-width:100%">' : "") +
+            '<ol type="A" style="margin:6px 0 6px 22px">' + q.options.map(function (o, i) {
+              return "<li" + (ok(q, i) ? ' style="color:#0F7A4A;font-weight:600"' : "") + ">" + esc(o) + (ok(q, i) ? " ✔" : "") + "</li>"; }).join("") + "</ol>" +
+            (q.explain ? '<p class="muted">' + esc(q.explain) + "</p>" : "") + "</div>";
+        }).join("") : "") +
+        p.secb.map(function (q, n) {
+          return "<h3>Question " + (n + 2) + " · " + esc(q.topic || "") + " (" + q.marks + " marks)</h3>" + (q.scenario ? "<p>" + esc(q.scenario) + "</p>" : "") + (q.tables || []).map(tbl).join("") +
+            q.parts.map(function (pt) {
+              return "<p><b>(" + esc(pt.label) + ")</b> " + esc(pt.text) + " <span class=muted>[" + pt.marks + ' marks]</span></p><p style="background:#F1F8F4;padding:8px 12px;border-radius:6px"><b>Suggested answer:</b> ' +
+                esc(pt.answer).replace(/\n/g, "<br>") + "</p>";
+            }).join("");
+        }).join("") +
+        p.fs.map(function (q) {
+          return "<h3>" + esc(q.title || "Structured question") + " (" + q.marks + " marks)</h3>" + (q.scenario ? "<p>" + esc(q.scenario) + "</p>" : "") + (q.tables || []).map(tbl).join("") +
+            "<table><tr><th>Line</th><th>Answer</th><th>Marks</th></tr>" + q.lines.map(function (l) {
+              return "<tr><td>" + esc(l.label) + "</td><td><b>" + esc(l.choices ? l.choices[l.answer] : Number(l.answer).toLocaleString("en-US")) + "</b></td><td>" + l.marks + "</td></tr>"; }).join("") + "</table>";
+        }).join("");
+      $(".x", d).onclick = function () { d.remove(); };
+      $("#pprint", d).onclick = function () {
+        var w = window.open("", "_blank");
+        w.document.write("<!doctype html><title>" + esc(p.title) + "</title><body style=\"font:14px Arial;max-width:800px;margin:auto\">" + d.innerHTML.replace(/<button[^>]*>.*?<\/button>/g, "") + "</body>");
+        w.document.close(); w.print();
+      };
+    }, function (er) { d.innerHTML = '<button class="btn x">Close ✕</button><p class="err">' + esc(er.message) + "</p>"; $(".x", d).onclick = function () { d.remove(); }; });
   }
 
   // ---------------------------------------------------------------- AI marking review
@@ -598,7 +658,7 @@
           var to = a.target.kind === "all" ? "All approved" : a.target.kind === "institute" ? esc(a.target.institute) : (a.target.emails || []).length + " students";
           return '<tr class="click" data-a="' + a._id + '"><td><b>' + esc(a.title) + "</b><br><span class=muted>" + (a.type === "mcq" ? a.mcq.length + " MCQs" : a.type === "prc" ? a.mcq.length + " MCQs + structured" : "15 MCQs + Q2–Q7") +
             " · Ch " + a.chapters.join(", ") + "</span></td><td>" + to + "</td><td>" + fmt(a.deadline) + "</td><td>" + s.length + "</td><td>" + (avg == null ? "—" : avg + "%") +
-            "</td><td>" + (a.active ? '<button class="btn" data-msg="' + a._id + '">Message</button> ' +
+            '</td><td style="white-space:nowrap"><button class="btn" data-paper="' + a._id + '">Paper</button> ' + (a.active ? '<button class="btn" data-msg="' + a._id + '">Message</button> ' +
               (role === "owner" ? '<button class="btn red" data-close="' + a._id + '">Close</button>' : "") : '<span class="muted">closed</span>') + "</td></tr>";
         }).join("") + "</table></div>" : '<p class="muted">No mocks yet.</p>');
     $("#mty").onchange = function () { $("#mnw").hidden = this.value !== "mcq"; };
@@ -635,6 +695,9 @@
         };
       };
     });
+    app.querySelectorAll("[data-paper]").forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); viewPaper(D.assignments.filter(function (x) { return x._id === b.dataset.paper; })[0]); };
+    });
     app.querySelectorAll("[data-close]").forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
@@ -645,14 +708,16 @@
     app.querySelectorAll("tr[data-a]").forEach(function (tr) {
       tr.onclick = function () {
         var a = D.assignments.filter(function (x) { return x._id === tr.dataset.a; })[0], s = subs[a._id] || [];
-        var d = drawer("<h2>" + esc(a.title) + "</h2><p>Deadline " + fmt(a.deadline) + " · created by " + esc(a.createdBy) + "</p><table><tr><th>Student</th><th>Submitted</th><th>MCQs</th><th>Q2–Q7</th><th>Total</th><th></th></tr>" +
+        var d = drawer("<h2>" + esc(a.title) + "</h2><p>Deadline " + fmt(a.deadline) + " · created by " + esc(a.createdBy) + " <button class=\"btn\" id=\"dpaper\">View paper with answers</button></p><table><tr><th>Student</th><th>Submitted</th><th>MCQs</th><th>Q2–Q7</th><th>Total</th><th></th></tr>" +
           (s.length ? s.map(function (x) {
             var u = D.users[x.email] || {};
             return "<tr><td>" + esc(u.name || x.email) + "</td><td>" + (x.submitted ? fmt(x.submitted) + (x.submittedLate ? " (late)" : "") : "started") + "</td><td>" +
               (x.mcq ? x.mcq.correct + "/" + x.mcq.total : "—") + "</td><td>" + (x.secb ? x.secb.total + "/" + x.secb.max : "—") + "</td><td>" + (x.max ? x.total + "/" + x.max + " (" + x.pct + "%)" : "—") +
-              "</td><td>" + (x.secb ? '<button class="btn" data-s="' + esc(x._id) + '">Review</button>' : "") + "</td></tr>";
+              "</td><td style=\"white-space:nowrap\">" + (x.secb ? '<button class="btn" data-s="' + esc(x._id) + '">Review</button> ' : "") + '<button class="btn" data-m1="' + esc(x.email) + '">Message</button></td></tr>';
           }).join("") : '<tr><td colspan="6" class="muted">No submissions yet.</td></tr>') + "</table>");
         d.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { review("submission", b.dataset.s); }; });
+        d.querySelectorAll("[data-m1]").forEach(function (b) { b.onclick = function () { messageOne(b.dataset.m1); }; });
+        $("#dpaper", d).onclick = function () { viewPaper(a); };
       };
     });
   }
