@@ -164,8 +164,6 @@
     });
   }
   function badges() {
-    var n = (REQ || []).filter(function (e) { return SUBJECTS[e.subject]; }).length || "";
-    $("#reqn").textContent = n; $("#reqtop").textContent = n;
     $("#markn").textContent = D ? D.gradings.filter(function (g) { return !g.review; }).length + D.submissions.filter(function (s) { return s.secb && !s.review; }).length || "" : "";
   }
 
@@ -176,18 +174,67 @@
     var tab = (location.hash || "#dashboard").slice(1);
     var old = { "book": "cisa", "cisa-book": "cisa", "caf3-book": "caf3", "prc1-book": "prc1" }[tab];   // links from before the merge
     if (old) { bookFilter = old; history.replaceState(null, "", "#books"); tab = "books"; }
-    var isBooks = tab === "books";
-    $("#navprep").classList.toggle("on", !isBooks); $("#navbooks").classList.toggle("on", isBooks);
-    document.getElementById("tabs").hidden = isBooks;
+    if (tab === "signups" && role !== "owner") tab = "dashboard";
+    var isBooks = tab === "books", isSign = tab === "signups";
+    $("#navprep").classList.toggle("on", !isBooks && !isSign); $("#navbooks").classList.toggle("on", isBooks); $("#navsign").classList.toggle("on", isSign);
+    document.getElementById("tabs").hidden = isBooks || isSign;
     if (isBooks) return books();
+    if (isSign) return signups();
     subjEl.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.s === subject); });
     if (!D) return loadAll().then(route, function (e) { app.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
     if (tab === "helpers" && role !== "owner") tab = "dashboard";
     badges();   // the marking badge belongs to the subject now shown
     document.querySelectorAll(".mxa-tabs a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + tab); });
-    ({ dashboard: dashboard, requests: requests, students: students, marking: marking, mocks: mocks, helpers: helpers }[tab] || dashboard)();
+    ({ dashboard: dashboard, students: students, marking: marking, mocks: mocks, helpers: helpers }[tab] || dashboard)();
   }
   function reload() { DS[subject] = D = null; return loadAll().then(route); }
+
+  // ---------------------------------------------------------------- Sign-ups (owner): "Notify me" for coming CAF papers, teacher requests
+  var PAPER_NAMES = { caf1: "CAF-1", caf2: "CAF-2", caf4: "CAF-4", caf5: "CAF-5", caf6: "CAF-6", caf7: "CAF-7", caf8: "CAF-8" };
+  var PAPER_SUBJECT = { prc1: "icap-prc1", prc2: "icap-prc2", prc3: "icap-prc3", caf3: "icap-caf3-dsr" };
+  function signups() {
+    app.innerHTML = '<p class="mxa-msg">Loading sign-ups…</p>';
+    Promise.all([all(db.collection("notifyList")), all(db.collection("teacherRequests"))]).then(function (r) {
+      var nl = r[0].sort(function (a, b) { return (ts(b.at) || 0) - (ts(a.at) || 0); });
+      var tr = r[1].sort(function (a, b) { return (ts(b.at) || 0) - (ts(a.at) || 0); });
+      var open = tr.filter(function (t) { return t.status === "new"; }).length;
+      $("#signn").textContent = open || "";
+      var per = {}; nl.forEach(function (n) { per[n.paper] = (per[n.paper] || 0) + 1; });
+      app.innerHTML = "<h2>Sign-ups</h2>" +
+        '<div class="card"><h3 style="margin-top:0">Teacher requests' + (open ? ' <span class="badge">' + open + " new</span>" : "") + "</h3>" +
+        '<p class="muted">From the "For teachers" form on ca.mirakx.com. <b>Add as teacher</b> gives them the papers they ticked (change it later under Teachers) and emails them that their account is ready.</p>' +
+        (tr.length ? "<table><tr><th>When</th><th>Teacher</th><th>Institute</th><th>Papers</th><th>Message</th><th>Status</th><th></th></tr>" + tr.map(function (t) {
+          return "<tr><td>" + fmt(t.at) + "</td><td><b>" + esc(t.name) + "</b><br>" + esc(t.email) + "<br>" + esc(t.phone) + "</td><td>" + esc(t.institute) + "<br>" + esc(t.city) +
+            "</td><td>" + esc((t.papers || []).join(", ").toUpperCase()) + "</td><td>" + esc(t.message) + "</td><td>" + pill(t.status === "new" ? "requested" : t.status === "added" ? "approved" : "blocked").replace(/>[a-z]+</, ">" + esc(t.status) + "<") +
+            '</td><td style="white-space:nowrap">' + (t.status === "new" ? '<button class="btn primary" data-add="' + esc(t._id) + '">Add as teacher</button> <button class="btn red" data-dec="' + esc(t._id) + '">Decline</button>' : "") + "</td></tr>";
+        }).join("") + "</table>" : '<p class="muted">No teacher requests yet.</p>') + "</div>" +
+        '<div class="card"><h3 style="margin-top:0">Notify me: coming CAF papers</h3><p class="muted">Students who asked for one email when a paper opens. Busiest first: a hint for which CAF paper to build next.</p>' +
+        hbars(Object.keys(per).map(function (k) { return [PAPER_NAMES[k] || k, per[k]]; })) +
+        (nl.length ? '<p style="margin-top:14px"><button class="btn" id="nlcsv">Export CSV</button></p><table><tr><th>When</th><th>Paper</th><th>Email</th></tr>' +
+          nl.slice(0, 300).map(function (n) { return "<tr><td>" + fmt(n.at) + "</td><td>" + esc(PAPER_NAMES[n.paper] || n.paper) + "</td><td>" + esc(n.email) + "</td></tr>"; }).join("") + "</table>" : "") + "</div>";
+      if ($("#nlcsv")) $("#nlcsv").onclick = function () {
+        csv([["Paper", "Email", "Name", "When"]].concat(nl.map(function (n) { return [PAPER_NAMES[n.paper] || n.paper, n.email, n.name, fmt(n.at)]; })), "notify-me.csv");
+      };
+      app.querySelectorAll("[data-add]").forEach(function (b) {
+        b.onclick = function () {
+          var t = tr.filter(function (x) { return x._id === b.dataset.add; })[0];
+          var subs = (t.papers || []).map(function (p) { return PAPER_SUBJECT[p]; }).filter(Boolean);
+          if (!subs.length) return alertBox("This request has no papers ticked. Add the teacher under Teachers and tick their papers there.");
+          if (!confirmBox("Add " + t.email + " as a teacher for " + t.papers.join(", ").toUpperCase() + " and email them?")) return;
+          b.disabled = true;
+          call("setAdmin", { email: t.email, role: "helper", subjects: subs })
+            .then(function () { return call("setTeacherRequest", { id: t._id, status: "added" }); })
+            .then(function () { DS = {}; D = null; signups(); }, function (e) { alertBox(e.message); b.disabled = false; });
+        };
+      });
+      app.querySelectorAll("[data-dec]").forEach(function (b) {
+        b.onclick = function () {
+          if (!confirmBox("Decline this request? No email is sent.")) return;
+          call("setTeacherRequest", { id: b.dataset.dec, status: "declined" }).then(signups, function (e) { alertBox(e.message); });
+        };
+      });
+    }, function (e) { app.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
+  }
 
   // ---------------------------------------------------------------- dashboard
   function dashboard() {
@@ -218,7 +265,7 @@
     };
     app.innerHTML = "<h2>Dashboard · " + esc(SUBJECTS[subject].name) + "</h2>" +
       '<div class="kpis">' + kpi(D.students.length, "students") + kpi(D.en.filter(function (e) { return e.access === "approved"; }).length, "full access") +
-      kpi(D.en.filter(function (e) { return e.access === "requested"; }).length, "requests waiting") + kpi(Object.keys(active7).length, "active in last 7 days") +
+      kpi(D.en.filter(function (e) { return e.daily && e.daily.last; }).length, "took a daily challenge") + kpi(Object.keys(active7).length, "active in last 7 days") +
       kpi(newUsers, "new in last 30 days") + kpi(recent.length, "attempts, last 30 days") + kpi(avg + "%", "average score") + kpi(D.gradings.length, "AI-graded papers") + "</div>" +
       '<div class="card"><h3 style="margin-top:0">Attempts per day (last 30 days)</h3><div class="bars">' + bars + "</div></div>" +
       '<div class="grid2"><div class="card"><h3 style="margin-top:0">Chapters by average practice score (weakest first)</h3>' +

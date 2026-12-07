@@ -155,7 +155,7 @@
   .cta .btns{flex-direction:column;align-items:stretch}
   footer{background:var(--navy);color:#8FA3BF;padding:46px 0 26px;font-size:14px}
   footer a{color:#CFE9E5}
-  .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
+  .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}.fgrid.fg5{grid-template-columns:1.3fr repeat(4,1fr)}
   .fgrid h3{color:#fff;font-size:14px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
   .fgrid a{display:block;margin-bottom:6px;font-size:15px}.fgrid a:hover{color:var(--teal2)}
   .motto{color:#fff;font-style:italic;font-weight:600;font-size:17px;line-height:1.35;border-bottom:2px solid #F07C1B;padding-bottom:4px}
@@ -169,7 +169,7 @@
     nav.top .dd ul a{color:#C9D5E7}
     nav.top .dd>a:after{display:none}
     nav.top .navcta{margin-top:14px;justify-content:center}
-    .fgrid{grid-template-columns:1fr 1fr}
+    .fgrid,.fgrid.fg5{grid-template-columns:1fr 1fr}
     .hero,.cta,.venture{grid-template-columns:1fr} .photo{order:-1}
     .photo img{width:210px;height:210px}
     h1{font-size:36px} .tagline{font-size:17px}
