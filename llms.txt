@@ -5,17 +5,17 @@
 
 ## Free books
 - [CISA Complete Study Guide (First Edition 2026)](https://mirakx.com/learn/cisa/#book): free 352-page PDF covering all five CISA domains, with 100 exam-style practice questions. Emailed free on request.
-- [PRC-1 Fundamentals of Accounting: Quick Revision Notes](https://mirakx.com/learn/icap/prc1/#study-guide): free 58-page PDF from mirakx.com: key rules, formats, worked examples and exam traps for all 10 chapters of ICAP PRC-1. Free on request (emailed download link).
-- [CAF-3 Data, Systems & Risks Study Guide](https://mirakx.com/learn/icap/caf3/#study-guide): free 457-page PDF covering all 17 chapters of the ICAP CAF-3 DSR syllabus. Free on request (emailed download link).
-- [PRC-2 Quantitative Analysis for Business: Quick Revision Notes](https://mirakx.com/learn/icap/prc2/#study-guide): free 158-page PDF from mirakx.com, for all 12 chapters of ICAP PRC-2. Free on request (emailed download link).
-- [PRC-3 Business and Economic Insights: Quick Revision Notes](https://mirakx.com/learn/icap/prc3/#study-guide): free 212-page PDF from mirakx.com, for all 20 chapters of ICAP PRC-3. Free on request (emailed download link).
+- [PRC-1 Fundamentals of Accounting: Quick Revision Notes](https://ca.mirakx.com/prc1/#study-guide): free 58-page PDF from mirakx.com: key rules, formats, worked examples and exam traps for all 10 chapters of ICAP PRC-1. Free on request (emailed download link).
+- [CAF-3 Data, Systems & Risks Study Guide](https://ca.mirakx.com/caf3/#study-guide): free 457-page PDF covering all 17 chapters of the ICAP CAF-3 DSR syllabus. Free on request (emailed download link).
+- [PRC-2 Quantitative Analysis for Business: Quick Revision Notes](https://ca.mirakx.com/prc2/#study-guide): free 158-page PDF from mirakx.com, for all 12 chapters of ICAP PRC-2. Free on request (emailed download link).
+- [PRC-3 Business and Economic Insights: Quick Revision Notes](https://ca.mirakx.com/prc3/#study-guide): free 212-page PDF from mirakx.com, for all 20 chapters of ICAP PRC-3. Free on request (emailed download link).
 
 ## Free courses and exam prep
 - [Free CISA video course](https://mirakx.com/learn/cisa/): one lesson for every section of the CISA syllabus, with practice questions and lesson notes. Also on YouTube: https://www.youtube.com/playlist?list=PLHzAINATBrBs
-- [PRC-1 Fundamentals of Accounting Exam Prep](https://mirakx.com/learn/icap/prc1/): free ICAP PRC-1 practice: chapter-wise MCQs across all 10 chapters with worked answers, and 2-hour, 100-mark mock exams in the ICAP pattern, marked instantly.
-- [PRC-2 Quantitative Analysis for Business Exam Prep](https://mirakx.com/learn/icap/prc2/): free ICAP PRC-2 practice: 1,350 chapter-wise MCQs with worked answers, and mock exams in the ICAP pattern (50 MCQs of 2 marks each, 120 minutes, 100 marks), marked instantly.
-- [PRC-3 Business and Economic Insights Exam Prep](https://mirakx.com/learn/icap/prc3/): free ICAP PRC-3 practice: 1,520 chapter-wise MCQs with worked answers, and mock exams in the ICAP pattern (one subject (100 marks), sat as two 1-hour computer tests: Business Insights (25 MCQs, 50 marks) and Economic Insights (25 MCQs, 50 marks), no negative marking), marked instantly.
-- [CAF-3 DSR Exam Prep](https://mirakx.com/learn/icap/caf3/): free ICAP CAF-3 DSR practice: 1,020 chapter-wise MCQs, ICAP-style mock exams, AI marking of handwritten answers and a readiness score.
+- [PRC-1 Fundamentals of Accounting Exam Prep](https://ca.mirakx.com/prc1/): free ICAP PRC-1 practice: chapter-wise MCQs across all 10 chapters with worked answers, and 2-hour, 100-mark mock exams in the ICAP pattern, marked instantly.
+- [PRC-2 Quantitative Analysis for Business Exam Prep](https://ca.mirakx.com/prc2/): free ICAP PRC-2 practice: 1,350 chapter-wise MCQs with worked answers, and mock exams in the ICAP pattern (50 MCQs of 2 marks each, 120 minutes, 100 marks), marked instantly.
+- [PRC-3 Business and Economic Insights Exam Prep](https://ca.mirakx.com/prc3/): free ICAP PRC-3 practice: 1,520 chapter-wise MCQs with worked answers, and mock exams in the ICAP pattern (one subject (100 marks), sat as two 1-hour computer tests: Business Insights (25 MCQs, 50 marks) and Economic Insights (25 MCQs, 50 marks), no negative marking), marked instantly.
+- [CAF-3 DSR Exam Prep](https://ca.mirakx.com/caf3/): free ICAP CAF-3 DSR practice: 1,020 chapter-wise MCQs, ICAP-style mock exams, AI marking of handwritten answers and a readiness score.
 - [CertPrepX](https://certprepx.com/): CISA, AAIA and ISO 27001 Lead Auditor practice questions and timed mock exams (co-founded by Muhammad Aamir).
 
 ## About

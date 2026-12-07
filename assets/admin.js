@@ -42,10 +42,10 @@
   var BOOKS = [
     { key: "cisa", name: "CISA Study Guide", page: "mirakx.com/learn/cisa" },
     { key: "cisamock", name: "CISA Mock Exam 1", page: "mirakx.com/learn/cisa" },
-    { key: "caf3", name: "CAF-3 Study Guide", page: "mirakx.com/learn/icap/caf3", icap: true, subject: "icap-caf3-dsr" },
-    { key: "prc1", name: "PRC-1 Revision Notes", page: "mirakx.com/learn/icap/prc1", icap: true, subject: "icap-prc1" },
-    { key: "prc2", name: "PRC-2 Revision Notes", page: "mirakx.com/learn/icap/prc2", icap: true, subject: "icap-prc2" },
-    { key: "prc3", name: "PRC-3 Revision Notes", page: "mirakx.com/learn/icap/prc3", icap: true, subject: "icap-prc3" }];
+    { key: "caf3", name: "CAF-3 Study Guide", page: "ca.mirakx.com/caf3", icap: true, subject: "icap-caf3-dsr" },
+    { key: "prc1", name: "PRC-1 Revision Notes", page: "ca.mirakx.com/prc1", icap: true, subject: "icap-prc1" },
+    { key: "prc2", name: "PRC-2 Revision Notes", page: "ca.mirakx.com/prc2", icap: true, subject: "icap-prc2" },
+    { key: "prc3", name: "PRC-3 Revision Notes", page: "ca.mirakx.com/prc3", icap: true, subject: "icap-prc3" }];
   var BK = {}; BOOKS.forEach(function (b) { BK[b.key] = b; });
   var bookFilter = "";   // "" = all books
 
