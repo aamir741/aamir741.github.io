@@ -235,7 +235,8 @@
     app.innerHTML = '<p class="mxa-msg">Loading book data…</p>';
     var leads = role === "owner" ? all(db.collection("bookLeads")) : Promise.all(MYSUBS.map(function (k) { return all(db.collection("bookLeads").where("subject", "==", k)); }))
       .then(function (a) { return [].concat.apply([], a); });
-    Promise.all([leads, all(db.collection("bookStats")), role === "owner" ? all(db.collection("bookFeedback")).catch(function () { return []; }) : Promise.resolve([])]).then(function (r) {
+    Promise.all([leads, all(db.collection("bookStats")), (role === "owner" ? all(db.collection("bookFeedback")) : Promise.all(BOOKS.map(function (b) { return all(db.collection("bookFeedback").where("book", "==", b.key)); }))
+      .then(function (a) { return [].concat.apply([], a); })).catch(function () { return []; })]).then(function (r) {
       B = { leads: r[0].filter(function (l) { return BK[bookOf(l)] && TEST_EMAILS.indexOf(l.email) < 0; }).sort(function (a, b) { return (ts(b.lastAt) || 0) - (ts(a.lastAt) || 0); }), stats: r[1],
         feedback: r[2].sort(function (a, b) { return (ts(b.at) || 0) - (ts(a.at) || 0); }) };
       route();
@@ -640,7 +641,7 @@
     var subs = {}; D.submissions.forEach(function (s) { (subs[s.assignment] = subs[s.assignment] || []).push(s); });
     var def = new Date(Date.now() + 7 * 864e5); def.setHours(23, 59, 0, 0);
     var local = new Date(def.getTime() - def.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
-    app.innerHTML = "<h2>Assigned mocks</h2><div class=\"card\"" + (role === "owner" ? "" : " hidden") + "><h3 style=\"margin-top:0\">Create a mock</h3><div class=\"form\">" +
+    app.innerHTML = "<h2>Assigned mocks</h2><div class=\"card\"><h3 style=\"margin-top:0\">Create a mock</h3><div class=\"form\">" +
       '<label>Title<input id="mt" maxlength="120" placeholder="e.g. Week 3 test: Chapters 1-5"></label>' +
       '<label>Type<select id="mty"><option value="full">' + (SUBJECTS[subject].prc ? (subject === "icap-prc1" ? "PRC exam pattern (40 MCQs + structured question)" : "PRC exam pattern (50 MCQs)") : "Full ICAP paper (15 MCQs + Q2–Q7, AI-marked)") + '</option><option value="mcq">MCQs only</option></select></label>' +
       '<label id="mnw" hidden>Number of MCQs<input id="mn" type="number" min="5" max="100" value="30"></label>' +
@@ -659,7 +660,7 @@
           return '<tr class="click" data-a="' + a._id + '"><td><b>' + esc(a.title) + "</b><br><span class=muted>" + (a.type === "mcq" ? a.mcq.length + " MCQs" : a.type === "prc" ? a.mcq.length + " MCQs + structured" : "15 MCQs + Q2–Q7") +
             " · Ch " + a.chapters.join(", ") + "</span></td><td>" + to + "</td><td>" + fmt(a.deadline) + "</td><td>" + s.length + "</td><td>" + (avg == null ? "—" : avg + "%") +
             '</td><td style="white-space:nowrap"><button class="btn" data-paper="' + a._id + '">Paper</button> ' + (a.active ? '<button class="btn" data-msg="' + a._id + '">Message</button> ' +
-              (role === "owner" ? '<button class="btn red" data-close="' + a._id + '">Close</button>' : "") : '<span class="muted">closed</span>') + "</td></tr>";
+              '<button class="btn red" data-close="' + a._id + '">Close</button>' : '<span class="muted">closed</span>') + "</td></tr>";
         }).join("") + "</table></div>" : '<p class="muted">No mocks yet.</p>');
     $("#mty").onchange = function () { $("#mnw").hidden = this.value !== "mcq"; };
     $("#mtg").onchange = function () { $("#miw").hidden = this.value !== "institute"; $("#mew").hidden = this.value !== "emails"; };
@@ -722,17 +723,18 @@
     });
   }
 
-  // ---------------------------------------------------------------- helpers (owner)
+  // ---------------------------------------------------------------- teachers (owner; stored role name "helper")
   function helpers() {
     var ticks = function (name, have) {
       return Object.keys(SUBJECTS).map(function (k) { return '<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" name="' + name + '" value="' + k + '"' +
         (have.indexOf(k) >= 0 ? " checked" : "") + "> " + SUBJECTS[k].short + "</label>"; }).join("");
     };
     var picked = function (name) { return [].map.call(app.querySelectorAll('input[name="' + name + '"]:checked'), function (c) { return c.value; }); };
-    app.innerHTML = '<h2>Helpers</h2><div class="card"><p class="muted">A helper sees and works only in the subjects you tick: approve or block access, see students ' +
-      "and reports, review AI marks and message mock students, and resend those papers' books. Only you can create mocks and manage helpers.</p>" +
-      '<div class="tools" style="margin-top:12px;flex-wrap:wrap"><input type="email" id="he" placeholder="helper\'s Google email"><span>' + ticks("hnew", []) + "</span>" +
-      '<button class="btn primary" id="hadd">Add helper</button><span id="hres"></span></div><table><tr><th>Email</th><th>Subjects</th><th></th></tr>' +
+    app.innerHTML = '<h2>Teachers</h2><div class="card"><p class="muted">A teacher sees and works only in the subjects you tick, with everything in this panel: ' +
+      "approve or block access, students and reports, create and close mocks, see papers with answers, review AI marks, message students, and those papers' books and feedback. " +
+      "Only you can add or remove teachers. A teacher given PRC papers is emailed those PRC notes (PDF).</p>" +
+      '<div class="tools" style="margin-top:12px;flex-wrap:wrap"><input type="email" id="he" placeholder="teacher\'s Google email"><span>' + ticks("hnew", []) + "</span>" +
+      '<button class="btn primary" id="hadd">Add teacher</button><span id="hres"></span></div><table><tr><th>Email</th><th>Subjects</th><th></th></tr>' +
       OWNERS.map(function (o) { return "<tr><td>" + esc(o) + "</td><td>owner: all subjects</td><td></td></tr>"; }).join("") +
       D.admins.map(function (a, i) {
         var has = a.subjects || [];
@@ -752,7 +754,7 @@
       };
     });
     app.querySelectorAll("[data-rm]").forEach(function (b) {
-      b.onclick = function () { if (confirmBox("Remove " + b.dataset.rm + " as a helper?")) call("setAdmin", { email: b.dataset.rm, role: null }).then(reload, function (er) { alertBox(er.message); }); };
+      b.onclick = function () { if (confirmBox("Remove " + b.dataset.rm + " as a teacher?")) call("setAdmin", { email: b.dataset.rm, role: null }).then(reload, function (er) { alertBox(er.message); }); };
     });
   }
 })();
