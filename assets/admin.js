@@ -353,19 +353,17 @@
           (f.consent && f.status !== "approved" ? '<button class="btn primary" data-fb="approved" data-id="' + esc(f._id) + '">Show on site</button>' : "") +
           (f.status !== "hidden" ? '<button class="btn" data-fb="hidden" data-id="' + esc(f._id) + '">' + (f.status === "approved" ? "Remove from site" : "Hide") + "</button>" : "") + "</td></tr>";
       }).join("") + "</table>" : '<p class="muted">No feedback yet.</p>') + "</div>";
-    // one-time bonus mailing of the CISA mock to past CISA guide readers (CISA track only; owner only)
-    var campaign = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock" || bookFilter === "cisacheat") ?
-      '<div class="card"><h3 style="margin-top:0">Bonus: CISA Mock Exam 1 for past CISA guide readers</h3><p class="muted">Sends the mock (PDF), the full-course link and the feedback link, once per person. ICAP students are never included.</p>' +
-      '<p style="margin-top:10px"><button class="btn" id="mcdry">Check who gets it</button> <button class="btn" id="mctest">Send a test to me</button> <button class="btn primary" id="mcgo" disabled>Send to everyone listed</button></p><div id="mcres"></div></div>' : "";
+    var campaign = "";   // the old mock campaign card is merged into the CISA catch-up email
     // CISA Cheat Sheet launch email (CISA track only; owner only): one person, a test, or everyone who requested CISA material once
+    // one CISA catch-up email: each reader gets only the free CISA items they have not had (guide, mock, cheat sheet) + YouTube + feedback
     var cheat = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock" || bookFilter === "cisacheat") ?
-      '<div class="card"><h3 style="margin-top:0">CISA Cheat Sheet email (new)</h3><p class="muted">Download button for the cheat sheet, plus the study guide, mock exam, YouTube course, channel, CertPrepX and feedback. Everyone who requested CISA material gets it once; ICAP students are never included.</p>' +
+      '<div class="card"><h3 style="margin-top:0">CISA catch-up email</h3><p class="muted">One detailed email per CISA reader, offering only what they have not had yet: the cheat sheet (personal download link), the mock exam and the study guide (the request form sends them at once to a known reader), plus the YouTube course, channel, CertPrepX and feedback buttons. Each item is offered once; ICAP students are never included.</p>' +
       '<div class="tools" style="margin-top:10px;flex-wrap:wrap"><input type="email" id="csto" placeholder="Send to one person: email"><input id="csname" placeholder="Their name (optional)"><button class="btn" id="csone">Send to this person</button></div>' +
-      '<p style="margin-top:10px"><button class="btn" id="csdry">Check who gets it</button> <button class="btn" id="cstest">Send a test to me</button> <button class="btn primary" id="csgo" disabled>Send to everyone listed</button></p><div id="csres"></div></div>' : "";
+      '<p style="margin-top:10px"><button class="btn" id="csdry">Check who is missing something</button> <button class="btn" id="cstest">Send a test to me</button> <button class="btn primary" id="csgo" disabled>Send to everyone listed</button></p><div id="csres"></div></div>' : "";
     app.innerHTML = "<h2>Books</h2>" + summary +
       '<div class="chipbar" id="bchips"><button data-b="">All books</button>' + BOOKS.map(function (b) { return '<button data-b="' + b.key + '">' + esc(b.name) + "</button>"; }).join("") + "</div>" +
       '<div class="card"><h3 style="margin-top:0">Visits per day, last 30 days · ' + esc(b1 ? b1.name : "all books") + ' <span class="muted" style="font-weight:400">(green = books emailed)</span></h3><div class="bars">' + bars + "</div></div>" +
-      details + feedback + cheat + campaign +
+      details + feedback + cheat +
       '<h3>People · ' + esc(b1 ? b1.name : "all books") + '</h3><div class="tools"><input type="search" id="bq" placeholder="Search name, email, phone, city, institute, source">' +
       '<select id="bf"><option value="">Everyone</option><option value="failed">Email failed</option><option value="google">Signed in with Google</option><option value="typed">Typed their email</option>' +
       '<option value="upd">Opted in to updates</option><option value="live">Interested in live sessions (CISA)</option><option value="cpx">Will use CertPrepX (CISA)</option></select>' +
@@ -383,29 +381,30 @@
       };
     });
     if (cheat) {
+      var ITEM = { cheat: "cheat sheet", mock: "mock exam", guide: "study guide" };
       var cres = $("#csres"), clisted = 0, cerr = function (e) { cres.innerHTML = '<span class="err">' + esc(e.message) + "</span>"; };
       $("#csone").onclick = function () {
         var to = $("#csto").value.trim();
         if (!to) return cerr({ message: "Enter an email address." });
-        call("cheatCampaign", { to: to, name: $("#csname").value.trim() }).then(function () { cres.innerHTML = '<span class="ok">Queued to ' + esc(to) + ".</span>"; }, cerr);
+        call("cisaCatchup", { to: to, name: $("#csname").value.trim() }).then(function (r) { cres.innerHTML = '<span class="ok">Queued to ' + esc(to) + " (" + r.missing.map(function (k) { return ITEM[k]; }).join(", ") + ").</span>"; }, cerr);
       };
       $("#csdry").onclick = function () {
         cres.textContent = "Checking…";
-        call("cheatCampaign", { dryRun: true }).then(function (r) {
+        call("cisaCatchup", { dryRun: true }).then(function (r) {
           clisted = r.count;
-          cres.innerHTML = "<p><b>" + r.count + "</b> " + (r.count === 1 ? "person has" : "people have") + " not had the cheat sheet email yet:</p><p class=muted>" +
-            r.people.map(function (p) { return esc(p.name || p.email) + " &lt;" + esc(p.email) + "&gt;"; }).join("<br>") + "</p>";
+          cres.innerHTML = "<p><b>" + r.count + "</b> " + (r.count === 1 ? "person is" : "people are") + " missing something:</p><p class=muted>" +
+            r.people.map(function (p) { return esc(p.name || p.email) + " &lt;" + esc(p.email) + "&gt; · " + p.missing.map(function (k) { return ITEM[k]; }).join(", "); }).join("<br>") + "</p>";
           $("#csgo").disabled = !r.count;
           $("#csgo").textContent = "Send to " + r.count + " " + (r.count === 1 ? "person" : "people");
         }, cerr);
       };
       $("#cstest").onclick = function () {
-        call("cheatCampaign", { testTo: me }).then(function () { cres.innerHTML = '<span class="ok">Test queued to ' + esc(me) + ". Check your inbox in a minute.</span>"; }, cerr);
+        call("cisaCatchup", { testTo: me }).then(function () { cres.innerHTML = '<span class="ok">Test queued to ' + esc(me) + ". Check your inbox in a minute.</span>"; }, cerr);
       };
       $("#csgo").onclick = function () {
-        if (!confirmBox("Email the CISA Cheat Sheet to " + clisted + " people now? Each person gets it once.")) return;
+        if (!confirmBox("Send the CISA catch-up email to " + clisted + " people now? Each gets only what they are missing, once.")) return;
         var btn = this; btn.disabled = true;
-        call("cheatCampaign", {}).then(function (r) {
+        call("cisaCatchup", {}).then(function (r) {
           cres.innerHTML = '<span class="ok">Queued for ' + r.queued + " people." + (r.remaining ? " " + r.remaining + " more tomorrow (daily limit): press the button again then." : "") + "</span>";
         }, function (e) { btn.disabled = false; cerr(e); });
       };
