@@ -4,7 +4,7 @@
    subject's exam prep, and the guide is emailed as a 7-day download link. Report: /admin/#book. */
 (function () {
   "use strict";
-  var FN = "https://asia-south1-mirakx-35901.cloudfunctions.net/", PAGE = "https://mirakx.com/learn/cisa/";
+  var FN = "https://asia-south1-mirakx-35901.cloudfunctions.net/", PAGE = "https://cisa.mirakx.com/";
   var FBCONF = { apiKey: "AIzaSyAA-ddrw3baU8EGPIZgSay0gOFqQi1ScOs", authDomain: "mirakx-35901.firebaseapp.com", projectId: "mirakx-35901",
     appId: "1:513880017632:web:42705981297f201b26de85" };
   var SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
@@ -81,10 +81,16 @@
       show("bkform");
     });
   });
-  // links to /...#study-guide or /learn/cisa/#book (menu, floating tiles) open the form straight away
-  if (location.hash === (ICAP ? "#study-guide" : "#book")) { track("formOpen"); show("bkform"); }
-  if (!ICAP && location.hash === "#mock") { setBook("cisamock"); track("formOpen"); show("bkform"); }
-  if (!ICAP && location.hash === "#get-cheat-sheet") { setBook("cisacheat"); track("formOpen"); show("bkform"); }   // "Get the free mock exam" in the guide emails
+  // links to /...#study-guide or /#book (menu, slider, floating tiles) open the form straight away, also when already on that page
+  function openFromHash() {
+    var h = location.hash;
+    if (h === (ICAP ? "#study-guide" : "#book")) { track("formOpen"); show("bkform"); }
+    if (!ICAP && h === "#mock") { setBook("cisamock"); track("formOpen"); show("bkform"); }
+    if (!ICAP && h === "#get-cheat-sheet") { setBook("cisacheat"); track("formOpen"); show("bkform"); }   // "Get the free mock exam" in the guide emails
+  }
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+  dlg.addEventListener("close", function () { if (/^#(book|mock|get-cheat-sheet|study-guide)$/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); });
   dlg.querySelector(".x").onclick = function () { dlg.close(); };
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });   // click on the backdrop
   document.getElementById("bkchange").onclick = function () { show("bkform"); form.elements.email.focus(); };

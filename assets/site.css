@@ -377,7 +377,7 @@ nav.top .dd ul li.m2 a{font-size:14px;padding:7px 12px}
 /* MirakX nav, social icons, breadcrumbs, CISA lessons, CA strip */
 .logo img.mk{width:auto;height:36px;border:0;border-radius:8px;object-fit:contain}
 nav.top .dd ul small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;font-weight:400;white-space:normal}
-nav.top ul a:focus-visible,.fgrid a:focus-visible,.bc a:focus-visible,.lessonnav a:focus-visible,.lessons a:focus-visible,.domchips a:focus-visible,.mxstrip:focus-visible{outline:2px solid var(--teal2);outline-offset:3px;border-radius:6px}
+nav.top ul a:focus-visible,.fgrid a:focus-visible,.bc a:focus-visible,.lessonnav a:focus-visible,.lessons a:focus-visible,.domchips a:focus-visible{outline:2px solid var(--teal2);outline-offset:3px;border-radius:6px}
 .soc{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
 nav.top .soc,.fgrid .soc{gap:8px}
 .soc a,nav.top .soc a,.fgrid .soc a{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;border-radius:50%;border:1px solid rgba(255,255,255,.25);color:#C9D5E7;transition:.15s}
@@ -421,8 +421,6 @@ nav.top .soc,.fgrid .soc{gap:8px}
 @media (min-width:900px){.lessons{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.lessonnav{grid-template-columns:1fr}.lessonnav .next{grid-column:1;text-align:left}}
 /* ca.mirakx.com: slim strip back to mirakx.com */
-.mxstrip{display:block;background:#001233;color:#C9D5E7;font-size:13px;line-height:1;padding:9px 0}
-.mxstrip:hover{color:#fff}
 /* Official MirakX logo (navy variant) with the same mirror shine + star as money.mirakx.com */
 .mxlogo .lg{position:relative;display:block;line-height:0;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 3px 4px rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(160,217,0,.12));transition:transform .35s ease}
 .logo.mxlogo img{width:auto;height:34px;border:0;border-radius:0;object-fit:contain}
@@ -437,3 +435,4 @@ nav.top .soc,.fgrid .soc{gap:8px}
 @media (min-width:901px) and (max-width:1120px){nav.top #navlinks{gap:12px}#navlinks>li>a{font-size:14px}.logo.mxlogo img{height:28px}.navcta{padding:9px 12px}}
 .logo.mxlogo{margin-right:16px;flex-shrink:0}
 .fgrid .soc{flex-wrap:nowrap;gap:6px}.fgrid .soc a{width:32px;height:32px}.fgrid .soc svg{width:15px;height:15px}
+.logo span{white-space:nowrap}

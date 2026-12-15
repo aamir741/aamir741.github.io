@@ -50,9 +50,9 @@
   var REQ = null;          // access requests across all subjects
   // Free books: leads at bookLeads/{email} (cisa) or {email}__{book}; daily counters in bookStats/{PKT day}, "{book}_x" except cisa.
   var BOOKS = [
-    { key: "cisa", name: "CISA Study Guide", page: "mirakx.com/learn/cisa" },
-    { key: "cisamock", name: "CISA Mock Exam 1", page: "mirakx.com/learn/cisa" },
-    { key: "cisacheat", name: "CISA Cheat Sheet", page: "mirakx.com/learn/cisa/cheat-sheet" },
+    { key: "cisa", name: "CISA Study Guide", page: "cisa.mirakx.com" },
+    { key: "cisamock", name: "CISA Mock Exam 1", page: "cisa.mirakx.com" },
+    { key: "cisacheat", name: "CISA Cheat Sheet", page: "cisa.mirakx.com/cheat-sheet" },
     { key: "caf3", name: "CAF-3 Study Guide", page: "ca.mirakx.com/caf3", icap: true, subject: "icap-caf3-dsr" },
     { key: "prc1", name: "PRC-1 Revision Notes", page: "ca.mirakx.com/prc1", icap: true, subject: "icap-prc1" },
     { key: "prc2", name: "PRC-2 Revision Notes", page: "ca.mirakx.com/prc2", icap: true, subject: "icap-prc2" },
