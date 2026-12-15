@@ -14,6 +14,10 @@
   if (dlg.dataset.page) PAGE = dlg.dataset.page;
   var form = document.getElementById("bkform"), msg = document.getElementById("bkmsg"), btn = form.querySelector("button[type=submit]"), label = btn.textContent;
   var src = form.elements.source, other = document.getElementById("bkother"), gbtn = document.getElementById("bkgoogle"), idToken = null;
+  // returning readers: email first; a known reader (same track) gets the book at once, a new one sees the rest of the form
+  var more = document.getElementById("bkmore"), full = ICAP || !more;
+  try { if (!ICAP && !form.elements.email.value) form.elements.email.value = localStorage.getItem("mx_book_email") || ""; } catch (e) { }
+  function remember(email) { try { if (!ICAP && email) localStorage.setItem("mx_book_email", email); } catch (e) { } }
 
   function call(name, data) {
     return fetch(FN + name, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: data }) })
@@ -100,19 +104,48 @@
       .then(function (x) {
         idToken = x[1];
         user = x[0];
-        if (ICAP) document.getElementById("bkafter").hidden = false;
         form.elements.name.value = x[0].displayName || form.elements.name.value;
         form.elements.email.value = x[0].email;
         form.elements.email.readOnly = true;
         gbtn.hidden = true; if (document.getElementById("bkor")) document.getElementById("bkor").hidden = true;
         document.getElementById("bkverified").hidden = false;
-        (ICAP ? form.elements.phone : form.elements.name.value ? src : form.elements.name).focus();
+        quick();
       }, function (e) { if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") msg.textContent = "Google sign-in didn't work. You can type your details instead."; });
   };
+
+  function sentView(email, again) {
+    btn.disabled = false; btn.textContent = label;
+    document.querySelector("#bksent [data-email]").textContent = email;
+    document.getElementById("bkagain").hidden = !again;
+    remember(email);
+    show("bksent");
+  }
+  // step 1: email (or Google) only
+  function quick() {
+    var f = form.elements, utm = ["utm_source", "utm_medium", "utm_campaign"].map(function (k) { return q.get(k); }).filter(Boolean).join(" / ");
+    if (!idToken && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { msg.textContent = "Please enter a valid email address."; return; }
+    if (ICAP && !idToken) { msg.textContent = "Please continue with Google first."; return; }
+    msg.textContent = ""; btn.disabled = true; btn.textContent = "Checking…";
+    call("bookLead", { book: BOOK, idToken: idToken, email: f.email.value, quick: true, website: f.website.value, utm: utm, referrer: document.referrer })
+      .then(function (r) {
+        if (r.need) {   // first time on this track: ask for the details
+          full = true; btn.disabled = false; btn.textContent = label;
+          if (ICAP) { document.getElementById("bkafter").hidden = false; f.phone.focus(); }
+          else { more.hidden = false; (f.name.value ? src : f.name).focus(); }
+          return;
+        }
+        if (r.profile && user) { try { localStorage.setItem("caf3:student", JSON.stringify(Object.assign({}, r.profile, { google: true, id: "G" + user.uid }))); } catch (e) { } }
+        sentView(r.email || f.email.value.trim(), r.again);
+      }, function (err) {
+        msg.textContent = /fetch|network/i.test(err.message) ? "We couldn't reach the server. Please check your connection and try again." : err.message;
+        btn.disabled = false; btn.textContent = label;
+      });
+  }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = form.elements;
+    if (!full) return quick();
     if (ICAP) return icapSubmit(f);
     if (!f.name.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { msg.textContent = "Please enter your name and a valid email address."; return; }
     if (!src.value) { msg.textContent = "Please tell us how you heard about the book."; return; }
@@ -124,10 +157,7 @@
       certprepx: prep ? prep.value : "", liveSessions: f.liveSessions.checked, updates: f.updates.checked,
       website: f.website.value, utm: utm, referrer: document.referrer
     }).then(function (r) {
-      btn.disabled = false; btn.textContent = label;
-      document.querySelector("#bksent [data-email]").textContent = r.email || f.email.value.trim();
-      document.getElementById("bkagain").hidden = !r.again;
-      show("bksent");
+      sentView(r.email || f.email.value.trim(), r.again);
     }, function (err) {
       msg.textContent = /fetch|network/i.test(err.message) ? "We couldn't reach the server. Please check your connection and try again." : err.message;
       btn.disabled = false; btn.textContent = label;
