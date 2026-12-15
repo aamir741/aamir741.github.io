@@ -356,10 +356,15 @@
     var campaign = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock") ?
       '<div class="card"><h3 style="margin-top:0">Bonus: CISA Mock Exam 1 for past CISA guide readers</h3><p class="muted">Sends the mock (PDF), the full-course link and the feedback link, once per person. ICAP students are never included.</p>' +
       '<p style="margin-top:10px"><button class="btn" id="mcdry">Check who gets it</button> <button class="btn" id="mctest">Send a test to me</button> <button class="btn primary" id="mcgo" disabled>Send to everyone listed</button></p><div id="mcres"></div></div>' : "";
+    // CISA Cheat Sheet launch email (CISA track only; owner only): one person, a test, or everyone who requested CISA material once
+    var cheat = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock") ?
+      '<div class="card"><h3 style="margin-top:0">CISA Cheat Sheet email (new)</h3><p class="muted">Download button for the cheat sheet, plus the study guide, mock exam, YouTube course, channel, CertPrepX and feedback. Everyone who requested CISA material gets it once; ICAP students are never included.</p>' +
+      '<div class="tools" style="margin-top:10px;flex-wrap:wrap"><input type="email" id="csto" placeholder="Send to one person: email"><input id="csname" placeholder="Their name (optional)"><button class="btn" id="csone">Send to this person</button></div>' +
+      '<p style="margin-top:10px"><button class="btn" id="csdry">Check who gets it</button> <button class="btn" id="cstest">Send a test to me</button> <button class="btn primary" id="csgo" disabled>Send to everyone listed</button></p><div id="csres"></div></div>' : "";
     app.innerHTML = "<h2>Books</h2>" + summary +
       '<div class="chipbar" id="bchips"><button data-b="">All books</button>' + BOOKS.map(function (b) { return '<button data-b="' + b.key + '">' + esc(b.name) + "</button>"; }).join("") + "</div>" +
       '<div class="card"><h3 style="margin-top:0">Visits per day, last 30 days · ' + esc(b1 ? b1.name : "all books") + ' <span class="muted" style="font-weight:400">(green = books emailed)</span></h3><div class="bars">' + bars + "</div></div>" +
-      details + feedback + campaign +
+      details + feedback + cheat + campaign +
       '<h3>People · ' + esc(b1 ? b1.name : "all books") + '</h3><div class="tools"><input type="search" id="bq" placeholder="Search name, email, phone, city, institute, source">' +
       '<select id="bf"><option value="">Everyone</option><option value="failed">Email failed</option><option value="google">Signed in with Google</option><option value="typed">Typed their email</option>' +
       '<option value="upd">Opted in to updates</option><option value="live">Interested in live sessions (CISA)</option><option value="cpx">Will use CertPrepX (CISA)</option></select>' +
@@ -376,6 +381,34 @@
         }, function (e) { b.disabled = false; alertBox(e.message); });
       };
     });
+    if (cheat) {
+      var cres = $("#csres"), clisted = 0, cerr = function (e) { cres.innerHTML = '<span class="err">' + esc(e.message) + "</span>"; };
+      $("#csone").onclick = function () {
+        var to = $("#csto").value.trim();
+        if (!to) return cerr({ message: "Enter an email address." });
+        call("cheatCampaign", { to: to, name: $("#csname").value.trim() }).then(function () { cres.innerHTML = '<span class="ok">Queued to ' + esc(to) + ".</span>"; }, cerr);
+      };
+      $("#csdry").onclick = function () {
+        cres.textContent = "Checking…";
+        call("cheatCampaign", { dryRun: true }).then(function (r) {
+          clisted = r.count;
+          cres.innerHTML = "<p><b>" + r.count + "</b> " + (r.count === 1 ? "person has" : "people have") + " not had the cheat sheet email yet:</p><p class=muted>" +
+            r.people.map(function (p) { return esc(p.name || p.email) + " &lt;" + esc(p.email) + "&gt;"; }).join("<br>") + "</p>";
+          $("#csgo").disabled = !r.count;
+          $("#csgo").textContent = "Send to " + r.count + " " + (r.count === 1 ? "person" : "people");
+        }, cerr);
+      };
+      $("#cstest").onclick = function () {
+        call("cheatCampaign", { testTo: me }).then(function () { cres.innerHTML = '<span class="ok">Test queued to ' + esc(me) + ". Check your inbox in a minute.</span>"; }, cerr);
+      };
+      $("#csgo").onclick = function () {
+        if (!confirmBox("Email the CISA Cheat Sheet to " + clisted + " people now? Each person gets it once.")) return;
+        var btn = this; btn.disabled = true;
+        call("cheatCampaign", {}).then(function (r) {
+          cres.innerHTML = '<span class="ok">Queued for ' + r.queued + " people." + (r.remaining ? " " + r.remaining + " more tomorrow (daily limit): press the button again then." : "") + "</span>";
+        }, function (e) { btn.disabled = false; cerr(e); });
+      };
+    }
     if (campaign) {
       var mres = $("#mcres"), listed = 0;
       $("#mcdry").onclick = function () {
