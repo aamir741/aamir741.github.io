@@ -9,7 +9,7 @@
   "use strict";
   var LETTERS = "ABCDEF", SEC_PER_Q = 90;
   // Per-subject settings from the page's data-cfg (JSON); the defaults are CAF-3 DSR.
-  var TABLES = "", REG_OPT = false, VIDEO = "", BASE = "/learn/icap/caf3/", NAME = "CAF-3 DSR", KP = "caf3:", NCH = 17, PATTERN = null, SBL = "Written", FS_CHS = [10], FS_NAME = "financial-statement";
+  var TABLES = "", REG_OPT = false, VIDEO = "", BASE = "/learn/icap/caf3/", NAME = "CAF-3 DSR", KP = "caf3:", NCH = 17, PATTERN = null, SBL = "Written", FS_CHS = [10], FS_NAME = "financial-statement", HARD = false, PAPER_TITLE = "CAF-3 Data, Systems and Risks", AUTHOR = "Muhammad Aamir";   // CAF-3 is the owner's own course; other papers set author ""
 
   // ---------------------------------------------------------------- helpers
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -27,7 +27,7 @@
   function prep(q) {
     var order = shuffle(q.options.map(function (o, i) { return i; })), multi = Array.isArray(q.answer);
     return { id: q.id, q: q.q, explain: q.explain, opts: order.map(function (i) { return q.options[i]; }), multi: multi,
-      answer: multi ? q.answer.map(function (a) { return order.indexOf(a); }).sort() : order.indexOf(q.answer), chosen: multi ? [] : null,
+      order: order, answer: multi ? q.answer.map(function (a) { return order.indexOf(a); }).sort() : order.indexOf(q.answer), chosen: multi ? [] : null,
       table: q.table, figure: q.figure, figureAlt: q.figureAlt, marks: q.marks, part: q.part };
   }
   // A question's data table and diagram, shown under its stem.
@@ -43,6 +43,41 @@
   }
   function has(x) { return x.multi ? x.chosen.length > 0 : x.chosen != null; }
   function optText(x, v) { return [].concat(v).map(function (i) { return LETTERS[i] + ". " + x.opts[i]; }).join("; "); }
+
+  // The student's choice in the ORIGINAL option numbering (what the server and the AI use); null if blank.
+  function orig(x) {
+    if (x.multi) return x.chosen.length ? x.chosen.map(function (i) { return x.order[i]; }).sort() : null;
+    return x.chosen == null ? null : x.order[x.chosen];
+  }
+  // MCQ part of a recordAttempt: per-chapter score plus which questions were wrong (or blank) and right.
+  function mcqDetail(qs) {
+    return { mcq: chapterStats(qs), wrong: qs.filter(function (x) { return !isRight(x); }).map(function (x) { return x.id; }),
+      right: qs.filter(isRight).map(function (x) { return x.id; }) };
+  }
+  // "Explain this to me (AI)": 3 a day; once the cap is hit every button is switched off.
+  var aiOff = false;
+  function aiBtn(x) {
+    return ready() && x.id ? '<div class="qz-aiwrap"><button type="button" class="btn outline qz-ai" data-id="' + esc(x.id) + '"' + (aiOff ? " disabled" : "") +
+      '>Explain this to me (AI)</button><div class="qz-aibox"></div></div>' : "";
+  }
+  function wireExplain(root, qs) {
+    root.querySelectorAll(".qz-ai").forEach(function (b) {
+      b.onclick = function () {
+        var x = qs.filter(function (y) { return y.id === b.dataset.id; })[0], box = b.parentNode.querySelector(".qz-aibox");
+        if (!x) return;
+        b.disabled = true;
+        box.innerHTML = '<p class="mk-spin">Thinking…</p><div class="qz-aig"></div>';
+        api(box.querySelector(".qz-aig"), { action: "explain", id: x.id, chosen: orig(x) }, "Sign in with Google to use the AI explanation.").then(function (d) {
+          b.hidden = true;
+          box.innerHTML = '<div class="qz-aitext">' + esc(d.text) + '</div><p class="qz-note qz-aimuted">AI explanation · ' + d.left + " left today · always check with your notes</p>";
+        }, function (e) {
+          box.innerHTML = '<p class="qz-err">' + esc(e.message) + "</p>";
+          if (e.code === "explain-limit") { aiOff = true; document.querySelectorAll(".qz-ai").forEach(function (o) { o.disabled = true; }); }
+          else b.disabled = false;
+        });
+      };
+    });
+  }
 
   // Score per chapter from a set of answered MCQs (ids look like "c5-012"): {5: [correct, answered]}.
   function chapterStats(qs) {
@@ -107,7 +142,7 @@
     }));
   }
 
-  var CALLS = { status: "status", mcq: "mcq", mock: "mock", request: "request", me: "me", grade: "grade" };
+  var CALLS = { status: "status", mcq: "mcq", mock: "mock", request: "request", me: "me", grade: "grade", daily: "daily", dailyDone: "dailyDone", explain: "explain", mistakes: "mistakes", drills: "drills" };
   // Call a backend function (signed-in); errors carry .code ("auth", "limit", "daily", "blocked", "locked") like the old server.
   function call(payload) {
     var fn = CALLS[payload.action], data = {};
@@ -219,7 +254,8 @@
     if (!a) return "";
     // signed-in students always see the walkthrough of every feature for this subject
     var vid = VIDEO ? '<a class="ax-vid" href="' + VIDEO + '" target="_blank" rel="noopener">▶ How to use ' + NAME + " Exam Prep (video)</a>" : "";
-    if (a.access === "approved") return '<p class="ax-bar full">✔ <b>Full access</b>' + vid + "</p>";
+    if (a.access === "approved") return vid ? '<p class="ax-bar full">' + vid + "</p>" : "";
+    if (a.access !== "never") return "";   // access is automatic now: no free-allowance or request prompts
     return '<div class="ax-bar"><span>' + (a.access === "requested" ? "Full access requested (under review)" : "Starter access") + " · <b>" + a.mcqLeft + "</b> of " +
       a.freeMcqs + " MCQs and <b>" + a.mocksLeft + "</b> of " + a.freeMocks + " mock paper left</span>" + vid +
       (a.access === "free" ? '<button type="button" class="ax-open ax-cta"><span>🔓 Request FREE full access</span><small>Every MCQ · more mock papers · ' + (PATTERN ? "" : "AI marking · ") + 'readiness score</small></button>' : "") + '<div class="ax-req"></div></div>';
@@ -297,7 +333,7 @@
     var again = ready();
     root.innerHTML = '<form class="qz-card qz-reg" novalidate>' +
       "<h3>" + (again ? "Your details" : "Before you start: sign in and add your details") + "</h3>" +
-      (again ? "" : '<p class="qz-note">Completely free. Start straight away with ' + FREE_MCQS + " MCQs and " + FREE_MOCKS + " mock paper. Sign in once with your Google account, " +
+      (again ? "" : '<p class="qz-note">Everything is free: every MCQ, full mock exams, your readiness score' + (PATTERN ? "" : " and AI marking of your written answers") + ". Sign in once with your Google account, " +
         "then add your mobile, city, institute" + (REG_OPT ? " and, if you have it, your ICAP registration number" : " and ICAP registration number") + ". We may contact you about " + NAME + " classes and material.</p>") +
       '<div class="g-row"><div class="g-btn"></div><span class="g-hint">We only receive your name and email address from Google, never your password.</span></div>' +
       '<div class="qz-after" hidden><div class="qz-fields">' + field("name", "Full name", "text", 'autocomplete="name" maxlength="80"') +
@@ -390,7 +426,7 @@
           return '<button type="button" class="' + cls + '" data-k="' + k + '"' + (learn && done ? " disabled" : "") + "><b>" + LETTERS[k] + "</b><span>" + esc(o) + "</span></button>";
         }).join("") + "</div>";
       if (learn && done) {
-        html += '<div class="qz-explain ' + (isRight(q) ? "ok" : "no") + '"><b>' + (isRight(q) ? "✔ Correct." : "✘ Not quite. The answer is " + [].concat(q.answer).map(function (i) { return LETTERS[i]; }).join(", ") + ".") + "</b> " + esc(q.explain) + "</div>";
+        html += '<div class="qz-explain ' + (isRight(q) ? "ok" : "no") + '"><b>' + (isRight(q) ? "✔ Correct." : "✘ Not quite. The answer is " + [].concat(q.answer).map(function (i) { return LETTERS[i]; }).join(", ") + ".") + "</b> " + esc(q.explain) + "</div>" + aiBtn(q);
       }
       html += '<div class="qz-nav">';
       if (learn) {
@@ -411,6 +447,7 @@
       root.innerHTML = html + "</div>";
 
       root.querySelectorAll(".qz-opt").forEach(function (b) { b.onclick = function () { choose(+b.dataset.k); }; });
+      wireExplain(root, st.qs);
       on(root, ".qz-next", function () { if (st.i < n - 1) { st.i++; show(); } else finish(false); });
       on(root, ".qz-prev", function () { st.i--; show(); });
       on(root, ".qz-quit", function () { finish(false); });
@@ -473,11 +510,12 @@
         return '<div class="qz-ritem ' + (ok ? "ok" : "no") + '"><p><b>' + (k + 1) + ".</b> " + esc(x.q) + marksTag(x) + "</p>" + extras(x) +
           (ok ? '<p class="a ok">✔ ' + show(x.answer) + "</p>"
             : '<p class="a no">✘ Your answer: ' + (!has(x) ? "<i>not answered</i>" : show(x.chosen)) + '</p><p class="a ok">✔ Correct: ' + show(x.answer) + "</p>") +
-          '<p class="why">' + esc(x.explain) + "</p></div>";
+          '<p class="why">' + esc(x.explain) + "</p>" + aiBtn(x) + "</div>";
       }).join("") + "</div>";
   }
 
-  function wireReview(root) {
+  function wireReview(root, qs) {
+    if (qs) wireExplain(root, qs);
     var only = root.querySelector(".qz-wrongonly");
     if (only) only.onchange = function () { root.querySelector(".qz-review").classList.toggle("wrongonly", only.checked); };
   }
@@ -513,7 +551,7 @@
 
     function setup(prev) {
       var cfg = prev || { count: Math.min(20, total), mode: "learn", fresh: true };
-      if (!ready()) return register(root, function () { setup(cfg); });
+      if (!ready()) { register(root, function () { setup(cfg); }); return trySample(cfg); }
       if (!ACCESS) return api(waitBox(root, "Checking your access…"), { action: "status" }, "Sign in with Google to continue practising.")
         .then(function () { setup(cfg); }, function (e) { failed(root, e, function () { setup(cfg); }); });
       if (ACCESS.access === "blocked") return failed(root, { message: "Your access has been paused. Please email aamir@mirakx.com." });
@@ -531,7 +569,7 @@
         '<label class="qz-mode"><input type="radio" name="mode" value="learn"><span><b>Learn mode</b>See the answer and explanation after every question. Best for first reading.</span></label>' +
         '<label class="qz-mode"><input type="radio" name="mode" value="test"><span><b>Test mode</b>Timed (' + (SEC_PER_Q / 60) + " min per question), exam-style. Results and review at the end.</span></label></div>" +
         '<label class="qz-check"><input type="checkbox" name="fresh"' + (cfg.fresh ? " checked" : "") + "> Show questions I haven't seen first</label>" +
-        (full() ? "" : '<p class="qz-note">Starter access: you have <b>' + ACCESS.mcqLeft + "</b> new MCQs left. Questions you have already had never count again.</p>") +
+        (HARD ? '<label class="qz-check"><input type="checkbox" name="hard"' + (cfg.hard ? " checked" : "") + "> Exam-level (hard) questions only</label>" : "") +
         '<button type="button" class="btn primary qz-start">Start practice →</button>' +
         (seenCount ? ' <button type="button" class="qz-link qz-reset">Reset my progress</button>' : "") + "</div>";
       var input = root.querySelector(".qz-custom input");
@@ -543,14 +581,40 @@
       on(root, ".qz-edit", function () { register(root, function () { setup(cfg); }, function () { setup(cfg); }); });
       on(root, ".qz-start", function () {
         var n = Math.max(1, Math.min(total, parseInt(input.value, 10) || 10));
-        fetchSet({ count: n, mode: root.querySelector('input[name="mode"]:checked').value, fresh: root.querySelector('input[name="fresh"]').checked });
+        var hb = root.querySelector('input[name="hard"]');
+        fetchSet({ count: n, mode: root.querySelector('input[name="mode"]:checked').value, fresh: root.querySelector('input[name="fresh"]').checked, hard: !!(hb && hb.checked) });
       });
       on(root, ".qz-reset", function () { if (confirm("Clear your saved scores for this chapter on this device?")) { save(KEY, {}); setup(cfg); } });
       wireAccess(root);
     }
 
+    // Guests: 10 sample questions from the page itself (no server), learn mode, then a call to sign in.
+    function trySample(cfg) {
+      var el = document.getElementById("sample-mcqs"), qs;
+      try { qs = el ? JSON.parse(el.textContent) : []; } catch (e) { qs = []; }
+      if (!qs.length) return;
+      root.insertAdjacentHTML("afterbegin", '<div class="qz-card qz-try"><h3>Try ' + qs.length + ' free questions now</h3><p class="qz-note">See how it works first. No sign-in needed.</p>' +
+        '<button type="button" class="btn primary qz-tryq">Try ' + qs.length + " free questions now (no sign-in)</button></div>");
+      on(root, ".qz-tryq", function () {
+        track("guest_try", { subject: SUBJECT, stage: "start" });
+        runQuiz(root, qs.map(prep), { mode: "learn", label: "Free try", onFinish: function (r) { tryDone(cfg, r); } });
+      });
+    }
+    function tryDone(cfg, r) {
+      if (!r.qs.length) return setup(cfg);
+      track("guest_try", { subject: SUBJECT, stage: "finish", score_pct: r.pct });
+      var b = band(r.pct);
+      root.innerHTML = '<div class="qz-card qz-result ' + b[0] + '">' + scoreRing(r) + "<h3>" + b[1] + '</h3><p class="qz-meta">' + r.right + " of " + r.qs.length + " correct</p>" +
+        "<h3>Sign in with Google to practise all " + total + " questions in this chapter, take mock exams and get your readiness score</h3>" +
+        '<div class="g-btn"></div><button type="button" class="qz-link qz-tryback">Back</button></div>' + review(r.qs);
+      googleButton(root.querySelector(".g-btn"), function () { setup(cfg); });
+      on(root, ".qz-tryback", function () { setup(cfg); });
+      wireReview(root, r.qs);
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function fetchSet(cfg) {
-      api(waitBox(root, "Loading your questions…"), { action: "mcq", ch: CH, n: cfg.count, fresh: cfg.fresh }, "Sign in with Google to continue practising.")
+      api(waitBox(root, "Loading your questions…"), { action: "mcq", ch: CH, n: cfg.count, fresh: cfg.fresh, hard: !!cfg.hard }, "Sign in with Google to continue practising.")
         .then(function (d) {
           d.questions.forEach(function (q) { got[q.id] = q; });
           start(cfg, d.questions.map(prep));
@@ -575,7 +639,7 @@
       save(KEY, s);
       track("caf3_practice_complete", { chapter: CH, mode: cfg.mode, questions: r.qs.length, score_pct: r.pct });
       send({ type: "attempt", kind: "Chapter practice", chapters: String(CH), mode: cfg.mode === "test" ? "Test" : "Learn",
-        questions: r.qs.length, correct: r.right, pct: r.pct, seconds: Math.round(r.secs), detail: { mcq: chapterStats(r.qs) } });
+        questions: r.qs.length, correct: r.right, pct: r.pct, seconds: Math.round(r.secs), detail: mcqDetail(r.qs) });
 
       var b = band(r.pct);
       root.innerHTML = '<div class="qz-card qz-result ' + b[0] + '">' +
@@ -596,7 +660,7 @@
       on(root, ".qz-again", function () { fetchSet(cfg); });
       on(root, ".qz-settings", function () { setup(cfg); });
       wireCopy(root);
-      wireReview(root);
+      wireReview(root, r.qs);
       wireAccess(root);
       root.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -646,7 +710,7 @@
       if (!ACCESS) return api(waitBox(root, "Checking your access…"), { action: "status" }, "Sign in with Google to build a mock paper.")
         .then(builder, function (e) { failed(root, e, builder); });
       if (ACCESS.access === "blocked") return failed(root, { message: "Your access has been paused. Please email aamir@mirakx.com." });
-      var papers = papersKept(), canBuild = ACCESS.mocksLeft > 0;
+      var papers = papersKept(), canBuild = ACCESS.mocksLeft != null ? ACCESS.mocksLeft > 0 : full();
       root.innerHTML = '<div class="qz-card qz-setup">' + whoBar() +
         "<h3>1. Choose chapters</h3>" +
         '<div class="qz-chips"><button type="button" class="qz-chip qz-all">Select all</button>' +
@@ -668,7 +732,7 @@
         [15, 20, 30, 50].map(function (n) { return '<button type="button" class="qz-chip" data-n="' + n + '">' + n + "</button>"; }).join("") +
         '<label class="qz-custom">Custom <input type="number" min="5" max="' + MCQ_ONLY_MAX + '" value="20" aria-label="Number of MCQs"></label></div></div>' +
         '<p class="qz-note">Every paper is generated for you: questions are drawn at random from the chosen chapters, and questions you have already had come last.' +
-        (full() ? "" : " Starter access includes " + ACCESS.freeMocks + " mock paper; full access (free on request) gives you more.") + "</p>" +
+"</p>" +
         '<p class="qz-err" role="alert"></p>' + (canBuild ? '<button type="button" class="btn primary mk-go">Generate my mock paper →</button><div class="mk-gw"></div>'
           : full() ? '<p class="qz-timeup">You have built today\'s mock papers. You can build your next one tomorrow.</p>' : "") + "</div>" +
         (!canBuild && !full() ? lockCard("You have sat your first mock paper", (PATTERN ? "To build more mock papers, " : "To build more mock papers and get your written answers marked by AI, ") +
@@ -682,7 +746,7 @@
             (mcqOnly ? " · MCQ-only: " + p.secA + "/" + p.mcq.length
               : p.type === "prc" ? " · MCQs " + p.secA + "/" + p.mcq.length + (p.secB != null ? " · Structured " + p.secB : "")
               : " · Q1 " + p.secA + "/" + p.mcq.length + (p.secB != null ? " · Written " + p.secB : "")) + "</span>" +
-            (mcqOnly || p.type === "prc" ? "" : '<span><button type="button" class="qz-link" data-pdf="q" data-k="' + k + '">Paper PDF</button><button type="button" class="qz-link" data-pdf="a" data-k="' + k + '">Answers PDF</button>' +
+            (mcqOnly || p.type === "prc" ? "" : '<span><button type="button" class="qz-link" data-pdf="q" data-k="' + k + '">Paper PDF</button>' + (p.done || p.ai || p.secB != null ? '<button type="button" class="qz-link" data-pdf="a" data-k="' + k + '">Answers PDF</button>' : "") +
               (ENDPOINT && GCLIENT && !p.ai ? '<button type="button" class="qz-link" data-grade="' + k + '">Upload answers for AI marking</button>' : "") + "</span>") + "</div>";
         }).join("") + "</div>" : "");
       var boxes = root.querySelectorAll(".mk-chapters input");
@@ -725,8 +789,8 @@
           var wm = Math.round(SECB_MARKS * s[1] / SIZES[SIZES.length - 1][1]);
           marks = s[0] + wm; total = round5(marks * FULL_MIN / 100);
           items = "<li><b>Question 1</b> · " + s[0] + " MCQs, 1 mark each, taken online and timed (" + Math.round(s[0] * SEC_PER_Q / 60) + " minutes)</li>" +
-            "<li><b>" + qRange(s[1]) + "</b> · " + s[1] + " descriptive and scenario questions (about " + wm + " marks), downloaded as a PDF paper with a separate " +
-            "model-answer PDF, then marked by AI or by you</li><li>About " + hrs(total) + " in total</li>";
+            "<li><b>" + qRange(s[1]) + "</b> · " + s[1] + " descriptive and scenario questions (about " + wm + " marks), downloaded as a PDF paper and written by hand, " +
+            "then marked by AI, or by you with the model answers once you have finished</li><li>About " + hrs(total) + " in total</li>";
         }
         root.querySelector(".mk-size").innerHTML = (n ? "<b>" + n + " chapter" + (n > 1 ? "s" : "") + ": " : "<b>For 1 chapter: ") + (fullPaper ? "the full paper" : "a shorter paper") +
           ", about " + marks + " marks, " + hrs(total) + ".</b>" + (fullPaper ? "" : " Choose " + SIZES.length + " or more chapters for the full exam-length paper.");
@@ -760,7 +824,6 @@
             track("caf3_mock_start", { chapters: chs.join(","), paper: d.paper.code, type: d.paper.type, questions: d.paper.mcq.length });
             sectionA(d.paper);
           }, function (e) {
-            if (e.code === "limit" || e.code === "daily") return builder();
             err.textContent = e.message;
             go.disabled = false;
             go.textContent = "Generate my mock paper →";
@@ -830,7 +893,7 @@
         }).catch(function (e) {
           wait.innerHTML = "";
           err.textContent = (e.message || "Something went wrong. Please try again.") +
-            " Meanwhile you can mark yourself with the model-answer PDF below.";
+            " Meanwhile you can mark yourself below once you have finished writing.";
           var self = root.querySelector(".mk-selfwrap");   // never leave the student stuck when AI marking is down
           if (self) self.open = true;
           btn.disabled = !files.length;
@@ -838,14 +901,22 @@
       };
     }
 
+    // A paper whose answers were written (AI-marked or the student confirmed): only then may its model answers be opened.
+    function answered(paper) {
+      var ps = load(PAPERS, []);
+      ps.forEach(function (p) { if (p.code === paper.code) p.done = true; });
+      save(PAPERS, ps);
+      paper.done = true;
+    }
+
     function showGrade(box, paper, d) {
       var q1 = paper.secA || 0, q1max = paper.mcq.length, grand = q1 + d.total, max = q1max + d.max, pct = Math.round(grand / max * 100);
       var secbPct = d.max ? Math.round(d.total / d.max * 100) : 0, chap = {};
       d.questions.forEach(function (q) { chap[q.ch] = chap[q.ch] || [0, 0]; chap[q.ch][0] += q.marks; chap[q.ch][1] += q.max; });
       var ps = load(PAPERS, []);
-      ps.forEach(function (p) { if (p.code === paper.code) { p.secB = d.total + "/" + d.max; p.ai = { total: d.total, max: d.max }; } });
+      ps.forEach(function (p) { if (p.code === paper.code) { p.secB = d.total + "/" + d.max; p.ai = { total: d.total, max: d.max }; p.done = true; } });
       save(PAPERS, ps);
-      send({ type: "attempt", kind: "Mock total (AI-graded Q2-7) " + paper.code, chapters: paper.chapters.join(","), mode: "Mock",
+      send({ type: "attempt", kind: "Mock total (AI-graded written) " + paper.code, chapters: paper.chapters.join(","), mode: "Mock",
         questions: max, correct: grand, pct: pct, seconds: "" });
       track("caf3_ai_grade_done", { paper: paper.code, score_pct: secbPct });
       box.innerHTML = '<div class="mk-aicard mk-graded"><h3>Your AI-marked result</h3>' +
@@ -860,9 +931,12 @@
               return '<p><b>(' + esc(p.label) + ") " + p.awarded + "/" + p.max + "</b> " + esc(p.feedback) + "</p>";
             }).join("") + "</details>";
         }).join("") +
+        '<div class="qz-actions" style="justify-content:flex-start"><button type="button" class="btn outline mk-pdfa2">Download model answers (PDF)</button></div>' +
         '<p class="qz-note">AI marking is an estimate. Check any mark you disagree with against the model-answer PDF. ' +
         (d.gradesLeft > 0 ? "You can have " + d.gradesLeft + " more paper" + (d.gradesLeft > 1 ? "s" : "") + " marked today." : "That was your last AI marking for today.") +
         ' <a href="' + BASE + 'progress/">See your readiness score →</a></p></div>';
+      var a2 = box.querySelector(".mk-pdfa2");
+      if (a2) a2.onclick = function () { pdf(paper, true); };
     }
 
     function sectionA(paper) {
@@ -885,7 +959,7 @@
       if (paper.type === "mcq") return mcqResult(paper, r);
       track("caf3_mock_secA", { paper: paper.code, score_pct: r.pct });
       send({ type: "attempt", kind: "Mock Q1 (MCQs) " + paper.code, chapters: paper.chapters.join(","), mode: "Mock",
-        questions: r.qs.length, correct: r.right, pct: r.pct, seconds: Math.round(r.secs), detail: { mcq: chapterStats(r.qs) } });
+        questions: r.qs.length, correct: r.right, pct: r.pct, seconds: Math.round(r.secs), detail: mcqDetail(r.qs) });
 
       var total = paper.secb.reduce(function (a, q) { return a + q.marks; }, 0);
       root.innerHTML = '<div class="qz-card qz-result ' + band(r.pct)[0] + '">' +
@@ -894,16 +968,25 @@
         '<p class="qz-meta">Time ' + clock(r.secs) + " · " + esc(chapterLabel(paper.chapters)) + "</p></div>" +
         '<div class="qz-card mk-next"><h3 style="margin-top:0">Now ' + qRange(paper.secb.length) + " (" + total + " marks)</h3>" +
         "<p>Download your paper and write your answers on paper in about " + hrs(round5(paperMin(paper) - paper.mcq.length * SEC_PER_Q / 60)) + ". Then upload photos of your answer sheets " +
-        "for AI marking, or open the model answers and mark yourself.</p>" +
+        "for AI marking, or mark yourself. The model answers open only after you have written your answers.</p>" +
         '<div class="qz-actions" style="justify-content:flex-start"><button type="button" class="btn primary mk-pdfq">Download ' + qRange(paper.secb.length) + ' (PDF)</button>' +
-        '<button type="button" class="btn outline mk-pdfa">Download model answers (PDF)</button></div>' +
+        "</div>" +
         '<div class="mk-ai"></div>' +
         '<details class="mk-selfwrap"' + (full() ? "" : " open") + "><summary>" + (full() ? "Prefer to mark yourself?" : "Mark yourself") + "</summary>" +
-        '<div class="mk-self"><label class="qz-field"><span>After marking: your marks for ' + qRange(paper.secb.length) + ' (out of ' + total + ')</span>' +
-        '<input type="number" min="0" max="' + total + '" class="mk-secb"></label><button type="button" class="btn outline mk-save">Save my total</button></div>' +
+        '<div class="mk-self"><p class="qz-note">Write all your answers first. Then confirm below to open the model answers.</p>' +
+        '<button type="button" class="btn outline mk-done">I have finished writing: show the model answers</button>' +
+        '<div class="mk-selfopen" hidden><div class="qz-actions" style="justify-content:flex-start"><button type="button" class="btn outline mk-pdfa">Download model answers (PDF)</button></div>' +
+        '<label class="qz-field"><span>After marking: your marks for ' + qRange(paper.secb.length) + ' (out of ' + total + ')</span>' +
+        '<input type="number" min="0" max="' + total + '" class="mk-secb"></label><button type="button" class="btn outline mk-save">Save my total</button></div></div>' +
         '<p class="mk-total"></p></details><button type="button" class="qz-link mk-new">Build another mock</button></div>' + review(r.qs);
       on(root, ".mk-pdfq", function () { pdf(paper, false); });
       on(root, ".mk-pdfa", function () { pdf(paper, true); });
+      on(root, ".mk-done", function () {   // model answers only after the student says the paper is written
+        if (!window.confirm("Have you finished writing all your answers? Once you open the model answers, this paper can only be self-marked fairly.")) return;
+        answered(paper);
+        root.querySelector(".mk-done").hidden = true;
+        root.querySelector(".mk-selfopen").hidden = false;
+      });
       on(root, ".mk-new", builder);
       aiGrade(root.querySelector(".mk-ai"), paper);
       on(root, ".mk-save", function () {
@@ -914,10 +997,10 @@
         var ps = load(PAPERS, []);
         ps.forEach(function (p) { if (p.code === paper.code) p.secB = b + "/" + total; });
         save(PAPERS, ps);
-        send({ type: "attempt", kind: "Mock total (self-marked Q2-7) " + paper.code, chapters: paper.chapters.join(","), mode: "Mock",
+        send({ type: "attempt", kind: "Mock total (self-marked written) " + paper.code, chapters: paper.chapters.join(","), mode: "Mock",
           questions: max, correct: grand, pct: pct, seconds: "" });
       });
-      wireReview(root);
+      wireReview(root, r.qs);
       root.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -974,7 +1057,7 @@
       paper.secA = r.right;
       paper.secB = f ? f.marks + "/" + f.max : null;
       keep(paper);
-      var detail = { mcq: chapterStats(r.qs) };
+      var detail = mcqDetail(r.qs);
       if (f) { detail.secb = {}; detail.secb[q.ch || 10] = [f.marks, f.max]; }
       send({ type: "attempt", kind: "PRC mock " + paper.code, chapters: paper.chapters.join(","), mode: "Mock",
         questions: max, correct: tot, pct: pct, seconds: Math.round(secs), detail: detail });
@@ -994,14 +1077,14 @@
         '<div class="qz-actions"><button type="button" class="btn primary mk-new">Build another mock</button></div></div>' +
         (f ? fsReview(f, q) : "") + review(r.qs);
       on(root, ".mk-new", builder);
-      wireReview(root);
+      wireReview(root, r.qs);
       root.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function mcqResult(paper, r) {
       track("caf3_mock_mcq_only", { paper: paper.code, questions: r.qs.length, score_pct: r.pct });
       send({ type: "attempt", kind: "MCQ-only mock " + paper.code, chapters: paper.chapters.join(","), mode: "Mock",
-        questions: r.qs.length, correct: r.right, pct: r.pct, seconds: Math.round(r.secs), detail: { mcq: chapterStats(r.qs) } });
+        questions: r.qs.length, correct: r.right, pct: r.pct, seconds: Math.round(r.secs), detail: mcqDetail(r.qs) });
       var b = band(r.pct);
       root.innerHTML = '<div class="qz-card qz-result ' + b[0] + '">' +
         (r.timeUp ? '<p class="qz-timeup">Time is up. Your mock was submitted automatically.</p>' : "") +
@@ -1010,7 +1093,7 @@
         '<p class="qz-meta">Time ' + clock(r.secs) + " · " + esc(chapterLabel(paper.chapters)) + ' · <a href="' + BASE + 'progress/">See your readiness score</a></p>' +
         '<div class="qz-actions"><button type="button" class="btn primary mk-new">Build another mock</button></div></div>' + review(r.qs);
       on(root, ".mk-new", builder);
-      wireReview(root);
+      wireReview(root, r.qs);
       root.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -1078,7 +1161,7 @@
       doc.rect(0, 0, W, 34, "F");
       doc.setTextColor(255, 255, 255);
       doc.setFont("helvetica", "bold"); doc.setFontSize(15);
-      doc.text("CAF-3 Data, Systems and Risks: Mock Examination", M, 14);
+      doc.text(PAPER_TITLE + ": Mock Examination", M, 14);
       doc.setFont("helvetica", "normal"); doc.setFontSize(10);
       doc.text(answers ? qRange(paper.secb.length) + ": MODEL ANSWERS" : qRange(paper.secb.length) + " (Question 1 MCQs are taken online)", M, 21);
       doc.text("Paper " + paper.code + "  ·  " + plain(chapterLabel(paper.chapters)) + "  ·  " + (me ? plain(me.name) : ""), M, 27);
@@ -1115,10 +1198,10 @@
       for (var i = 1; i <= pages; i++) {
         doc.setPage(i);
         doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(110, 120, 140);
-        doc.text("© " + new Date().getFullYear() + " mirakx.com · All rights reserved  ·  Muhammad Aamir  ·  Paper " + paper.code, M, H - 8);
+        doc.text("© " + new Date().getFullYear() + " mirakx.com · All rights reserved  ·  " + (AUTHOR ? AUTHOR + "  ·  " : "") + "Paper " + paper.code, M, H - 8);
         doc.text("Page " + i + " of " + pages, W - M, H - 8, { align: "right" });
       }
-      doc.save("CAF3-DSR-Mock-" + paper.code + (answers ? "-Model-Answers" : "-Written-Questions") + ".pdf");
+      doc.save(PAPER_TITLE.split(" ")[0].replace("-", "") + "-Mock-" + paper.code + (answers ? "-Model-Answers" : "-Written-Questions") + ".pdf");
     }
   }
 
@@ -1147,10 +1230,18 @@
     var t = String(v == null ? "" : v).replace(/[,\s]|Rs\.?/gi, ""), m = /^\((\d+(?:\.\d+)?)\)$/.exec(t);
     return t === "" ? null : m ? -Number(m[1]) : isFinite(Number(t)) ? Number(t) : null;
   }
+  // Same follow-through rule as logic.js ftMatch: a line built from the student's own earlier figures still scores.
+  function fsFt(ft, vals, got, tol) {
+    if (!ft) return false;
+    var missing = false, expr = String(ft).replace(/L(\d+)/g, function (_, k) { if (vals[k] == null) missing = true; return "(" + vals[k] + ")"; });
+    if (missing || !/^[\d.+\-*\/()\s]+$/.test(expr)) return false;
+    try { return Math.abs(Function('"use strict";return (' + expr + ")")() - got) <= tol; } catch (e) { return false; }
+  }
   function fsScore(q, entries) {
-    var marks = 0, max = 0;
+    var marks = 0, max = 0, vals = q.lines.map(function (l, i) { return fsNum((entries || {})[i]); });
     var lines = q.lines.map(function (l, i) {
-      var got = fsNum((entries || {})[i]), ok = got !== null && (l.choices ? got === l.answer : Math.abs(got - l.answer) <= 0.5);
+      var got = vals[i], tol = l.tol != null ? l.tol : 0.5 * Math.pow(10, -((String(l.answer).split(".")[1] || "").length)) + 1e-9,
+        ok = got !== null && (l.choices ? got === l.answer : Math.abs(got - l.answer) <= tol || fsFt(l.ft, vals, got, tol));
       if (ok) marks += l.marks;
       max += l.marks;
       return { label: l.label, entered: got, answer: l.answer, choices: l.choices, marks: ok ? l.marks : 0, max: l.marks, ok: ok };
@@ -1370,7 +1461,27 @@
           return '<div class="mk-paper"><span>' + (a.t ? new Date(a.t).toLocaleDateString() : "") + " · " + esc(a.kind || "") + "</span><b>" +
             (a.correct != null && a.questions ? a.correct + "/" + a.questions + " (" + a.pct + "%)" : "") + "</b></div>";
         }).join("") + "</div>" +
+        '<div class="qz-card"><h3 style="margin-top:0">My mistakes</h3><p class="qz-note">Questions you get wrong are saved here so you can retry them.</p>' +
+        '<button type="button" class="btn primary pg-mist">Practise my mistakes</button><div class="pg-mbox"></div></div>' +
         '<p class="qz-note pg-src">Showing your results from all your devices (signed in with Google as ' + esc(me.email) + ").</p>";
+      on(root, ".pg-mist", mistakes);
+    }
+
+    function mistakes() {
+      var box = root.querySelector(".pg-mbox"), btn = root.querySelector(".pg-mist");
+      btn.disabled = true;
+      box.innerHTML = '<p class="mk-spin">Loading your mistakes…</p><div class="pg-mg"></div>';
+      api(box.querySelector(".pg-mg"), { action: "mistakes" }, "Sign in with Google to see your mistakes.").then(function (d) {
+        btn.disabled = false;
+        if (!d.questions.length) { box.innerHTML = '<p class="qz-note">No mistakes saved yet. Questions you get wrong from today are collected here so you can retry them.</p>'; return; }
+        box.innerHTML = "";
+        runQuiz(root, d.questions.map(prep), { mode: "learn", label: "My mistakes", onFinish: function (r) {
+          root.innerHTML = '<div class="qz-card qz-result">' + (r.qs.length ? scoreRing(r) : "") + "<h3>Mistakes practice finished</h3>" +
+            '<div class="qz-actions"><button type="button" class="btn primary pg-back">Back to my progress</button></div></div>' + review(r.qs);
+          on(root, ".pg-back", start);
+          wireReview(root, r.qs);
+        } });
+      }, function (e) { btn.disabled = false; box.innerHTML = '<p class="qz-err">' + esc(e.message) + "</p>"; });
     }
 
     // The readiness score is part of full access; free students see the full-access card.
@@ -1389,9 +1500,96 @@
     start();
   }
 
+  // ---------------------------------------------------------------- daily challenge
+  function daily(root) {
+    var NM = root.dataset.subjectName || NAME;
+    start();
+    function streakText(s) { return "Streak: " + s.current + " day" + (s.current === 1 ? "" : "s") + " (best " + s.best + ")"; }
+    function start() {
+      if (!ready()) return register(root, start);
+      api(waitBox(root, "Loading today's challenge…"), { action: "daily" }, "Sign in with Google to take today's challenge.")
+        .then(show, function (e) { failed(root, e, start); });
+    }
+    function share(r) {
+      var t = "I scored " + r.right + "/" + r.n + " on today's " + NM + " challenge on ca.mirakx.com";
+      return shareLinks(t + ": " + pageUrl(), "My " + NM + " daily challenge", t + "\n\n" + pageUrl());
+    }
+    function show(d) {
+      var n = d.questions.length, s = d.streak, head = "Today's " + n + "-question challenge · " + d.date + " · " + streakText(s);
+      if (s.doneToday) {
+        var ls = s.lastScore;
+        root.innerHTML = '<div class="qz-card qz-daily"><span class="pill ok">DAILY CHALLENGE</span><h3>' + esc(head) + "</h3>" +
+          (ls ? "<p>Today's score: <b>" + ls.correct + " / " + ls.total + "</b></p>" : "") + "<p>Come back tomorrow for a new set.</p>" +
+          (ls ? share({ right: ls.correct, n: ls.total }) : "") + "</div>";
+        wireCopy(root);
+        return;
+      }
+      root.innerHTML = '<div class="qz-card qz-daily"><span class="pill ok">DAILY CHALLENGE</span><h3>' + esc(head) + "</h3>" +
+        "<p>Answer all " + n + " questions, then submit. Answers and explanations appear after you submit.</p>" +
+        '<button type="button" class="btn primary dl-go">Start today\'s challenge →</button></div>';
+      on(root, ".dl-go", function () {
+        track("daily_start", { subject: SUBJECT });
+        runQuiz(root, d.questions.map(prep), { mode: "test", seconds: n * SEC_PER_Q, label: "Daily challenge", onFinish: function (r) { done(d, r); } });
+      });
+    }
+    function done(d, r) {
+      var answers = {};
+      r.qs.forEach(function (x) { if (has(x)) answers[x.id] = orig(x); });
+      function submit() {
+        api(waitBox(root, "Marking your answers…"), { action: "dailyDone", date: d.date, answers: answers }, "Sign in with Google to submit your answers.").then(function (res) {
+          var pct = res.total ? Math.round(res.correct / res.total * 100) : 0, b = band(pct);
+          track("daily_done", { subject: SUBJECT, score_pct: pct });
+          root.innerHTML = '<div class="qz-card qz-result ' + b[0] + '">' + (r.timeUp ? '<p class="qz-timeup">Time is up. Your answers were submitted automatically.</p>' : "") +
+            scoreRing({ pct: pct, right: res.correct, qs: { length: res.total } }) + "<h3>" + b[1] + "</h3>" +
+            '<p class="qz-meta">' + streakText(res.streak) + " · Come back tomorrow for a new set.</p>" + share({ right: res.correct, n: res.total }) + "</div>" + review(r.qs);
+          wireCopy(root);
+          wireReview(root, r.qs);
+          root.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, function (e) { failed(root, e, submit); });
+      }
+      submit();
+    }
+  }
+
+  // ---------------------------------------------------------------- computation drills (CAF-1): figures typed in, marked line by line
+  // with own-figure follow-through; the worked solution opens after checking.
+  function drills(root) {
+    var CH = +root.dataset.ch, list = null, KEY = KP + "drills" + CH;
+    function menu() {
+      var done = load(KEY, {});
+      root.innerHTML = '<div class="qz-card"><h3 style="margin-top:0">Computation &amp; journal drills</h3><p class="qz-note">Exam-style workings: type each ' +
+        "figure (or pick the account), then check. Later lines get the marks when they follow correctly from your own earlier figures, as in ICAP marking.</p>" +
+        '<div class="c3-drills">' + list.map(function (q, i) {
+          var best = done[q.id];
+          return '<button type="button" class="btn outline" data-d="' + i + '">' + esc(q.title) + " · " + q.marks + " marks" + (best != null ? " · best " + best + "/" + q.marks : "") + "</button>";
+        }).join("") + "</div></div>";
+      root.querySelectorAll("[data-d]").forEach(function (b) { b.onclick = function () { one(list[+b.dataset.d]); }; });
+    }
+    function one(q) {
+      root.innerHTML = '<div class="qz-card">' + fsForm(q) + '<div class="btns" style="margin-top:14px"><button type="button" class="btn primary dr-check">Check my answer</button>' +
+        '<button type="button" class="btn ghost dr-back">All drills</button></div></div>';
+      on(root, ".dr-back", menu);
+      on(root, ".dr-check", function () {
+        var r = fsScore(q, fsValues(root, q)), done = load(KEY, {});
+        done[q.id] = Math.max(done[q.id] || 0, r.marks); save(KEY, done);
+        send({ type: "attempt", kind: "Drill " + q.id, chapters: String(CH), mode: "Drill", questions: r.max, correct: r.marks, pct: r.max ? Math.round(r.marks / r.max * 100) : 0 });
+        root.innerHTML = fsReview(r, q) + '<div class="btns"><button type="button" class="btn primary dr-again">Try it again</button><button type="button" class="btn ghost dr-back">All drills</button></div>';
+        on(root, ".dr-again", function () { one(q); });
+        on(root, ".dr-back", menu);
+        root.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+    root.innerHTML = '<div class="qz-card"><h3 style="margin-top:0">Computation &amp; journal drills</h3><p class="qz-note">Sign in to open the drills for this chapter (free).</p><div class="dr-box"></div></div>';
+    api(root.querySelector(".dr-box"), { action: "drills", ch: CH }, "Sign in with Google to open the drills. It's free.").then(function (d) {
+      list = d.questions || [];
+      if (!list.length) { root.innerHTML = ""; return; }
+      menu();
+    }, function (e) { root.querySelector(".dr-box").innerHTML = '<p class="qz-err">' + esc(e.message) + "</p>"; });
+  }
+
   // ---------------------------------------------------------------- start
-  var q = document.getElementById("quiz"), m = document.getElementById("mock"), pg = document.getElementById("progress");
-  var host = q || m || pg;
+  var q = document.getElementById("quiz"), m = document.getElementById("mock"), pg = document.getElementById("progress"), dl = document.querySelector(".c3-daily");
+  var dr = document.getElementById("drills"), host = q || m || pg || dl || dr;
   try { FBCONF = host && host.dataset.firebase ? JSON.parse(host.dataset.firebase) : null; } catch (e) { FBCONF = null; }
   SUBJECT = host ? host.dataset.subject || "" : "";
   try {
@@ -1400,10 +1598,18 @@
     if (cfg) {
       BASE = cfg.base; NAME = cfg.name; KP = SUBJECT + ":"; NCH = cfg.nch; PATTERN = cfg.pattern || null; TABLES = cfg.tables || ""; if (cfg.sizes) SIZES = cfg.sizes; SBL = cfg.sbLabel || SBL; REG_OPT = !!cfg.regOptional; if (cfg.fsChapters) FS_CHS = cfg.fsChapters; if (cfg.fsName) FS_NAME = cfg.fsName;
       if (cfg.areas) AREAS = cfg.areas;
+      if (cfg.paperTitle) PAPER_TITLE = cfg.paperTitle;
+      HARD = !!cfg.hard;   // the bank has exam-level ("hard") items: offer a hard-only practice set
+      if (cfg.author != null) AUTHOR = cfg.author;   // e.g. "CAF-1 Financial Accounting and Reporting" on the mock PDF
+      if (cfg.secbMarks) SECB_MARKS = cfg.secbMarks;   // CAF-1: Q1 10 MCQs + 90 written marks in 3h15m
+      if (cfg.minutes) FULL_MIN = cfg.minutes;
+      if (cfg.mcqCount) MCQ_COUNT = cfg.mcqCount;
     }
   } catch (e) { }
   ENDPOINT = GCLIENT = FBCONF ? "firebase" : "";   // older checks only test that a backend is configured
   if (q) practice(q);
   if (m) mock(m);
   if (pg) progress(pg);
+  if (dl) daily(dl);
+  if (dr) drills(dr);
 })();

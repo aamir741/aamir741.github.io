@@ -40,7 +40,12 @@
   firebase.initializeApp(CONFIG);
   var auth = firebase.auth(), db = firebase.firestore(), fns = firebase.app().functions("asia-south1");
   var app = document.getElementById("app"), me = null, role = null, MYSUBS = [];   // MYSUBS: subjects this staff member may see
-  var subject = SUBJECTS[localStorage.getItem("mxaSubject")] ? localStorage.getItem("mxaSubject") : Object.keys(SUBJECTS)[0];
+  // ICAP order everywhere: level (PRC, CAF, CFAP, MSA) then paper number, so a new paper slots into place on its own
+  var LEVELS = ["PRC", "CAF", "CFAP", "MSA"];
+  function rank(k) { var m = /^([A-Z]+)-?(\d+)/.exec(SUBJECTS[k].short) || []; var l = LEVELS.indexOf(m[1]); return (l < 0 ? 99 : l) * 1000 + (+m[2] || 0); }
+  function ordered(keys) { return keys.slice().sort(function (a, b) { return rank(a) - rank(b); }); }
+  var SUBJECT_KEYS = ordered(Object.keys(SUBJECTS));
+  var subject = SUBJECTS[localStorage.getItem("mxaSubject")] ? localStorage.getItem("mxaSubject") : SUBJECT_KEYS[0];
   var DS = {}, D = null;   // loaded exam-prep data per subject; D = the current subject's
   var REQ = null;          // access requests across all subjects
   // Free books: leads at bookLeads/{email} (cisa) or {email}__{book}; daily counters in bookStats/{PKT day}, "{book}_x" except cisa.
@@ -53,8 +58,10 @@
     { key: "prc2", name: "PRC-2 Revision Notes", page: "ca.mirakx.com/prc2", icap: true, subject: "icap-prc2" },
     { key: "prc3", name: "PRC-3 Revision Notes", page: "ca.mirakx.com/prc3", icap: true, subject: "icap-prc3" },
     { key: "caf1", name: "CAF-1 Revision Notes", page: "ca.mirakx.com/caf1", icap: true, subject: "icap-caf1" }];
+  BOOKS.sort(function (a, b) { return (a.icap ? 1 : 0) - (b.icap ? 1 : 0) || (a.icap ? rank(a.subject) - rank(b.subject) : 0); });   // CISA first, then ICAP in paper order
   var BK = {}; BOOKS.forEach(function (b) { BK[b.key] = b; });
   var bookFilter = "";   // "" = all books
+  var ws = "ca";         // workspace on screen: ca | cisa | money
 
   // ---------------------------------------------------------------- helpers
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -95,8 +102,8 @@
   function signInScreen(msg) {
     document.getElementById("tabs").hidden = true;
     document.getElementById("mainnav").hidden = true;
-    app.innerHTML = '<div class="card" style="max-width:460px;margin:60px auto;text-align:center"><h2>Admin sign-in</h2>' +
-      '<p class="muted">Sign in with the Google account that has admin access.</p>' + (msg ? '<p class="err">' + esc(msg) + "</p>" : "") +
+    app.innerHTML = '<div class="card" style="max-width:460px;margin:60px auto;text-align:center"><h2>MirakX Staff sign-in</h2>' +
+      '<p class="muted">For MirakX admins and teachers. Sign in with the Google account your invitation was sent to.</p>' + (msg ? '<p class="err">' + esc(msg) + "</p>" : "") +
       '<p style="margin-top:18px"><button class="btn primary" id="gin">Continue with Google</button></p></div>';
     $("#gin").onclick = function () {
       var p = new firebase.auth.GoogleAuthProvider();
@@ -106,24 +113,25 @@
   }
 
   auth.onAuthStateChanged(function (u) {
-    if (!u) { role = null; DS = {}; D = null; REQ = null; B = null; closeDrawer(); $("#who").innerHTML = ""; return signInScreen(); }
+    if (!u) { role = null; DS = {}; D = null; REQ = null; B = null; closeDrawer(); $("#who").innerHTML = ""; document.getElementById("welcome").hidden = true; return signInScreen(); }
     me = u.email.toLowerCase();
     $("#who").innerHTML = esc(me) + ' <button class="btn" id="out">Sign out</button>';
     $("#out").onclick = function () { auth.signOut(); };
     var isOwner = OWNERS.indexOf(me) >= 0;
     (isOwner ? Promise.resolve(null) : db.collection("admins").doc(me).get()).then(function (doc) {   // rules: a helper reads only their own entry
-      if (!isOwner && !doc.exists) return signInScreen(me + " does not have admin access.");
+      if (!isOwner && !doc.exists) return signInScreen(me + " does not have staff access. Ask the MirakX admin to add you as a teacher.");
       role = isOwner ? "owner" : "helper";
-      MYSUBS = isOwner ? Object.keys(SUBJECTS) : (doc.data().subjects || []).filter(function (k) { return SUBJECTS[k]; });
+      MYSUBS = isOwner ? SUBJECT_KEYS : ordered((doc.data().subjects || []).filter(function (k) { return SUBJECTS[k]; }));
       if (!MYSUBS.length) return signInScreen("No subjects have been given to " + me + " yet. Ask the owner to tick your subjects.");
       if (MYSUBS.indexOf(subject) < 0) subject = MYSUBS[0];
       if (!isOwner) BOOKS = BOOKS.filter(function (b) { return b.subject && MYSUBS.indexOf(b.subject) >= 0; });   // helpers: their papers' books only
       subjEl.innerHTML = MYSUBS.map(function (k) { return '<button data-s="' + k + '">' + SUBJECTS[k].short + "</button>"; }).join("");
       document.querySelectorAll("[data-owner]").forEach(function (a) { a.hidden = role !== "owner"; });
       document.getElementById("mainnav").hidden = false;
+      document.getElementById("welcome").hidden = isOwner;   // teachers only
       route();
     }, function (e) {
-      signInScreen(e.code === "permission-denied" ? me + " does not have admin access." : e.message);
+      signInScreen(e.code === "permission-denied" ? me + " does not have staff access. Ask the MirakX admin to add you as a teacher." : e.message);
     });
   });
 
@@ -174,25 +182,45 @@
     $("#markn").textContent = D ? D.gradings.filter(function (g) { return !g.review; }).length + D.submissions.filter(function (s) { return s.secb && !s.review; }).length || "" : "";
   }
 
-  // ---------------------------------------------------------------- router: #books, or an exam-prep tab for the chosen subject
+  // ---------------------------------------------------------------- router: #ca/<section>, #cisa/<section>, #money (owner-only: cisa, money, ca/signups, ca/helpers)
   window.onhashchange = function () { closeDrawer(); route(); };
+  var CA_TABS = { dashboard: 1, students: 1, marking: 1, mocks: 1, books: 1, signups: 1, helpers: 1 };
   function route() {
     if (!role) return;   // not signed in yet
-    var tab = (location.hash || "#dashboard").slice(1);
-    var old = { "book": "cisa", "cisa-book": "cisa", "caf3-book": "caf3", "prc1-book": "prc1" }[tab];   // links from before the merge
-    if (old) { bookFilter = old; history.replaceState(null, "", "#books"); tab = "books"; }
-    if (tab === "signups" && role !== "owner") tab = "dashboard";
-    var isBooks = tab === "books", isSign = tab === "signups";
-    $("#navprep").classList.toggle("on", !isBooks && !isSign); $("#navbooks").classList.toggle("on", isBooks); $("#navsign").classList.toggle("on", isSign);
-    document.getElementById("tabs").hidden = isBooks || isSign;
-    if (isBooks) return books();
-    if (isSign) return signups();
+    var own = role === "owner", h = (location.hash || "#ca").slice(1), p = h.split("/");
+    var bk = { "book": "cisa", "cisa-book": "cisa", "caf3-book": "caf3", "prc1-book": "prc1" }[h];   // links from before the merge
+    if (bk) { bookFilter = bk; p = [BK[bk].icap ? "ca" : "cisa", "books"]; }
+    else if (["ca", "cisa", "money"].indexOf(p[0]) < 0) p = [p[0] === "books" && own ? "cisa" : "ca", p[0]];   // old flat hashes: #books, #signups, #dashboard...
+    ws = own ? p[0] : "ca";
+    var tab = ws === "ca" ? (CA_TABS[p[1]] && (own || (p[1] !== "signups" && p[1] !== "helpers")) ? p[1] : "dashboard") : ws === "cisa" ? (p[1] === "links" ? "links" : "books") : "";
+    var canon = "#" + ws + (tab ? "/" + tab : "");
+    if (location.hash !== canon) history.replaceState(null, "", canon);
+    document.querySelectorAll("#mainnav a").forEach(function (a) { a.classList.toggle("on", a.dataset.w === ws); });
+    document.getElementById("tabs").hidden = ws === "money";
+    document.querySelectorAll(".mxa-tabs a").forEach(function (a) {
+      a.hidden = a.dataset.ws !== ws || (a.hasAttribute("data-owner") && !own);
+      a.classList.toggle("on", a.getAttribute("href") === canon);
+    });
+    subjEl.hidden = ws !== "ca" || ["books", "signups", "helpers"].indexOf(tab) >= 0;   // these pages are not per-subject
+    if (ws === "money") return money();
+    if (ws === "cisa") return tab === "links" ? cisaLinks() : books();
+    if (tab === "books") return books();
+    if (tab === "signups") return signups();
     subjEl.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.s === subject); });
     if (!D) return loadAll().then(route, function (e) { app.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
-    if (tab === "helpers" && role !== "owner") tab = "dashboard";
     badges();   // the marking badge belongs to the subject now shown
-    document.querySelectorAll(".mxa-tabs a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + tab); });
-    ({ dashboard: dashboard, students: students, marking: marking, mocks: mocks, helpers: helpers }[tab] || dashboard)();
+    ({ dashboard: dashboard, students: students, marking: marking, mocks: mocks, helpers: helpers }[tab])();
+  }
+  function linkCard(title, note, links) {
+    return '<div class="card"><h3 style="margin-top:0">' + title + "</h3>" + (note ? '<p class="muted">' + note + "</p>" : "") + '<p style="margin-top:10px">' +
+      links.map(function (l) { return '<a class="btn" target="_blank" rel="noopener" href="' + l[1] + '">' + esc(l[0]) + "</a> "; }).join("") + "</p></div>";
+  }
+  function cisaLinks() {
+    app.innerHTML = "<h2>CISA · Quick links</h2>" + linkCard("CISA channel and tools", "", [["YouTube Studio", "https://studio.youtube.com/"], ["CertPrepX", "https://certprepx.com/"]]);
+  }
+  function money() {   // shell only: MirakX Money data lives in its own Firebase project, so nothing is read from it here
+    app.innerHTML = "<h2>Money</h2>" + linkCard("MirakX Money", "User stats coming soon.", [["Open the app", "https://money.mirakx.com/"],
+      ["Firebase console", "https://console.firebase.google.com/project/mirakx-money"], ["Play Console", "https://play.google.com/console"]]);
   }
   function reload() { DS[subject] = D = null; return loadAll().then(route); }
 
@@ -302,7 +330,9 @@
   function google(l) { return l.method === "Google"; }
   function books() {
     if (!B) return loadBooks();
-    var keys = bookFilter ? [bookFilter] : BOOKS.map(function (b) { return b.key; });
+    var LIST = BOOKS.filter(function (b) { return !!b.icap === (ws === "ca"); });   // CA workspace: ICAP books; CISA workspace: CISA books
+    if (bookFilter && !LIST.some(function (b) { return b.key === bookFilter; })) bookFilter = "";
+    var keys = bookFilter ? [bookFilter] : LIST.map(function (b) { return b.key; });
     var d30 = pkt(Date.now() - 29 * 864e5), t30 = Date.now() - 30 * 864e5;
     var S = function (f, since, ks) { return B.stats.reduce(function (n, s) { return n + (!since || s._id >= since ? ks.reduce(function (m, b) { return m + (s[sk(b, f)] || 0); }, 0) : 0); }, 0); };
     var leadsOf = function (ks) { return B.leads.filter(function (l) { return ks.indexOf(bookOf(l)) >= 0; }); };
@@ -315,11 +345,11 @@
         td(failed ? '<span class="err">' + failed + "</span>" : "0") + td(fo ? Math.round(L.length / fo * 100) + "%" : "—", "hide-sm") +
         td(S("shareWhatsApp", null, ks) + S("shareLinkedIn", null, ks) + S("shareCopy", null, ks), "hide-sm") + "</tr>";
     };
-    var allKeys = BOOKS.map(function (b) { return b.key; });
+    var allKeys = LIST.map(function (b) { return b.key; });
     var summary = '<div class="card"><table><tr><th>Book</th><th class="n">Visits, 30 days</th><th class="n hide-sm">Visits, all time</th><th class="n hide-sm">Form opened</th>' +
       '<th class="n">People</th><th class="n">New, 30 days</th><th class="n">Emails delivered</th><th class="n">Failed</th><th class="n hide-sm">Opened → requested</th><th class="n hide-sm">Shares</th></tr>' +
-      BOOKS.map(function (b) { return row(esc(b.name), esc(b.page), [b.key], "click", b.key); }).join("") + row("All books", "", allKeys, "tot") + "</table>" +
-      '<p class="muted" style="margin-top:8px">The CISA guide and the CISA mock share one page, so its visits are counted under the guide. Click a book to see only its details.</p></div>';
+      LIST.map(function (b) { return row(esc(b.name), esc(b.page), [b.key], "click", b.key); }).join("") + row("All books", "", allKeys, "tot") + "</table>" +
+      '<p class="muted" style="margin-top:8px">' + (ws === "cisa" ? "The CISA guide and the CISA mock share one page, so its visits are counted under the guide. " : "") + 'Click a book to see only its details.</p></div>';
     // visits per day for the chosen book(s), with books emailed in green
     var st = {}; B.stats.forEach(function (s) { st[s._id] = s; });
     var days = last30(), V = function (x, f) { var s = st[x] || {}; return keys.reduce(function (n, b) { return n + (s[sk(b, f)] || 0); }, 0); };
@@ -356,12 +386,12 @@
     var campaign = "";   // the old mock campaign card is merged into the CISA catch-up email
     // CISA Cheat Sheet launch email (CISA track only; owner only): one person, a test, or everyone who requested CISA material once
     // one CISA catch-up email: each reader gets only the free CISA items they have not had (guide, mock, cheat sheet) + YouTube + feedback
-    var cheat = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock" || bookFilter === "cisacheat") ?
+    var cheat = role === "owner" && ws === "cisa" ?
       '<div class="card"><h3 style="margin-top:0">CISA catch-up email</h3><p class="muted">One detailed email per CISA reader, offering only what they have not had yet: the cheat sheet (personal download link), the mock exam and the study guide (the request form sends them at once to a known reader), plus the YouTube course, channel, CertPrepX and feedback buttons. Each item is offered once; ICAP students are never included.</p>' +
       '<div class="tools" style="margin-top:10px;flex-wrap:wrap"><input type="email" id="csto" placeholder="Send to one person: email"><input id="csname" placeholder="Their name (optional)"><button class="btn" id="csone">Send to this person</button></div>' +
       '<p style="margin-top:10px"><button class="btn" id="csdry">Check who is missing something</button> <button class="btn" id="cstest">Send a test to me</button> <button class="btn primary" id="csgo" disabled>Send to everyone listed</button></p><div id="csres"></div></div>' : "";
-    app.innerHTML = "<h2>Books</h2>" + summary +
-      '<div class="chipbar" id="bchips"><button data-b="">All books</button>' + BOOKS.map(function (b) { return '<button data-b="' + b.key + '">' + esc(b.name) + "</button>"; }).join("") + "</div>" +
+    app.innerHTML = "<h2>" + (ws === "cisa" ? "CISA books" : "ICAP books") + "</h2>" + summary +
+      '<div class="chipbar" id="bchips"><button data-b="">All books</button>' + LIST.map(function (b) { return '<button data-b="' + b.key + '">' + esc(b.name) + "</button>"; }).join("") + "</div>" +
       '<div class="card"><h3 style="margin-top:0">Visits per day, last 30 days · ' + esc(b1 ? b1.name : "all books") + ' <span class="muted" style="font-weight:400">(green = books emailed)</span></h3><div class="bars">' + bars + "</div></div>" +
       details + feedback + cheat +
       '<h3>People · ' + esc(b1 ? b1.name : "all books") + '</h3><div class="tools"><input type="search" id="bq" placeholder="Search name, email, phone, city, institute, source">' +
@@ -673,7 +703,7 @@
     var todo = items.filter(function (x) { return !x.reviewed; }).length;
     app.innerHTML = "<h2>AI marking</h2>" + (items.length ? '<div class="tools"><select id="mf"><option value="">All papers (' + items.length + ")</option>" +
       '<option value="todo"' + (todo ? " selected" : "") + ">Not reviewed yet (" + todo + ")</option></select></div>" +
-      '<div class="card"><table id="mtbl"></table></div>' : '<p class="mxa-msg">No AI-marked papers yet.' + (SUBJECTS[subject].prc ? " AI marking is used for CAF-3 papers." : "") + "</p>");
+      '<div class="card"><table id="mtbl"></table></div>' : '<p class="mxa-msg">No AI-marked papers yet.' + (SUBJECTS[subject].prc ? " AI marking is used for CAF papers." : "") + "</p>");
     function draw() {
       var only = $("#mf").value === "todo";
       $("#mtbl").innerHTML = "<tr><th>When</th><th>Student</th><th>Paper</th><th>Q2–Q7 marks</th><th>Reviewed</th></tr>" +
@@ -812,7 +842,7 @@
   // ---------------------------------------------------------------- teachers (owner; stored role name "helper")
   function helpers() {
     var ticks = function (name, have) {
-      return Object.keys(SUBJECTS).map(function (k) { return '<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" name="' + name + '" value="' + k + '"' +
+      return SUBJECT_KEYS.map(function (k) { return '<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" name="' + name + '" value="' + k + '"' +
         (have.indexOf(k) >= 0 ? " checked" : "") + "> " + SUBJECTS[k].short + "</label>"; }).join("");
     };
     var picked = function (name) { return [].map.call(app.querySelectorAll('input[name="' + name + '"]:checked'), function (c) { return c.value; }); };

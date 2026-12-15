@@ -4,10 +4,10 @@ body{font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:var
 h1,h2,h3,.mxa-logo{font-family:Poppins,Segoe UI,Arial,sans-serif}
 a{color:var(--teal);text-decoration:none}
 .mxa-top{display:flex;align-items:center;gap:18px;background:var(--navy);color:#fff;padding:12px 24px;flex-wrap:wrap}
-.mxa-logo{color:#fff;font-weight:700;font-size:17px}.mxa-logo b{color:var(--lime)}.mxa-logo span{font-weight:600;font-size:12px;background:var(--lime);color:var(--navy);padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.mxa-logo{color:#fff;font-weight:700;font-size:17px}.mxa-logo img{vertical-align:middle;margin-right:8px;border-radius:6px}.mxa-logo b{color:var(--lime)}.mxa-logo span{font-weight:600;font-size:12px;background:var(--lime);color:var(--navy);padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
 .mxa-main{display:flex;gap:6px;margin-left:auto}
 .mxa-main a{color:#C9D5E7;font-weight:600;padding:7px 14px;border-radius:8px;white-space:nowrap}.mxa-main a.on{background:#fff;color:var(--navy)}
-#who{font-size:13px;color:#C9D5E7}#who button{margin-left:8px}
+#welcome{font-size:13px;color:#C9D5E7}#who{font-size:13px;color:#C9D5E7}#who button{margin-left:8px}
 .mxa-tabs{display:flex;gap:4px;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:0 24px;overflow-x:auto}
 .mxa-tabs a{padding:12px 14px;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
 .mxa-tabs a.on{color:var(--navy);border-bottom-color:var(--teal)}
@@ -49,3 +49,6 @@ input[type=search]{min-width:280px}
 .files a{margin-right:10px}
 [hidden]{display:none!important}
 .parts td:nth-child(2){white-space:nowrap}
+@media(max-width:700px){.mxa-top{padding:10px 14px;gap:10px}.mxa-main{margin-left:0;order:3;width:100%}.mxa-main a{flex:1;text-align:center;padding:8px 6px}.mxa-tabs{padding:0 10px}}
+
+.mxa-logo{display:inline-flex;align-items:center;gap:10px}.mxa-logo img{height:26px;width:auto;border-radius:0;margin:0}.mxa-logo b{border-left:1px solid rgba(255,255,255,.3);padding-left:10px;font-size:15px;letter-spacing:.5px}

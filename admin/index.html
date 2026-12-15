@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin | mirakx.com</title>
+<title>MirakX Staff</title>
 <link rel="icon" type="image/png" href="/assets/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
@@ -12,14 +12,17 @@
 </head>
 <body>
 <header class="mxa-top">
-  <a class="mxa-logo" href="/">MUHAMMAD <b>AAMIR</b> <span>Admin</span></a>
-  <nav class="mxa-main" id="mainnav" hidden><a href="#dashboard" id="navprep">ICAP exam prep</a><a href="#books" id="navbooks">Books</a><a href="#signups" id="navsign" data-owner>Sign-ups <span id="signn" class="badge"></span></a></nav>
+  <a class="mxa-logo" href="/" aria-label="MirakX Staff"><img src="/assets/mirakx-logo-dark.png" alt="" width="162" height="26"><b>Staff</b></a>
+  <span id="welcome" hidden>Welcome to the MirakX teaching team</span>
+  <nav class="mxa-main" id="mainnav" hidden aria-label="Workspace"><a href="#ca" data-w="ca">CA</a><a href="#cisa" data-w="cisa" data-owner>CISA</a><a href="#money" data-w="money" data-owner>Money</a></nav>
   <span id="who"></span>
 </header>
 <nav class="mxa-tabs" id="tabs" hidden>
   <span class="subj" id="subj" role="group" aria-label="Subject"></span>
-  <a href="#dashboard">Dashboard</a><a href="#students">Students</a>
-  <a href="#marking">AI marking <span id="markn" class="badge"></span></a><a href="#mocks">Assigned mocks</a><a href="#helpers" data-owner>Teachers</a>
+  <a data-ws="ca" href="#ca/dashboard">Dashboard</a><a data-ws="ca" href="#ca/students">Students</a>
+  <a data-ws="ca" href="#ca/marking">AI marking <span id="markn" class="badge"></span></a><a data-ws="ca" href="#ca/mocks">Assigned mocks</a>
+  <a data-ws="ca" href="#ca/books">ICAP books</a><a data-ws="ca" href="#ca/signups" data-owner>Sign-ups <span id="signn" class="badge"></span></a><a data-ws="ca" href="#ca/helpers" data-owner>Teachers</a>
+  <a data-ws="cisa" href="#cisa/books">Books</a><a data-ws="cisa" href="#cisa/links">Quick links</a>
   <button class="btn" id="prepref" style="margin:auto 0 auto auto">Refresh</button>
 </nav>
 <main id="app"><p class="mxa-msg">Loading…</p></main>
