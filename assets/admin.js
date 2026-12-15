@@ -47,6 +47,7 @@
   var BOOKS = [
     { key: "cisa", name: "CISA Study Guide", page: "mirakx.com/learn/cisa" },
     { key: "cisamock", name: "CISA Mock Exam 1", page: "mirakx.com/learn/cisa" },
+    { key: "cisacheat", name: "CISA Cheat Sheet", page: "mirakx.com/learn/cisa/cheat-sheet" },
     { key: "caf3", name: "CAF-3 Study Guide", page: "ca.mirakx.com/caf3", icap: true, subject: "icap-caf3-dsr" },
     { key: "prc1", name: "PRC-1 Revision Notes", page: "ca.mirakx.com/prc1", icap: true, subject: "icap-prc1" },
     { key: "prc2", name: "PRC-2 Revision Notes", page: "ca.mirakx.com/prc2", icap: true, subject: "icap-prc2" },
@@ -353,11 +354,11 @@
           (f.status !== "hidden" ? '<button class="btn" data-fb="hidden" data-id="' + esc(f._id) + '">' + (f.status === "approved" ? "Remove from site" : "Hide") + "</button>" : "") + "</td></tr>";
       }).join("") + "</table>" : '<p class="muted">No feedback yet.</p>') + "</div>";
     // one-time bonus mailing of the CISA mock to past CISA guide readers (CISA track only; owner only)
-    var campaign = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock") ?
+    var campaign = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock" || bookFilter === "cisacheat") ?
       '<div class="card"><h3 style="margin-top:0">Bonus: CISA Mock Exam 1 for past CISA guide readers</h3><p class="muted">Sends the mock (PDF), the full-course link and the feedback link, once per person. ICAP students are never included.</p>' +
       '<p style="margin-top:10px"><button class="btn" id="mcdry">Check who gets it</button> <button class="btn" id="mctest">Send a test to me</button> <button class="btn primary" id="mcgo" disabled>Send to everyone listed</button></p><div id="mcres"></div></div>' : "";
     // CISA Cheat Sheet launch email (CISA track only; owner only): one person, a test, or everyone who requested CISA material once
-    var cheat = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock") ?
+    var cheat = role === "owner" && (!bookFilter || bookFilter === "cisa" || bookFilter === "cisamock" || bookFilter === "cisacheat") ?
       '<div class="card"><h3 style="margin-top:0">CISA Cheat Sheet email (new)</h3><p class="muted">Download button for the cheat sheet, plus the study guide, mock exam, YouTube course, channel, CertPrepX and feedback. Everyone who requested CISA material gets it once; ICAP students are never included.</p>' +
       '<div class="tools" style="margin-top:10px;flex-wrap:wrap"><input type="email" id="csto" placeholder="Send to one person: email"><input id="csname" placeholder="Their name (optional)"><button class="btn" id="csone">Send to this person</button></div>' +
       '<p style="margin-top:10px"><button class="btn" id="csdry">Check who gets it</button> <button class="btn" id="cstest">Send a test to me</button> <button class="btn primary" id="csgo" disabled>Send to everyone listed</button></p><div id="csres"></div></div>' : "";

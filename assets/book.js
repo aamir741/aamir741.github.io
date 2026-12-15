@@ -1,4 +1,5 @@
-/* Free books. CISA (mirakx.com/learn/cisa): bookLead emails the PDF as an attachment (typed address or Google sign-in).
+/* Free books. CISA (mirakx.com/learn/cisa): bookLead emails the PDF as an attachment (typed address or Google sign-in);
+   the CISA Cheat Sheet (data-book="cisacheat") is emailed as a personal 7-day download link.
    ICAP study guides (dialog data-book="caf3", ...): Google sign-in is required, the request also enrolls the student in the
    subject's exam prep, and the guide is emailed as a 7-day download link. Report: /admin/#book. */
 (function () {
@@ -24,16 +25,24 @@
   var copy = { h: document.querySelector("#bkintro h2"), p: document.querySelector("#bkintro p"), img: document.querySelector("#bkintro img"),
     sh: document.querySelector("#bksent h2"), sp: document.querySelector("#bksent p"), v: document.getElementById("bkverified") };
   var orig = { h: copy.h.textContent, p: copy.p.textContent, sh: copy.sh.textContent, sp: copy.sp.innerHTML, v: copy.v.textContent, img: copy.img.getAttribute("src") };
+  // the cheat sheet goes out as a personal 7-day download link, never an attachment
+  var ALT = {
+    cisamock: { h: "Get your free CISA Mock Exam 1", p: "Enter your details, or continue with Google, and we'll email the mock exam PDF to you straight away.",
+      img: "/assets/cisa-mock-exam-1-cover.jpg", sh: "The mock exam is on its way", sp: "Thank you for your interest! We've emailed the <b>CISA Mock Exam 1</b> (PDF) to <b data-email></b>.",
+      what: "the mock exam", label: "Send me the mock exam" },
+    cisacheat: { h: "Get your free CISA Cheat Sheet", p: "Enter your details, or continue with Google, and we'll email you a personal download link straight away.",
+      img: "/assets/cisa-cheat-sheet-cover.jpg", sh: "Check your email", sp: "Thank you! We've emailed your personal download link for the <b>CISA Cheat Sheet</b> to <b data-email></b>. The link works for 7 days.",
+      what: "the download link", label: "Email me the cheat sheet" } };
   function setBook(b) {
     BOOK = b;
-    var m = b === "cisamock";
-    copy.h.textContent = m ? "Get your free CISA Mock Exam 1" : orig.h;
-    copy.p.textContent = m ? "Enter your details, or continue with Google, and we'll email the mock exam PDF to you straight away." : orig.p;
-    copy.img.setAttribute("src", m ? "/assets/cisa-mock-exam-1-cover.jpg" : orig.img);
-    copy.sh.textContent = m ? "The mock exam is on its way" : orig.sh;
-    copy.sp.innerHTML = m ? "Thank you for your interest! We've emailed the <b>CISA Mock Exam 1</b> (PDF) to <b data-email></b>." : orig.sp;
-    copy.v.textContent = m ? orig.v.replace("the book", "the mock exam") : orig.v;
-    label = m ? "Send me the mock exam" : "Send me the book";
+    var m = ALT[b];
+    copy.h.textContent = m ? m.h : orig.h;
+    copy.p.textContent = m ? m.p : orig.p;
+    copy.img.setAttribute("src", m ? m.img : orig.img);
+    copy.sh.textContent = m ? m.sh : orig.sh;
+    copy.sp.innerHTML = m ? m.sp : orig.sp;
+    copy.v.textContent = m ? orig.v.replace("the book", m.what) : orig.v;
+    label = m ? m.label : "Send me the book";
     btn.textContent = label;
   }
   function show(id) {
@@ -70,7 +79,8 @@
   });
   // links to /...#study-guide or /learn/cisa/#book (menu, floating tiles) open the form straight away
   if (location.hash === (ICAP ? "#study-guide" : "#book")) { track("formOpen"); show("bkform"); }
-  if (!ICAP && location.hash === "#mock") { setBook("cisamock"); track("formOpen"); show("bkform"); }   // "Get the free mock exam" in the guide emails
+  if (!ICAP && location.hash === "#mock") { setBook("cisamock"); track("formOpen"); show("bkform"); }
+  if (!ICAP && location.hash === "#get-cheat-sheet") { setBook("cisacheat"); track("formOpen"); show("bkform"); }   // "Get the free mock exam" in the guide emails
   dlg.querySelector(".x").onclick = function () { dlg.close(); };
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });   // click on the backdrop
   document.getElementById("bkchange").onclick = function () { show("bkform"); form.elements.email.focus(); };
