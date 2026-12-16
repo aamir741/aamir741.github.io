@@ -23,6 +23,8 @@
       [5, "IAS 36 Impairment of Assets"], [6, "Interpretation of Financial Statements"], [7, "IAS 41 Agriculture"], [8, "Statement of Changes in Equity"],
       [9, "Conceptual and Regulatory Framework"], [10, "IAS 8 Policies, Estimates and Errors"], [11, "IAS 1 Presentation of Financial Statements"],
       [12, "Not-for-Profit Organisations"], [13, "IAS 7 Statement of Cash Flows"]] },
+    "icap-caf7": { name: "ICAP CAF-7 Business Insights and Analysis", short: "CAF-7", chapters: [[1, "PESTEL analysis (I): political, economic and social environment"], [2, "PESTEL analysis (II): technological, ecological and legal environment"], [3, "PESTEL analysis (III): case studies"], [4, "Competitive Forces"], [5, "Internal Analysis"], [6, "Ethical Decision Making Models"], [7, "Introduction to Sustainability"], [8, "Sources of Finance"], [9, "Cost of Finance"], [10, "Financial Risk Management"], [11, "Budgeting"], [12, "Working Capital Management"], [13, "Introduction to Project Appraisal"]] },
+    "icap-caf8": { name: "ICAP CAF-8 Audit and Assurance Essentials", short: "CAF-8", chapters: [[1, "Concept and Need for Audit"], [2, "Obtaining an Engagement"], [3, "Planning and Risk Assessment"], [4, "Evidence and Sampling"], [5, "Internal Control"], [6, "Tests of Controls"], [7, "Introduction to Substantive Procedures"], [8, "Substantive Procedures: Non-current Assets"], [9, "Substantive Procedures: Current Assets"], [10, "Substantive Procedures: Other Areas"], [11, "Related Party Transactions"], [12, "Reliance on Others"], [13, "Professional Ethics and Code of Conduct"], [14, "Audit Finalisation - Reporting"], [15, "Audit Finalisation - Final Evaluation"], [16, "Review and Assurance Engagements"]] },
     "icap-caf2": { name: "ICAP CAF-2 Taxation Principles and Compliance", short: "CAF-2", chapters: [
       [1, "System of taxation in Pakistan"], [2, "Constitutional provisions on taxes"], [3, "Ethics"], [4, "Basic concepts of income tax law"],
       [5, "Salary income"], [6, "Income from property"], [7, "Income from business (1)"], [8, "Income from business (2)"], [9, "Capital gains"],
@@ -64,7 +66,8 @@
     { key: "prc2", name: "PRC-2 Revision Notes", page: "ca.mirakx.com/prc2", icap: true, subject: "icap-prc2" },
     { key: "prc3", name: "PRC-3 Revision Notes", page: "ca.mirakx.com/prc3", icap: true, subject: "icap-prc3" },
     { key: "caf1", name: "CAF-1 Revision Notes", page: "ca.mirakx.com/caf1", icap: true, subject: "icap-caf1" },
-    { key: "caf2", name: "CAF-2 Revision Notes", page: "ca.mirakx.com/caf2", icap: true, subject: "icap-caf2" }];
+    { key: "caf2", name: "CAF-2 Revision Notes", page: "ca.mirakx.com/caf2", icap: true, subject: "icap-caf2" },
+    { key: "caf7", name: "CAF-7 Revision Notes", page: "ca.mirakx.com/caf7", icap: true, subject: "icap-caf7" }];
   BOOKS.sort(function (a, b) { return (a.icap ? 1 : 0) - (b.icap ? 1 : 0) || (a.icap ? rank(a.subject) - rank(b.subject) : 0); });   // CISA first, then ICAP in paper order
   var BK = {}; BOOKS.forEach(function (b) { BK[b.key] = b; });
   var bookFilter = "";   // "" = all books
@@ -233,7 +236,7 @@
 
   // ---------------------------------------------------------------- Sign-ups (owner): "Notify me" for coming CAF papers, teacher requests
   var PAPER_NAMES = { caf1: "CAF-1", caf2: "CAF-2", caf4: "CAF-4", caf5: "CAF-5", caf6: "CAF-6", caf7: "CAF-7", caf8: "CAF-8" };
-  var PAPER_SUBJECT = { prc1: "icap-prc1", prc2: "icap-prc2", prc3: "icap-prc3", caf3: "icap-caf3-dsr", caf1: "icap-caf1", caf2: "icap-caf2" };
+  var PAPER_SUBJECT = { prc1: "icap-prc1", prc2: "icap-prc2", prc3: "icap-prc3", caf3: "icap-caf3-dsr", caf1: "icap-caf1", caf2: "icap-caf2" , caf7: "icap-caf7", caf8: "icap-caf8"};
   function signups() {
     app.innerHTML = '<p class="mxa-msg">Loading sign-ups…</p>';
     Promise.all([all(db.collection("notifyList")), all(db.collection("teacherRequests"))]).then(function (r) {
