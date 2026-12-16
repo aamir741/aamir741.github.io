@@ -1,1 +1,193 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved to cisa.mirakx.com</title><link rel="canonical" href="https://cisa.mirakx.com/lessons/cisa-domain-4-16-disaster-recovery-plans/"><script>var d={},h=location.hash;try{if(!localStorage.getItem("mx:carried-cisa")){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(mx_book|mx_cisa)/.test(k))d[k]=localStorage.getItem(k)}if(Object.keys(d).length){localStorage.setItem("mx:carried-cisa","1");h="#mxcarry="+encodeURIComponent(JSON.stringify(d))+(h?"&"+h.slice(1):"")}}}catch(e){}location.replace("https://cisa.mirakx.com/lessons/cisa-domain-4-16-disaster-recovery-plans/" + location.search + h)</script><noscript><meta http-equiv="refresh" content="0; url=https://cisa.mirakx.com/lessons/cisa-domain-4-16-disaster-recovery-plans/"></noscript></head><body><p>This page has moved to <a href="https://cisa.mirakx.com/lessons/cisa-domain-4-16-disaster-recovery-plans/">https://cisa.mirakx.com/lessons/cisa-domain-4-16-disaster-recovery-plans/</a>.</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TSKF7YS9F5"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-TSKF7YS9F5');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CISA Domain 4.16: Disaster Recovery Plans | MirakX</title>
+<meta name="description" content="CISA Domain 4.16: RTO, RPO and MTTR, recovery alternatives, contracts, plan content, DR testing methods, test results and invoking the plan.">
+<meta name="author" content="Muhammad Aamir">
+<link rel="canonical" href="https://mirakx.com/blog/cisa-domain-4-16-disaster-recovery-plans/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="MirakX">
+<meta property="og:title" content="CISA Domain 4.16: Disaster Recovery Plans | MirakX"><meta property="og:description" content="CISA Domain 4.16: RTO, RPO and MTTR, recovery alternatives, contracts, plan content, DR testing methods, test results and invoking the plan.">
+<meta property="og:url" content="https://mirakx.com/blog/cisa-domain-4-16-disaster-recovery-plans/"><meta property="og:image" content="https://i.ytimg.com/vi/WdmQ_Fl6OXo/hqdefault.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="CISA Domain 4.16: Disaster Recovery Plans | MirakX">
+<meta name="twitter:description" content="CISA Domain 4.16: RTO, RPO and MTTR, recovery alternatives, contracts, plan content, DR testing methods, test results and invoking the plan."><meta name="twitter:image" content="https://i.ytimg.com/vi/WdmQ_Fl6OXo/hqdefault.jpg">
+<link rel="icon" type="image/png" href="/assets/favicon-64.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#002A74">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "CISA Domain 4.16: Disaster Recovery Plans", "description": "CISA Domain 4.16: RTO, RPO and MTTR, recovery alternatives, contracts, plan content, DR testing methods, test results and invoking the plan.", "datePublished": "2026-11-28", "dateModified": "2026-11-28", "mainEntityOfPage": "https://mirakx.com/blog/cisa-domain-4-16-disaster-recovery-plans/", "image": "https://i.ytimg.com/vi/WdmQ_Fl6OXo/hqdefault.jpg", "author": {"@type": "Person", "name": "Muhammad Aamir", "url": "https://mirakx.com/"}, "publisher": {"@type": "Person", "name": "Muhammad Aamir"}, "isPartOf": {"@type": "Course", "name": "CISA Complete Course", "url": "https://mirakx.com/learn/cisa/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mirakx.com/"}, {"@type": "ListItem", "position": 2, "name": "CISA", "item": "https://mirakx.com/learn/cisa/"}, {"@type": "ListItem", "position": 3, "name": "Domain 4", "item": "https://mirakx.com/learn/cisa/lessons/#domain-4"}, {"@type": "ListItem", "position": 4, "name": "CISA Domain 4.16: Disaster Recovery Plans", "item": "https://mirakx.com/blog/cisa-domain-4-16-disaster-recovery-plans/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top" aria-label="Main"><div class="wrap">
+  <a class="logo mxlogo" href="/" aria-label="MirakX home"><span class="lg"><img src="/assets/mirakx-logo-dark.png" alt="" width="212" height="34"><i class="lg-star"></i></span></a>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navlinks"
+    onclick="var o=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',o);document.body.classList.toggle('navopen',o)"><span></span></button>
+  <ul id="navlinks">
+    <li class="dd"><a href="https://ca.mirakx.com/">MirakX CA</a><ul>
+      <li><a href="https://ca.mirakx.com/">All CA papers</a></li>
+      <li><a href="https://ca.mirakx.com/prc1/">PRC-1 Fundamentals of Accounting</a></li><li><a href="https://ca.mirakx.com/prc2/">PRC-2 Quantitative Analysis</a></li><li><a href="https://ca.mirakx.com/prc3/">PRC-3 Business &amp; Economic Insights</a></li>
+      <li><a href="https://ca.mirakx.com/caf1/">CAF-1 Financial Accounting &amp; Reporting</a></li><li><a href="https://ca.mirakx.com/caf2/">CAF-2 Taxation Principles &amp; Compliance</a></li><li><a href="https://ca.mirakx.com/caf3/">CAF-3 Data, Systems &amp; Risks</a></li><li><a href="https://ca.mirakx.com/caf4/">CAF-4 Business Law Dynamics</a></li><li><a href="https://ca.mirakx.com/caf5/">CAF-5 Management Accounting</a></li><li><a href="https://ca.mirakx.com/caf6/">CAF-6 Corporate Reporting</a></li><li><a href="https://ca.mirakx.com/caf7/">CAF-7 Business Insights &amp; Analysis</a></li><li><a href="https://ca.mirakx.com/caf8/">CAF-8 Audit &amp; Assurance Essentials</a></li>
+      <li><a href="https://ca.mirakx.com/prc/#books">Free notes</a></li><li><a href="https://ca.mirakx.com/prc1/daily/">Daily challenge</a></li></ul></li>
+    <li class="dd"><a href="/learn/cisa/">CISA</a><ul>
+      <li><a href="/learn/cisa/">Start the course</a></li><li><a href="/learn/cisa/lessons/">Lessons by domain</a></li><li><a href="/learn/cisa/#book">Study guide</a></li>
+      <li><a href="/learn/cisa/#mock">Mock exam</a></li><li><a href="/learn/cisa/cheat-sheet/">Cheat sheet</a></li>
+      <li><a href="https://certprepx.com/" target="_blank" rel="noopener">Practice on CertPrepX ↗</a></li></ul></li>
+    <li><a href="https://certprepx.com/" target="_blank" rel="noopener">CertPrepX ↗</a></li>
+    <li><a href="/ai/">Responsible AI</a></li>
+    <li class="dd"><a href="https://money.mirakx.com/" target="_blank" rel="noopener">Apps</a><ul>
+      <li><a href="https://money.mirakx.com/" target="_blank" rel="noopener">MirakX Money ↗<small>Free personal finance management</small></a></li></ul></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li class="dd"><a href="/about/">About</a><ul>
+      <li><a href="/about/">About MirakX</a></li><li><a href="/about/#founder">Founder</a></li>
+      <li><a href="https://www.youtube.com/@MirakXOfficial" target="_blank" rel="noopener">YouTube ↗</a></li><li><a href="/#contact">Contact</a></li></ul></li>
+    <li><a class="btn primary navcta" href="/learn/">Start free practice</a></li>
+    <li class="navsoc"><ul class="soc"><li><a href="https://www.youtube.com/@MirakXOfficial" target="_blank" rel="noopener" aria-label="MirakX on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></li><li><a href="https://www.instagram.com/mirakxofficial" target="_blank" rel="noopener" aria-label="MirakX on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3"/></svg></a></li><li><a href="https://www.facebook.com/MirakXOfficial" target="_blank" rel="noopener" aria-label="MirakX on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a></li><li><a href="https://www.tiktok.com/@mirakxofficial" target="_blank" rel="noopener" aria-label="MirakX on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li><li><a href="https://whatsapp.com/channel/0029Vb9TsHfDzgT4xQY7Vh3t" target="_blank" rel="noopener" aria-label="MirakX on WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a></li></ul></li>
+  </ul>
+</div></nav>
+<main>
+<header class="pagehead" id="main"><div class="wrap"><nav class="bc" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn/cisa/">CISA</a></li><li><a href="/learn/cisa/lessons/#domain-4">Domain 4</a></li><li aria-current="page">CISA Domain 4.16: Disaster Recovery Plans</li></ol></nav><span class="eyebrow" style="color:#9CD20C">CISA · Domain 4</span><h1>CISA Domain 4.16: Disaster Recovery Plans</h1><p>CISA Domain 4.16: RTO, RPO and MTTR, recovery alternatives, contracts, plan content, DR testing methods, test results and invoking the plan.</p><div class="byline"><img src="/assets/aamir-avatar.jpg" alt="Muhammad Aamir" width="44" height="44"><span>Muhammad Aamir · 28 November 2026</span></div></div></header>
+<section><div class="wrap"><article class="blog"><!--EMBED:cisa domain 4.16:--><div class="embed"><button class="ytf" type="button" data-src="https://www.youtube-nocookie.com/embed/WdmQ_Fl6OXo" aria-label="Play video: CISA Domain 4.16: Disaster Recovery Plans, RTO vs RPO, Hot Warm Cold Sites, DR Testing | Full Lesson" style="background-image:url(https://i.ytimg.com/vi/WdmQ_Fl6OXo/hqdefault.jpg)"></button></div><script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "CISA Domain 4.16: Disaster Recovery Plans, RTO vs RPO, Hot Warm Cold Sites, DR Testing | Full Lesson", "description": "🔥 CISA Domain 4, Section 4.16 in full: how to judge disaster recovery plans, recovery alternatives and test results against the approved objectives.\n\n🎯 RTO, RPO and MTTR, and why meeting RTO alone is not enough\n🏭 Mirrored, hot, warm, cold, mobile, reciprocal, cloud and service bureau\n📘 Contract prov", "uploadDate": "2026-11-28", "thumbnailUrl": "https://i.ytimg.com/vi/WdmQ_Fl6OXo/hqdefault.jpg", "embedUrl": "https://www.youtube.com/embed/WdmQ_Fl6OXo", "contentUrl": "https://www.youtube.com/watch?v=WdmQ_Fl6OXo"}</script><!--/EMBED--><p>A disaster recovery test restores the servers in ninety minutes, against a two-hour target. But the database is four hours old, and the business can only afford to lose thirty minutes. Did the test pass? This lesson covers CISA Domain four, section 4.16: disaster recovery plans.</p>
+<h2>4.16 Objectives</h2>
+<p>A disaster recovery plan, or D R P, describes how to restore technology and data to support the business's required capability. It must be executable with the resources available during the relevant event.</p>
+<p><strong>Useless Room:</strong> A fully equipped recovery room is of little value without usable data, identities, keys, connectivity and trained people.</p>
+<p>Use the approved objectives from the B I A, and validate actual performance against them. R T O concerns elapsed recovery time. R P O concerns the recoverable state of data. And M T T R is an average repair measure.</p>
+<ul>
+<li><strong>RTO</strong>: Elapsed recovery time</li>
+<li><strong>RPO</strong>: Recoverable state of the data</li>
+<li><strong>MTTR</strong>: An average repair measure</li>
+</ul>
+<p><strong>Averages Mislead:</strong> A faster average component repair does not prove that a whole service meets its R T O. Recovery effectiveness includes timely restoration, acceptable data currency, functionality, integrity and the required service level.</p>
+<p><strong>Rto alone is not enough:</strong> Meeting R T O alone is not sufficient if recovered information is wrong or the required process cannot run. And improving the recovery design balances time, cost and risk. Optimized doesn't mean every improvement reduces both cost and time.</p>
+<h2>4.16.2 Recovery alternatives</h2>
+<p>Sections 4.16.2 and 4.16.3: recovery strategies and alternatives.</p>
+<p><strong>Select a combination:</strong> Select a feasible combination of alternative processing, resilient infrastructure, data protection, staffing, suppliers and business workarounds. Assess shared failure domains, geographic exposure, lead times, configuration compatibility, capacity and contractual priority.</p>
+<p>A mirrored, active active or standby arrangement maintains alternate capability, and can support rapid recovery, but isn't automatically zero downtime or zero loss. A hot site is equipped, compatible capability intended for relatively rapid recovery, though data, connectivity and configuration still need verification. A warm site has partial readiness, so measure the actual work and time. And a cold site has facilities and utilities, but needs substantial setup, so procurement and installation may be too slow.</p>
+<ul>
+<li><strong>Mirrored or active-active</strong>: Maintained alternate capability</li>
+<li><strong>Hot site</strong>: Equipped, compatible, rapid</li>
+<li><strong>Warm site</strong>: Partial readiness</li>
+<li><strong>Cold site</strong>: Facilities and utilities only</li>
+</ul>
+<p>A mobile site needs verified delivery time, access, power and staff logistics. A reciprocal agreement needs verified compatibility, spare capacity, rights and shared event exposure. Cloud recovery means testing identity, network, quotas, regions, data, capacity and exit dependencies. And a service bureau needs reserved compatible capacity, activation time and simultaneous demand exposure.</p>
+<ul>
+<li><strong>Mobile site</strong>: Verify delivery and access</li>
+<li><strong>Reciprocal agreement</strong>: Spare capacity and rights</li>
+<li><strong>Cloud or DR as a service</strong>: Identity, quotas, regions</li>
+<li><strong>Service bureau</strong>: Reserved compatible capacity</li>
+</ul>
+<p><strong>Exam Trap:</strong> Site labels have no universal recovery hours. A contract offering a hot site may exclude data loading, network setup or application work. Validate scope, total cost and demonstrated capability against the approved need.</p>
+<p><strong>Cold and reciprocal:</strong> A cold site can suit a long recovery window, but only when setup and procurement are feasible. Reciprocal arrangements need evidence of capacity, rights, compatibility and availability during a shared event. And geographic separation should address the relevant threats while remaining technically workable.</p>
+<h2>4.16.4 Contracts and plans</h2>
+<p>Sections 4.16.4 to 4.16.6: contracts, plan development and responsibilities.</p>
+<p>Define guaranteed capacity, compatible configurations, delivery and access times, shared site priorities, test arrangements, support, security, termination and remedies.</p>
+<ul>
+<li><strong>Guaranteed capacity</strong>: And compatible configurations</li>
+<li><strong>Delivery and access times</strong>: Shared-site priorities</li>
+<li><strong>Test arrangements</strong>: Support and security</li>
+<li><strong>Termination and remedies</strong>: What happens if they fail</li>
+</ul>
+<p><strong>Promises without resources:</strong> A reciprocal promise without reserved resources can fail when both parties need them. And procurement plans must account for shortages, logistics, compatible software and licensing. Vendor assurances alone do not establish delivery capability.</p>
+<p>Document activation criteria and authority, dependencies, recovery sequence, resources, technical steps, backups and keys, contacts, communications, validation, alternate operation and return to normal. Provide accessible protected copies.</p>
+<ul>
+<li><strong>Activation criteria</strong>: And authority</li>
+<li><strong>Dependencies and sequence</strong>: Recovery order</li>
+<li><strong>Backups and keys</strong>: Plus contacts</li>
+<li><strong>Validation</strong>: Alternate operation, return to normal</li>
+</ul>
+<p><strong>One Engineer:</strong> Detail should allow trained substitutes to act, rather than require undocumented knowledge held by one engineer.</p>
+<p><strong>Contaminated Recovery:</strong> Identify scenario differences, such as site loss versus cyber compromise. Restoring into a contaminated environment can reintroduce the failure. Account for identity, DNS, time, certificates, networks, security tooling and management access before dependent applications. And define data reconciliation and business acceptance of recovered operations.</p>
+<p><strong>Roles and audit:</strong> Assign coordination, assessment, infrastructure, application and data recovery, communications, business validation, relocation and salvage roles, with handovers and decision rights. Protect damaged equipment and evidence. Audit may observe tests and evaluate evidence without directing recovery.</p>
+<h2>4.16.7 Testing methods</h2>
+<p>A paper test reviews the plan. A tabletop or walkthrough discusses decisions. A preparedness test executes selected recovery activities. Simulation rehearses agreed responses. A parallel test runs recovery systems on representative work while production continues. And full interruption intentionally interrupts production. Labels vary, so define exactly what will be executed and which service remains live.</p>
+<ul>
+<li><strong>Paper test</strong>: Reviews the plan</li>
+<li><strong>Tabletop</strong>: Discusses decisions</li>
+<li><strong>Preparedness test</strong>: Executes selected activities</li>
+<li><strong>Simulation</strong>: Rehearsed responses</li>
+<li><strong>Parallel test</strong>: Recovery runs alongside production</li>
+<li><strong>Full interruption</strong>: Production is interrupted</li>
+</ul>
+<p><strong>Exam Reasoning:</strong> Document and discussion reviews identify gaps, but do not demonstrate technical recovery. Execution exercises provide evidence within their scope and conditions.</p>
+<p><strong>Not always cheapest:</strong> Select a safe, authorized exercise that can answer the objective. Parallel testing is not universally the most cost effective, and a preparedness exercise isn't an exact synonym for a parallel test. A full interruption isn't automatically best when a narrower exercise can safely answer the question.</p>
+<p><strong>Who does what:</strong> Management owns exercise authorization, safety, invocation decisions and remediation. The auditor evaluates objectives and safeguards, observes or tests independently, verifies the results and follows significant weaknesses to closure. Acting as the recovery operator would impair that independent role.</p>
+<h2>4.16.8 Test results</h2>
+<p>Sections 4.16.8 and 4.16.9: test results and invoking the plan.</p>
+<p>Test against explicit R T O, R P O, functionality, data integrity and S D O criteria. Measure activation delays and dependency work, not only a selected restore command. Verify business transactions and representative workload.</p>
+<ul>
+<li><strong>RTO and RPO</strong>: Time and data age</li>
+<li><strong>Functionality</strong>: Payments really work</li>
+<li><strong>Integrity and SDO</strong>: Right data, right capacity</li>
+</ul>
+<p><strong>Worked Example:</strong> A test recovers servers in ninety minutes against a two hour R T O, but the database is four hours old against a thirty minute R P O. The recovery does not meet the approved objectives. A second test restores current data on time, but can't process payments. That hasn't demonstrated recovery of the required service either.</p>
+<p><strong>Follow-up and failback:</strong> Record what was excluded, pre-staged or simulated, so conclusions stay within the evidence. Retain findings, owners, deadlines and retest results. And include failback: synchronize changes, reconcile transactions and return under authorization without introducing loss or duplicates.</p>
+<p>Assess the event, protect safety, invoke through defined authority, communicate and execute the relevant sequence. Maintain an action and decision record, and reconcile work before declaring normal operations. Afterward, review lessons and update both technical and business plans.</p>
+<ul>
+<li><strong>Assess and protect safety</strong>: Then invoke through authority</li>
+<li><strong>Communicate and execute</strong>: The relevant sequence</li>
+<li><strong>Decision record</strong>: Reassess as facts change</li>
+<li><strong>Review lessons</strong>: Update technical and business plans</li>
+</ul>
+<h2>Auditor perspective</h2>
+<p>Now the auditor perspective.</p>
+<p><strong>Select on evidence:</strong> A proposed hot site demonstrates the required service in four hours, while the available warm arrangement needs more than a day. For a six hour target, the tested capability is the meaningful basis for selection.</p>
+<p><strong>Isolated Restore:</strong> An isolated exercise restores the application and database at the alternate site, but the production identity service and the external payment interface were simulated. Identify which dependencies and traffic changes still need evidence, then select an authorized follow-up test that exercises those paths at appropriate risk. Record the remaining limitations before accepting end-to-end readiness.</p>
+<h2>Practice questions</h2>
+<p>Test yourself with three exam-style questions.
+To recap. Meet all the objectives, not just the R T O. Site labels aren't recovery hours, so rely on demonstrated capability. Match the test to the evidence you need, because discussion isn't execution. And follow up on findings, and plan the failback.</p>
+<ul>
+<li><strong>Meet all objectives</strong>: RTO, RPO, function</li>
+<li><strong>Labels aren't hours</strong>: Demonstrated capability</li>
+<li><strong>Match test to evidence</strong>: Paper isn't execution</li>
+<li><strong>Follow up and failback</strong>: Retest weaknesses</li>
+</ul>
+<h2>Practice questions</h2>
+<p><strong>1. A test recovers servers in 90 minutes against a two-hour RTO, but the database is four hours old against a 30-minute RPO. What should the IS auditor conclude?</strong>
+Answer: The recovery does not meet the approved objectives. Option A is the trap: meeting the R T O alone is not sufficient. Option C waives the R P O because the servers were quick, but speed doesn't excuse stale data. And option D calls the test inconclusive, though the result clearly breaches the approved objectives.</p>
+<p><strong>2. A hot site demonstrates the required service in four hours, but a warm site needs over a day. The target is six hours. What is the BEST basis for selection?</strong>
+Answer: The tested capability measured against the six-hour target. Option A relies on a site label, but labels have no universal recovery hours. Option B picks on cost alone, ignoring whether the target is met. And option C, distance, matters for shared threats, but doesn't show the capability to recover in time.</p>
+<p><strong>3. Management wants a safe exercise showing recovery systems can handle representative work while production continues. Which method fits BEST?</strong>
+Answer: A parallel test, checking representative load, reconciliation and timing. Option A, a paper test, reviews the plan but doesn't execute recovery. Option B, full interruption, is not automatically best when a narrower exercise can answer the question safely. And option D, a tabletop, discusses decisions but doesn't prove restore speed or capacity.</p>
+<h2>Keep going</h2>
+<ul>
+<li>Get the free companion book, the <a href="/learn/cisa/">CISA Complete Study Guide</a> by Muhammad Aamir.</li>
+<li>Watch the full <a href="https://www.youtube.com/playlist?list=PLHzAINATBrBs">CISA Complete Course by MirakX</a>. Next up is Section 4.17, Recap, Memory Aids and Exam Traps.</li>
+<li><a href="https://www.youtube.com/@MirakXOfficial?sub_confirmation=1">Subscribe to MirakX on YouTube</a>. The full CISA course, every domain, is on the channel and at <a href="https://mirakx.com/learn/cisa/">mirakx.com/learn/cisa</a>.</li>
+<li>Try free CISA practice questions and mock exams at <a href="https://certprepx.com/">https://certprepx.com/</a>.</li>
+</ul>
+<p><em>Free study material. Not affiliated with or endorsed by ISACA. CISA is a registered trademark of ISACA.</em></p></article><nav class="lessonnav" aria-label="Lesson navigation"><a class="prev" href="/blog/cisa-domain-4-15-business-continuity-plan/"><small>← Previous lesson</small><b>4.15 Business Continuity Plan</b></a><a class="next" href="/blog/cisa-domain-4-17-recap-memory-aids-exam-traps/"><small>Next lesson →</small><b>4.17 Domain 4 Recap, Memory Aids and Exam Traps</b></a></nav><p class="alllessons"><a href="/learn/cisa/lessons/#domain-4">All Domain 4 lessons</a> · <a href="/learn/cisa/lessons/">Full CISA course outline</a></p><aside class="related" aria-labelledby="rel-h"><h2 id="rel-h">Free CISA resources</h2><ul><li><a href="/learn/cisa/cheat-sheet/">CISA cheat sheet (12-page PDF)</a></li><li><a href="/learn/cisa/#book">CISA study guide (352 pages)</a></li><li><a href="/learn/cisa/#mock">CISA mock exam (150 questions)</a></li></ul></aside><div class="authorbox"><img src="/assets/aamir-avatar.jpg" alt="Muhammad Aamir" width="44" height="44"><div><b>Muhammad Aamir</b><br><span style="color:var(--muted);font-size:15px">Technology risk and digital transformation leader, co-founder of <a href="https://certprepx.com/" target="_blank" rel="noopener">CertPrepX</a>, author and educator. More explainers on <a href="https://www.youtube.com/@MirakXOfficial" target="_blank" rel="noopener">YouTube</a>.</span></div></div></div></section>
+</main>
+<div class="brandbar"><a href="/"><img src="/assets/mirakx-logo.png" alt="MirakX | mirakx.com" width="640" height="110" loading="lazy"></a></div>
+<footer><div class="wrap fgrid fg5">
+  <div class="fbrand"><em class="motto">Free exam prep,<br>books and courses</em><p>MirakX is a free learning platform for ICAP CA and CISA candidates, with Responsible AI explainers.</p></div>
+  <div><h3>Learn</h3><a href="https://ca.mirakx.com/">CA exam prep</a><a href="/learn/cisa/">CISA course</a><a href="/ai/">Responsible AI</a><a href="/blog/">Blog</a><a href="/videos/">Videos</a></div>
+  <div><h3>Free</h3><a href="/learn/">Free books</a><a href="/learn/cisa/#mock">Mock exams</a><a href="https://ca.mirakx.com/prc1/daily/">Daily challenge</a><a href="/learn/cisa/cheat-sheet/">Cheat sheet</a></div>
+  <div><h3>MirakX</h3><a href="/about/">About</a><a href="/about/#founder">Founder</a><a href="/#contact">Contact</a><ul class="soc"><li><a href="https://www.youtube.com/@MirakXOfficial" target="_blank" rel="noopener" aria-label="MirakX on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></li><li><a href="https://www.instagram.com/mirakxofficial" target="_blank" rel="noopener" aria-label="MirakX on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3"/></svg></a></li><li><a href="https://www.facebook.com/MirakXOfficial" target="_blank" rel="noopener" aria-label="MirakX on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a></li><li><a href="https://www.tiktok.com/@mirakxofficial" target="_blank" rel="noopener" aria-label="MirakX on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li><li><a href="https://whatsapp.com/channel/0029Vb9TsHfDzgT4xQY7Vh3t" target="_blank" rel="noopener" aria-label="MirakX on WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a></li></ul></div>
+  <div><h3>Legal</h3><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><p>ICAP and ISACA are not affiliated with MirakX.</p></div>
+</div><div class="wrap fbase">
+  <span>© 2026 MirakX. All rights reserved.</span>
+  <span>Views expressed are the authors' own and do not represent any employer.</span>
+</div></footer>
+<details class="fab"><summary aria-label="Free books and exam prep"><span class="fab-book"><img src="/assets/cisa-guide-cover.jpg" alt="" width="46" height="60"></span><span class="fab-t">Free books</span></summary>
+  <div class="fab-tiles">
+    <a href="/learn/cisa/"><span class="fo-l"><b>CISA: Study Guide, Mock Exam &amp; Cheat Sheet</b><small>Free PDFs · 352-page guide, 150 questions, 12-page cheat sheet</small></span><span class="fo-o fo-book fo-fan"><img src="/assets/cisa-guide-cover.jpg" alt="" width="40" height="52" loading="lazy"><img src="/assets/cisa-mock-exam-1-cover.jpg" alt="" width="40" height="57" loading="lazy"><img src="/assets/cisa-cheat-sheet-cover.jpg" alt="" width="40" height="57" loading="lazy"></span></a>
+    <a href="https://www.youtube.com/watch?v=vuCL3uT5bnU&amp;list=PLHzAINATBrBs" target="_blank" rel="noopener"><span class="fo-l"><b>CISA Video Course ↗</b><small>Free full lessons on YouTube</small></span><span class="fo-o"><span class="fo-tile fo-yt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7.5-4.5z"/></svg></span></span></a>
+    <a href="/learn/icap/prc/"><span class="fo-l"><b>ICAP PRC: Notes &amp; Exam Prep</b><small>PRC-1, 2, 3 · free notes, MCQs &amp; mocks</small></span><span class="fo-o fo-book fo-fan"><img src="/assets/prc1-notes-cover.jpg" alt="" width="40" height="57" loading="lazy"><img src="/assets/prc2-notes-cover.jpg" alt="" width="40" height="57" loading="lazy"><img src="/assets/prc3-notes-cover.jpg" alt="" width="40" height="57" loading="lazy"></span></a>
+    <a href="/learn/icap/caf/"><span class="fo-l"><b>ICAP CAF: Notes, Study Guides &amp; Exam Prep</b><small>CAF-1, CAF-2, CAF-3, CAF-4, CAF-5, CAF-6, CAF-7, CAF-8 · free notes, MCQs, mocks &amp; AI marking</small></span><span class="fo-o fo-book fo-fan"><img src="/assets/caf1-notes-cover.jpg" alt="" width="40" height="57" loading="lazy"><img src="/assets/caf3-dsr-cover.jpg" alt="" width="40" height="52" loading="lazy"></span></a>
+    <a href="https://certprepx.com/" target="_blank" rel="noopener"><span class="fo-l"><b>CertPrepX ↗</b><small>CISA practice &amp; mock exams</small></span><span class="fo-o"><span class="fo-tile fo-cx"><img src="/assets/certprepx.png" alt="" width="44" height="44" loading="lazy"></span></span></a>
+  </div></details>
+<script>document.addEventListener("click",function(e){var f=document.querySelector(".fab:not(.fab-home)");if(f&&f.open&&!f.contains(e.target))f.open=false})</script>
+<script src="/assets/tilt.js" defer></script>
+</body>
+</html>
