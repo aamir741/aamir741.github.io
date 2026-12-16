@@ -23,6 +23,12 @@
       [5, "IAS 36 Impairment of Assets"], [6, "Interpretation of Financial Statements"], [7, "IAS 41 Agriculture"], [8, "Statement of Changes in Equity"],
       [9, "Conceptual and Regulatory Framework"], [10, "IAS 8 Policies, Estimates and Errors"], [11, "IAS 1 Presentation of Financial Statements"],
       [12, "Not-for-Profit Organisations"], [13, "IAS 7 Statement of Cash Flows"]] },
+    "icap-caf2": { name: "ICAP CAF-2 Taxation Principles and Compliance", short: "CAF-2", chapters: [
+      [1, "System of taxation in Pakistan"], [2, "Constitutional provisions on taxes"], [3, "Ethics"], [4, "Basic concepts of income tax law"],
+      [5, "Salary income"], [6, "Income from property"], [7, "Income from business (1)"], [8, "Income from business (2)"], [9, "Capital gains"],
+      [10, "Income from other sources"], [11, "Losses, allowances, credits and exemptions"], [12, "Individuals and AOPs"], [13, "Foreign source income"],
+      [14, "Returns"], [15, "Assessment, records and audit"], [16, "Appeals, references and petitions"], [17, "Sales tax: scope and registration"],
+      [18, "Sales tax liability"], [19, "Sales tax returns and records"]] },
     "icap-prc2": { name: "ICAP PRC-2 Quantitative Analysis for Business", short: "PRC-2", prc: true, chapters: [
       [1, "Linear and quadratic equations"], [2, "Coordinate system and its application"], [3, "Mathematical progression"],
       [4, "Linear programming"], [5, "Financial mathematics"], [6, "Discounted cash flows"], [7, "Data collection and representation"],
@@ -57,7 +63,8 @@
     { key: "prc1", name: "PRC-1 Revision Notes", page: "ca.mirakx.com/prc1", icap: true, subject: "icap-prc1" },
     { key: "prc2", name: "PRC-2 Revision Notes", page: "ca.mirakx.com/prc2", icap: true, subject: "icap-prc2" },
     { key: "prc3", name: "PRC-3 Revision Notes", page: "ca.mirakx.com/prc3", icap: true, subject: "icap-prc3" },
-    { key: "caf1", name: "CAF-1 Revision Notes", page: "ca.mirakx.com/caf1", icap: true, subject: "icap-caf1" }];
+    { key: "caf1", name: "CAF-1 Revision Notes", page: "ca.mirakx.com/caf1", icap: true, subject: "icap-caf1" },
+    { key: "caf2", name: "CAF-2 Revision Notes", page: "ca.mirakx.com/caf2", icap: true, subject: "icap-caf2" }];
   BOOKS.sort(function (a, b) { return (a.icap ? 1 : 0) - (b.icap ? 1 : 0) || (a.icap ? rank(a.subject) - rank(b.subject) : 0); });   // CISA first, then ICAP in paper order
   var BK = {}; BOOKS.forEach(function (b) { BK[b.key] = b; });
   var bookFilter = "";   // "" = all books
@@ -226,7 +233,7 @@
 
   // ---------------------------------------------------------------- Sign-ups (owner): "Notify me" for coming CAF papers, teacher requests
   var PAPER_NAMES = { caf1: "CAF-1", caf2: "CAF-2", caf4: "CAF-4", caf5: "CAF-5", caf6: "CAF-6", caf7: "CAF-7", caf8: "CAF-8" };
-  var PAPER_SUBJECT = { prc1: "icap-prc1", prc2: "icap-prc2", prc3: "icap-prc3", caf3: "icap-caf3-dsr", caf1: "icap-caf1" };
+  var PAPER_SUBJECT = { prc1: "icap-prc1", prc2: "icap-prc2", prc3: "icap-prc3", caf3: "icap-caf3-dsr", caf1: "icap-caf1", caf2: "icap-caf2" };
   function signups() {
     app.innerHTML = '<p class="mxa-msg">Loading sign-ups…</p>';
     Promise.all([all(db.collection("notifyList")), all(db.collection("teacherRequests"))]).then(function (r) {

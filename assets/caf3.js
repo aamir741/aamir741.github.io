@@ -1591,6 +1591,7 @@
   var q = document.getElementById("quiz"), m = document.getElementById("mock"), pg = document.getElementById("progress"), dl = document.querySelector(".c3-daily");
   var dr = document.getElementById("drills"), host = q || m || pg || dl || dr;
   try { FBCONF = host && host.dataset.firebase ? JSON.parse(host.dataset.firebase) : null; } catch (e) { FBCONF = null; }
+  if (FBCONF && /^(ca|cisa)\.mirakx\.com$/.test(location.hostname)) FBCONF.authDomain = location.hostname;   // Google sign-in shows our own address; these sites are on Firebase Hosting, which serves /__/auth/
   SUBJECT = host ? host.dataset.subject || "" : "";
   try {
     var cfg = host && host.dataset.cfg ? JSON.parse(host.dataset.cfg) : null;

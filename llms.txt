@@ -1,12 +1,13 @@
 # MirakX (mirakx.com)
 
 > MirakX is a free learning platform: ICAP CA exam prep (PRC and CAF), a free CISA video course with study guide, mock exam and cheat sheet,
-> and Responsible AI explainers. Founded by Muhammad Aamir. Includes free ICAP PRC-1, PRC-2, PRC-3, CAF-1 and CAF-3 exam prep with free notes and study guides, MCQs, mock exams and AI marking of handwritten answers.
+> and Responsible AI explainers. Founded by Muhammad Aamir. Includes free ICAP PRC-1, PRC-2, PRC-3, CAF-1, CAF-2 and CAF-3 exam prep with free notes and study guides, MCQs, mock exams and AI marking of handwritten answers.
 
 ## Free books
 - [CISA Cheat Sheet (December 2026 edition)](https://cisa.mirakx.com/cheat-sheet/): free 12-page PDF covering all five CISA domains and 60 topics, with comparison tables, memory aids, exam traps and key terms. Emailed free on request as a personal download link.
 - [CISA Complete Study Guide (First Edition 2026)](https://cisa.mirakx.com/#book): free 352-page PDF covering all five CISA domains, with 100 exam-style practice questions. Emailed free on request.
 - [PRC-1 Fundamentals of Accounting: Quick Revision Notes](https://ca.mirakx.com/prc1/#study-guide): free 58-page PDF from mirakx.com: key rules, formats, worked examples and exam traps for all 10 chapters of ICAP PRC-1. Free on request (emailed download link).
+- [CAF-2 Taxation Principles and Compliance: Quick Revision Notes](https://ca.mirakx.com/caf2/#study-guide): free PDF for all 19 chapters of ICAP CAF-2, tax year 2027. Free on request (emailed download link).
 - [CAF-1 Financial Accounting and Reporting: Quick Revision Notes](https://ca.mirakx.com/caf1/#study-guide): free PDF for all 13 chapters of ICAP CAF-1. Free on request (emailed download link).
 - [CAF-3 Data, Systems & Risks Study Guide](https://ca.mirakx.com/caf3/#study-guide): free 457-page PDF covering all 17 chapters of the ICAP CAF-3 DSR syllabus. Free on request (emailed download link).
 - [PRC-2 Quantitative Analysis for Business: Quick Revision Notes](https://ca.mirakx.com/prc2/#study-guide): free 158-page PDF from mirakx.com, for all 12 chapters of ICAP PRC-2. Free on request (emailed download link).
@@ -16,8 +17,9 @@
 - [Free CISA video course](https://cisa.mirakx.com/): one lesson for every section of the CISA syllabus, with practice questions and lesson notes. Also on YouTube: https://www.youtube.com/playlist?list=PLHzAINATBrBs
 - [PRC-1 Fundamentals of Accounting Exam Prep](https://ca.mirakx.com/prc1/): free ICAP PRC-1 practice: chapter-wise MCQs across all 10 chapters with worked answers, and 2-hour, 100-mark mock exams in the ICAP pattern, marked instantly.
 - [CISA lessons by domain](https://cisa.mirakx.com/lessons/): the full course outline, 65 lessons grouped by the five CISA domains with exam weights.
+- [CAF-2 Taxation Principles and Compliance Exam Prep](https://ca.mirakx.com/caf2/): free ICAP CAF-2 practice for tax year 2027: 1,420 chapter-wise MCQs, income tax and sales tax computation drills, written questions, mock exams in the ICAP pattern with AI marking, and past papers analysis from 2020 to 2026.
 - [CAF-1 Financial Accounting and Reporting Exam Prep](https://ca.mirakx.com/caf1/): free ICAP CAF-1 practice: 1,670 chapter-wise MCQs, written questions, mock exams in the ICAP pattern and AI marking of handwritten answers.
-- [AI marking of handwritten answers](https://mirakx.com/#ai-marking): unique to MirakX CA. Students write ICAP written questions on paper, upload photos and get marks for every part against the model answer with examiner-style feedback, in a minute or two. Live for CAF-1 and CAF-3; teachers can review the marks.
+- [AI marking of handwritten answers](https://mirakx.com/#ai-marking): unique to MirakX CA. Students write ICAP written questions on paper, upload photos and get marks for every part against the model answer with examiner-style feedback, in a minute or two. Live for CAF-1, CAF-2 and CAF-3; teachers can review the marks.
 - [PRC-2 Quantitative Analysis for Business Exam Prep](https://ca.mirakx.com/prc2/): free ICAP PRC-2 practice: 1,350 chapter-wise MCQs with worked answers, and mock exams in the ICAP pattern (50 MCQs of 2 marks each, 120 minutes, 100 marks), marked instantly.
 - [PRC-3 Business and Economic Insights Exam Prep](https://ca.mirakx.com/prc3/): free ICAP PRC-3 practice: 1,520 chapter-wise MCQs with worked answers, and mock exams in the ICAP pattern (one subject (100 marks), sat as two 1-hour computer tests: Business Insights (25 MCQs, 50 marks) and Economic Insights (25 MCQs, 50 marks), no negative marking), marked instantly.
 - [CAF-3 DSR Exam Prep](https://ca.mirakx.com/caf3/): free ICAP CAF-3 DSR practice: 1,020 chapter-wise MCQs, ICAP-style mock exams, AI marking of handwritten answers and a readiness score.

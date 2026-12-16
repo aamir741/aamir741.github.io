@@ -7,6 +7,7 @@
   var FN = "https://asia-south1-mirakx-35901.cloudfunctions.net/", PAGE = "https://cisa.mirakx.com/";
   var FBCONF = { apiKey: "AIzaSyAA-ddrw3baU8EGPIZgSay0gOFqQi1ScOs", authDomain: "mirakx-35901.firebaseapp.com", projectId: "mirakx-35901",
     appId: "1:513880017632:web:42705981297f201b26de85" };
+  if (FBCONF && /^(ca|cisa)\.mirakx\.com$/.test(location.hostname)) FBCONF.authDomain = location.hostname;   // Google sign-in shows our own address; these sites are on Firebase Hosting, which serves /__/auth/
   var SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
   var dlg = document.getElementById("bookdlg");
   if (!dlg) return;
