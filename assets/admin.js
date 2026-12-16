@@ -25,6 +25,7 @@
       [12, "Not-for-Profit Organisations"], [13, "IAS 7 Statement of Cash Flows"]] },
     "icap-caf7": { name: "ICAP CAF-7 Business Insights and Analysis", short: "CAF-7", chapters: [[1, "PESTEL analysis (I): political, economic and social environment"], [2, "PESTEL analysis (II): technological, ecological and legal environment"], [3, "PESTEL analysis (III): case studies"], [4, "Competitive Forces"], [5, "Internal Analysis"], [6, "Ethical Decision Making Models"], [7, "Introduction to Sustainability"], [8, "Sources of Finance"], [9, "Cost of Finance"], [10, "Financial Risk Management"], [11, "Budgeting"], [12, "Working Capital Management"], [13, "Introduction to Project Appraisal"]] },
     "icap-caf8": { name: "ICAP CAF-8 Audit and Assurance Essentials", short: "CAF-8", chapters: [[1, "Concept and Need for Audit"], [2, "Obtaining an Engagement"], [3, "Planning and Risk Assessment"], [4, "Evidence and Sampling"], [5, "Internal Control"], [6, "Tests of Controls"], [7, "Introduction to Substantive Procedures"], [8, "Substantive Procedures: Non-current Assets"], [9, "Substantive Procedures: Current Assets"], [10, "Substantive Procedures: Other Areas"], [11, "Related Party Transactions"], [12, "Reliance on Others"], [13, "Professional Ethics and Code of Conduct"], [14, "Audit Finalisation - Reporting"], [15, "Audit Finalisation - Final Evaluation"], [16, "Review and Assurance Engagements"]] },
+    "icap-caf5": { name: "ICAP CAF-5 Management Accounting", short: "CAF-5", chapters: [[1, "Inventory Valuation"], [2, "Overheads"], [3, "Activity Based Costing"], [4, "Labour Costing"], [5, "Cost Flow in Production"], [6, "Job and Service Costing"], [7, "Process Costing"], [8, "Joint and By-Product Costing"], [9, "Marginal Costing and Absorption Costing"], [10, "Standard Costing"], [11, "Variance Analysis"], [12, "Target Costing"], [13, "Cost-Volume-Profit (CVP) Analysis"], [14, "Relevant Costs"], [15, "Decision Making Techniques"], [16, "Inventory Management"]] },
     "icap-caf2": { name: "ICAP CAF-2 Taxation Principles and Compliance", short: "CAF-2", chapters: [
       [1, "System of taxation in Pakistan"], [2, "Constitutional provisions on taxes"], [3, "Ethics"], [4, "Basic concepts of income tax law"],
       [5, "Salary income"], [6, "Income from property"], [7, "Income from business (1)"], [8, "Income from business (2)"], [9, "Capital gains"],
@@ -236,7 +237,7 @@
 
   // ---------------------------------------------------------------- Sign-ups (owner): "Notify me" for coming CAF papers, teacher requests
   var PAPER_NAMES = { caf1: "CAF-1", caf2: "CAF-2", caf4: "CAF-4", caf5: "CAF-5", caf6: "CAF-6", caf7: "CAF-7", caf8: "CAF-8" };
-  var PAPER_SUBJECT = { prc1: "icap-prc1", prc2: "icap-prc2", prc3: "icap-prc3", caf3: "icap-caf3-dsr", caf1: "icap-caf1", caf2: "icap-caf2" , caf7: "icap-caf7", caf8: "icap-caf8"};
+  var PAPER_SUBJECT = { prc1: "icap-prc1", prc2: "icap-prc2", prc3: "icap-prc3", caf3: "icap-caf3-dsr", caf1: "icap-caf1", caf2: "icap-caf2" , caf7: "icap-caf7", caf8: "icap-caf8", caf5: "icap-caf5"};
   function signups() {
     app.innerHTML = '<p class="mxa-msg">Loading sign-ups…</p>';
     Promise.all([all(db.collection("notifyList")), all(db.collection("teacherRequests"))]).then(function (r) {
