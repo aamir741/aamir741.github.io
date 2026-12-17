@@ -112,7 +112,11 @@
         window.firebase.initializeApp(FBCONF);
         return new Promise(function (ok) {
           var first = true;
-          window.firebase.auth().onAuthStateChanged(function (u) { user = u; if (first) { first = false; ok(); } });
+          window.firebase.auth().onAuthStateChanged(function (u) {
+            user = u; save("mx:signed", u ? 1 : 0);   // nav.js shows the signed-in badge from this
+            var w = document.getElementById("navwho"); if (w && window.mxNavWho) window.mxNavWho();
+            if (first) { first = false; ok(); }
+          });
         });
       });
     return fbBoot;

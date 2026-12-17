@@ -436,3 +436,10 @@ nav.top .soc,.fgrid .soc{gap:8px}
 .logo.mxlogo{margin-right:16px;flex-shrink:0}
 .fgrid .soc{flex-wrap:nowrap;gap:6px}.fgrid .soc a{width:32px;height:32px}.fgrid .soc svg{width:15px;height:15px}
 .logo span{white-space:nowrap}
+/* ca.mirakx.com: signed-in student badge (nav.js) */
+nav.top li.navwho>a{display:inline-flex;align-items:center;gap:7px;background:rgba(156,210,12,.14);border:1px solid rgba(156,210,12,.55);padding:6px 13px;border-radius:999px}
+nav.top .who-dot{width:8px;height:8px;border-radius:50%;background:#9CD20C;box-shadow:0 0 0 3px rgba(156,210,12,.25)}
+nav.top li.who-mail span{display:block;padding:9px 12px;color:var(--muted);font-size:13px}
+nav.top li.who-mail small{display:block;color:var(--navy);font-size:13.5px;margin-top:2px;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:900px){nav.top li.who-mail small{color:#fff}}
