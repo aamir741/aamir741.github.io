@@ -1,6 +1,11 @@
 (function(){
 var root=document.querySelector('.hm-slider .slider');if(!root)return;
-var tr=root.querySelector('.track'),sl=[].slice.call(tr.children),dots=root.querySelector('.dots'),
+var tr=root.querySelector('.track');
+// signed-in students (nav.js state): no teacher slide or teacher buttons
+try{var me=JSON.parse(localStorage.getItem('caf3:student'));if(me&&me.google&&JSON.parse(localStorage.getItem('mx:signed'))!==0){
+ [].slice.call(tr.children).forEach(function(s){if(s.dataset.name==='For teachers')s.remove()});
+ [].slice.call(root.querySelectorAll('a[href$="#teachers"]')).forEach(function(a){a.remove()})}}catch(e){}
+var sl=[].slice.call(tr.children),dots=root.querySelector('.dots'),
  still=matchMedia('(prefers-reduced-motion:reduce)').matches,N=sl.length,cur=0,el=0,hold=false,T=6000,t;
 document.documentElement.classList.add('js');
 sl.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='dot';

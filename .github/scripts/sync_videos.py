@@ -67,7 +67,7 @@ def replace_block(text, name, content):
 def embed(video):
     # click-to-play thumbnail plus VideoObject, same markup as build_site.yt_embed + video_ld; tilt.js loads the player on click
     ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": video["title"],
-          "description": video.get("description") or video["title"], "uploadDate": video["date"],
+          "description": video.get("description") or video["title"], "uploadDate": video["date"] if "T" in video["date"] else video["date"] + "T00:00:00+05:00",
           "thumbnailUrl": f"https://i.ytimg.com/vi/{video['id']}/hqdefault.jpg",
           "embedUrl": f"https://www.youtube.com/embed/{video['id']}", "contentUrl": f"https://www.youtube.com/watch?v={video['id']}"}
     return (f'<div class="embed"><button class="ytf" type="button" data-src="https://www.youtube-nocookie.com/embed/{video["id"]}" '
