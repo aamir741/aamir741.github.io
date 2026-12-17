@@ -443,3 +443,6 @@ nav.top li.who-mail span{display:block;padding:9px 12px;color:var(--muted);font-
 nav.top li.who-mail small{display:block;color:var(--navy);font-size:13.5px;margin-top:2px;white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:900px){nav.top li.who-mail small{color:#fff}}
+
+/* signed-in students: only their own level (PRC or CAF), no guest links (nav.js) */
+[data-level][hidden],.guest-only[hidden]{display:none!important}

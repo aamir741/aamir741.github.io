@@ -54,6 +54,7 @@
     ["bkform", "bksent"].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
     document.getElementById("bkintro").hidden = id !== "bkform";
     if (!dlg.open) dlg.showModal();
+    if (id === "bkform") useSignedIn();
   }
 
   try { if (!sessionStorage.getItem("mx_" + BOOK + "_visit")) { sessionStorage.setItem("mx_" + BOOK + "_visit", "1"); track("visit"); } } catch (e) { track("visit"); }
@@ -98,17 +99,34 @@
 
   // Continue with Google: fills name and email from a verified Google account.
   function script(s) { return new Promise(function (ok, no) { var el = document.createElement("script"); el.src = s; el.onload = ok; el.onerror = no; document.head.appendChild(el); }); }
+  function sdk() {
+    return (window.firebase && window.firebase.auth ? Promise.resolve() : script(SDK + "firebase-app-compat.js").then(function () { return script(SDK + "firebase-auth-compat.js"); }))
+      .then(function () { if (!window.firebase.apps.length) window.firebase.initializeApp(FBCONF); return window.firebase.auth(); });
+  }
+  // Already signed in on this site (practice pages, earlier request): use that Google account, don't ask again.
+  var autoTried = false;
+  function useSignedIn() {
+    if (!ICAP || autoTried || idToken) return;
+    var signed = null; try { signed = JSON.parse(localStorage.getItem("mx:signed")); } catch (e) { }
+    if (signed !== 1) return;
+    autoTried = true;
+    msg.textContent = "Using your Google sign-in…";
+    sdk().then(function (auth) { return new Promise(function (ok) { var off = auth.onAuthStateChanged(function (u) { off(); ok(u); }); }); })
+      .then(function (u) { if (!u) { msg.textContent = ""; return; } return u.getIdToken().then(function (t) { signedIn([u, t]); }); })
+      .catch(function () { msg.textContent = ""; });
+  }
   gbtn.onclick = function () {
     msg.textContent = "";
-    (window.firebase ? Promise.resolve() : script(SDK + "firebase-app-compat.js").then(function () { return script(SDK + "firebase-auth-compat.js"); }))
-      .then(function () {
-        if (!window.firebase.apps.length) window.firebase.initializeApp(FBCONF);
+    sdk().then(function (auth) {
         var p = new window.firebase.auth.GoogleAuthProvider();
         p.setCustomParameters({ prompt: "select_account" });
-        return window.firebase.auth().signInWithPopup(p);
+        return auth.signInWithPopup(p);
       })
       .then(function (r) { return r.user.getIdToken().then(function (t) { return [r.user, t]; }); })
-      .then(function (x) {
+      .then(signedIn, function (e) { if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") msg.textContent = "Google sign-in didn't work. You can type your details instead."; });
+  };
+  function signedIn(x) {
+        msg.textContent = "";
         idToken = x[1];
         user = x[0];
         form.elements.name.value = x[0].displayName || form.elements.name.value;
@@ -117,8 +135,12 @@
         gbtn.hidden = true; if (document.getElementById("bkor")) document.getElementById("bkor").hidden = true;
         document.getElementById("bkverified").hidden = false;
         quick();
-      }, function (e) { if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") msg.textContent = "Google sign-in didn't work. You can type your details instead."; });
-  };
+  }
+  function rememberPaper() {   // nav.js shows the student's level and papers from this
+    if (!ICAP || !/^(prc|caf)\d$/.test(BOOK)) return;
+    try { var a = JSON.parse(localStorage.getItem("mx:papers")) || []; if (a.indexOf(BOOK) < 0) { a.push(BOOK); localStorage.setItem("mx:papers", JSON.stringify(a)); } localStorage.setItem("mx:signed", "1"); } catch (e) { }
+    if (window.mxNavWho) window.mxNavWho();
+  }
 
   function sentView(email, again) {
     btn.disabled = false; btn.textContent = label;
@@ -141,7 +163,7 @@
           else { more.hidden = false; (f.name.value ? src : f.name).focus(); }
           return;
         }
-        if (r.profile && user) { try { localStorage.setItem("caf3:student", JSON.stringify(Object.assign({}, r.profile, { google: true, id: "G" + user.uid }))); } catch (e) { } }
+        if (r.profile && user) { try { localStorage.setItem("caf3:student", JSON.stringify(Object.assign({}, r.profile, { google: true, id: "G" + user.uid }))); } catch (e) { } rememberPaper(); }
         sentView(r.email || f.email.value.trim(), r.again);
       }, function (err) {
         msg.textContent = /fetch|network/i.test(err.message) ? "We couldn't reach the server. Please check your connection and try again." : err.message;
@@ -190,6 +212,7 @@
       btn.disabled = false; btn.textContent = label;
       if (r.profile && user) {   // the exam-prep pages read this, so they open straight into practice
         try { localStorage.setItem("caf3:student", JSON.stringify(Object.assign({}, r.profile, { google: true, id: "G" + user.uid }))); } catch (e) { }
+        rememberPaper();
       }
       document.querySelector("#bksent [data-email]").textContent = r.email;
       document.getElementById("bkagain").hidden = !r.again;

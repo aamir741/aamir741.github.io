@@ -109,7 +109,7 @@
     if (!fbBoot) fbBoot = script(SDK + "firebase-app-compat.js")
       .then(function () { return Promise.all(["auth", "functions", "storage"].map(function (m) { return script(SDK + "firebase-" + m + "-compat.js"); })); })
       .then(function () {
-        window.firebase.initializeApp(FBCONF);
+        if (!window.firebase.apps.length) window.firebase.initializeApp(FBCONF);   // book.js may have started it
         return new Promise(function (ok) {
           var first = true;
           window.firebase.auth().onAuthStateChanged(function (u) {
@@ -157,7 +157,9 @@
     var pre = Promise.resolve();
     if (fn === "grade") pre = upload(payload.paper.code, payload.files).then(function (paths) { data.code = payload.paper.code; data.files = paths; delete data.paper; });
     return pre.then(function () { return window.firebase.app().functions("asia-south1").httpsCallable(fn, { timeout: 300000 })(data); })
-      .then(function (r) { var d = r.data; if (d.access) ACCESS = d.access; return d; }, function (e) {
+      .then(function (r) { var d = r.data; if (d.access) ACCESS = d.access;
+        if (d.papers) { save("mx:papers", d.papers); if (window.mxNavWho) window.mxNavWho(); }
+        return d; }, function (e) {
         var det = e.details || {}, err = new Error((e.message && e.message !== "internal" && e.message !== "INTERNAL") ? e.message : "Something went wrong. Please try again.");
         if (det.access) ACCESS = det.access;
         err.code = det.code || (e.code === "functions/unauthenticated" ? "auth" : "");
