@@ -145,7 +145,10 @@
         form.elements.email.readOnly = true;
         gbtn.hidden = true; if (document.getElementById("bkor")) document.getElementById("bkor").hidden = true;
         document.getElementById("bkverified").hidden = false;
-        if (!ICAP) try { localStorage.setItem("mx:gsigned", "1"); } catch (e) { }
+        if (!ICAP) {   // cisanav.js shows the name badge from this
+          try { localStorage.setItem("mx:gsigned", "1"); localStorage.setItem("mx:cisaMe", JSON.stringify({ name: x[0].displayName || "", email: x[0].email })); } catch (e) { }
+          if (window.mxCisaWho) window.mxCisaWho();
+        }
         quick(auto);
   }
   function rememberPaper() {   // nav.js shows the student's level and papers from this

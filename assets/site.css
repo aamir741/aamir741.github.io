@@ -490,3 +490,8 @@ button.pbar-dd:hover{color:#5a8a00}
 .mxh-tour{margin:16px 0 0;font-size:14px}
 #chapters,#study-guide,#papers{scroll-margin-top:140px}
 .pbar-chs a{display:flex!important;gap:4px}.pbar-chs a span{flex:0 0 44px}
+/* cisa.mirakx.com name badge (cisanav.js): menu opens to the left, long lesson names wrap */
+nav.top li.navwho>ul{left:auto;right:0;max-width:340px}
+nav.top li.navwho>ul a{white-space:normal}
+nav.top li.who-sep{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+@media (max-width:900px){nav.top li.navwho>ul{max-width:none}nav.top li.who-sep{border-color:rgba(255,255,255,.15)}}
