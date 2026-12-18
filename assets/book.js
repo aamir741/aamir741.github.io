@@ -134,7 +134,7 @@
         return auth.signInWithPopup(p);
       })
       .then(function (r) { return r.user.getIdToken().then(function (t) { return [r.user, t]; }); })
-      .then(signedIn, function (e) { if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") msg.textContent = "Google sign-in didn't work. You can type your details instead."; });
+      .then(function (x) { signedIn(x, true); }, function (e) { if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") msg.textContent = "Google sign-in didn't work. You can type your details instead."; });
   };
   function signedIn(x, auto) {
         msg.textContent = "";
