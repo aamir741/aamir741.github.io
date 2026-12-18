@@ -469,6 +469,17 @@ nav.top li.who-mail small{display:block;color:var(--navy);font-size:13.5px;margi
 .pbar nav a{white-space:nowrap;padding:8px 12px;border-radius:8px;color:var(--ink);font-size:14px;text-decoration:none}
 .pbar nav a:hover{background:var(--bg);color:var(--navy)}
 .pbar nav a[aria-current]{background:var(--navy);color:#fff}
+
+.pbar-dd::after{content:"";display:inline-block;margin-left:6px;border:4px solid transparent;border-top-color:currentColor;vertical-align:-1px}
+button.pbar-dd{background:none;border:0;border-right:1px solid var(--line);border-radius:0;color:var(--navy);font-family:inherit;font-weight:700;font-size:14px;padding:8px 14px 8px 0;cursor:pointer;white-space:nowrap}
+button.pbar-dd:hover{color:#5a8a00}
+.pbar-menu{position:absolute;top:100%;z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,20,60,.18);padding:8px;min-width:220px;max-width:min(560px,calc(100vw - 16px));max-height:min(70vh,520px);overflow:auto}
+.pbar-menu a{display:block;padding:8px 10px;border-radius:8px;color:var(--ink);font-size:14px;text-decoration:none}
+.pbar-menu a:hover{background:var(--bg);color:var(--navy)}.pbar-menu a[aria-current]{background:var(--navy);color:#fff}
+.pbar-menu a i{font-style:normal;font-size:11px;background:#E8F5C8;color:#3d6200;border-radius:999px;padding:2px 7px;margin-left:6px}
+.pbar-menu a span{display:inline-block;min-width:44px;color:var(--muted);font-size:12px;font-weight:700}.pbar-menu a[aria-current] span{color:#cfe0ff}
+.pbar-mh{margin:4px 10px 6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pbar-all{border-top:1px solid var(--line);margin-top:6px;border-radius:0!important;color:var(--navy)!important;font-weight:600}
 /* welcome back panel on the portal home (nav.js) */
 .mxhome{background:linear-gradient(135deg,#F2F8E6,#EAF1FB);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin:0 0 48px}
 .mxh-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.mxh-top h2{margin:4px 0}.mxh-top p{margin:0;color:var(--muted)}
@@ -478,3 +489,4 @@ nav.top li.who-mail small{display:block;color:var(--navy);font-size:13.5px;margi
 .mxh-card p a:hover{background:var(--navy);color:#fff}
 .mxh-tour{margin:16px 0 0;font-size:14px}
 #chapters,#study-guide,#papers{scroll-margin-top:140px}
+.pbar-chs a{display:flex!important;gap:4px}.pbar-chs a span{flex:0 0 44px}

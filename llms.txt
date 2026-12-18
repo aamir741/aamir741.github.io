@@ -6,12 +6,12 @@
 ## Free books
 - [CISA Cheat Sheet (December 2026 edition)](https://cisa.mirakx.com/cheat-sheet/): free 12-page PDF covering all five CISA domains and 60 topics, with comparison tables, memory aids, exam traps and key terms. Emailed free on request as a personal download link.
 - [CISA Complete Study Guide (First Edition 2026)](https://cisa.mirakx.com/#book): free 352-page PDF covering all five CISA domains, with 100 exam-style practice questions. Emailed free on request.
-- [PRC-1 Fundamentals of Accounting: Quick Revision Notes](https://ca.mirakx.com/prc1/#study-guide): free 58-page PDF from mirakx.com: key rules, formats, worked examples and exam traps for all 10 chapters of ICAP PRC-1. Free on request (emailed download link).
-- [CAF-2 Taxation Principles and Compliance: Quick Revision Notes](https://ca.mirakx.com/caf2/#study-guide): free PDF for all 19 chapters of ICAP CAF-2, tax year 2027. Free on request (emailed download link).
-- [CAF-1 Financial Accounting and Reporting: Quick Revision Notes](https://ca.mirakx.com/caf1/#study-guide): free PDF for all 13 chapters of ICAP CAF-1. Free on request (emailed download link).
-- [CAF-3 Data, Systems & Risks Study Guide](https://ca.mirakx.com/caf3/#study-guide): free 457-page PDF covering all 17 chapters of the ICAP CAF-3 DSR syllabus. Free on request (emailed download link).
-- [PRC-2 Quantitative Analysis for Business: Quick Revision Notes](https://ca.mirakx.com/prc2/#study-guide): free 158-page PDF from mirakx.com, for all 12 chapters of ICAP PRC-2. Free on request (emailed download link).
-- [PRC-3 Business and Economic Insights: Quick Revision Notes](https://ca.mirakx.com/prc3/#study-guide): free 212-page PDF from mirakx.com, for all 20 chapters of ICAP PRC-3. Free on request (emailed download link).
+- [PRC-1 Fundamentals of Accounting: Quick Revision Notes](https://ca.mirakx.com/prc1/notes/): free 58-page PDF from mirakx.com: key rules, formats, worked examples and exam traps for all 10 chapters of ICAP PRC-1. Free on request (emailed download link).
+- [CAF-2 Taxation Principles and Compliance: Quick Revision Notes](https://ca.mirakx.com/caf2/notes/): free PDF for all 19 chapters of ICAP CAF-2, tax year 2027. Free on request (emailed download link).
+- [CAF-1 Financial Accounting and Reporting: Quick Revision Notes](https://ca.mirakx.com/caf1/notes/): free PDF for all 13 chapters of ICAP CAF-1. Free on request (emailed download link).
+- [CAF-3 Data, Systems & Risks Study Guide](https://ca.mirakx.com/caf3/notes/): free 457-page PDF covering all 17 chapters of the ICAP CAF-3 DSR syllabus. Free on request (emailed download link).
+- [PRC-2 Quantitative Analysis for Business: Quick Revision Notes](https://ca.mirakx.com/prc2/notes/): free 158-page PDF from mirakx.com, for all 12 chapters of ICAP PRC-2. Free on request (emailed download link).
+- [PRC-3 Business and Economic Insights: Quick Revision Notes](https://ca.mirakx.com/prc3/notes/): free 212-page PDF from mirakx.com, for all 20 chapters of ICAP PRC-3. Free on request (emailed download link).
 
 ## Free courses and exam prep
 - [Free CISA video course](https://cisa.mirakx.com/): one lesson for every section of the CISA syllabus, with practice questions and lesson notes. Also on YouTube: https://www.youtube.com/playlist?list=PLHzAINATBrBs

@@ -49,23 +49,71 @@
     var nav = document.querySelector("nav.top");
     if (!HERE || !nav || document.getElementById("pbar")) return;
     var rest = PATH.slice(HERE.length + 2), sub = rest.split("/")[0] + (rest ? "/" : "");
-    var cur = !rest ? "" : /^(mock|daily|progress|exam|past-papers|formulas|tables)\/$/.test(sub) ? sub : "#chapters";   // chapter pages count as Chapters
+    var cur = !rest ? "" : /^(mock|daily|progress|exam|past-papers|formulas|tables|notes)\/$/.test(sub) ? sub : "#chapters";   // chapter pages count as Chapters
     var bar = document.createElement("div");
     bar.id = "pbar"; bar.className = "pbar";
-    bar.innerHTML = '<div class="wrap"><b>' + NAMES[HERE] + '</b><nav aria-label="' + NAMES[HERE] + ' sections">' + tabs(HERE).map(function (x) {
-      return '<a id="pbar-' + (x.key.replace(/[^a-z]/g, "") || "overview") + '" href="' + x.href + '"' + (x.key === cur ? ' aria-current="page"' : "") + ">" + x.label + "</a>";
-    }).join("") + "</nav></div>";
+    bar.innerHTML = '<div class="wrap"><button type="button" class="pbar-dd" id="pbar-paper" aria-expanded="false">' + NAMES[HERE] + '</button><nav aria-label="' + NAMES[HERE] + ' sections">' + tabs(HERE).map(function (x) {
+      var id = x.key.replace(/[^a-z]/g, "") || "overview";
+      return '<a id="pbar-' + id + '" href="' + x.href + '"' + (id === "chapters" ? ' class="pbar-dd" aria-expanded="false"' : "") + (x.key === cur ? ' aria-current="page"' : "") + ">" + x.label + "</a>";
+    }).join("") + '</nav></div><div class="pbar-menu" id="pbar-menu" hidden></div>';
     nav.parentNode.insertBefore(bar, nav.nextSibling);
     var fit = function () { bar.style.top = nav.offsetHeight + "px"; };
     fit(); window.addEventListener("resize", fit);
     var on = bar.querySelector("[aria-current]"); if (on && on.scrollIntoView) bar.querySelector("nav").scrollLeft = on.offsetLeft - 40;
+    menus(bar, sub, cur);
+  }
+
+  // Paper name opens the other papers of this level (same section); Chapters opens this paper's chapter list.
+  var chapList = null;
+  function chapters() {   // read from the paper's own page: this one, or fetched once
+    if (chapList) return Promise.resolve(chapList);
+    var read = function (doc) { return chapList = [].map.call(doc.querySelectorAll("#chapters ~ * a.c3-ch, #chapters ~ a.c3-ch"), function (a) {
+      var n = a.querySelector(".no"), h = a.querySelector("h3");
+      return { u: a.getAttribute("href"), n: n ? n.textContent : "", t: h ? h.textContent : a.textContent };
+    }); };
+    if (document.getElementById("chapters")) return Promise.resolve(read(document));
+    return fetch("/" + HERE + "/").then(function (r) { return r.text(); }).then(function (h) { return read(new DOMParser().parseFromString(h, "text/html")); });
+  }
+  function menus(bar, sub, cur) {
+    var box = bar.querySelector("#pbar-menu"), open = null;
+    var shut = function () { box.hidden = true; if (open) open.setAttribute("aria-expanded", "false"); open = null; };
+    var show = function (btn, html) {
+      box.innerHTML = html; box.hidden = false; open = btn; btn.setAttribute("aria-expanded", "true");
+      var r = btn.getBoundingClientRect(), w = bar.getBoundingClientRect();
+      box.style.left = Math.max(8, Math.min(r.left - w.left, w.width - box.offsetWidth - 8)) + "px";
+    };
+    var keep = /^(mock|daily|progress|exam|formulas|tables|past-papers)\/$/.test(sub) ? sub : "";
+    bar.querySelector("#pbar-paper").onclick = function () {
+      if (open === this) return shut();
+      var lvl = HERE.slice(0, 3), own = (signedIn() && get("mx:papers")) || [];
+      show(this, '<p class="pbar-mh">Switch paper</p>' + Object.keys(NAMES).filter(function (k) { return k.slice(0, 3) === lvl; }).map(function (k) {
+        var to = keep === "past-papers/" && lvl !== "caf" || /^(formulas|tables)\/$/.test(keep) && k !== "prc2" ? "" : keep;
+        return '<a href="/' + k + "/" + to + '"' + (k === HERE ? ' aria-current="page"' : "") + ">" + NAMES[k] + (own.indexOf(k) > -1 ? ' <i>My paper</i>' : "") + "</a>";
+      }).join(""));
+    };
+    var ch = bar.querySelector("#pbar-chapters");
+    ch.onclick = function (e) {
+      e.preventDefault();
+      if (open === this) return shut();
+      var btn = this;
+      show(btn, '<p class="pbar-mh">Loading chapters…</p>');
+      chapters().then(function (list) {
+        if (open !== btn) return;
+        show(btn, '<p class="pbar-mh">' + NAMES[HERE] + ' chapters</p><div class="pbar-chs">' + list.map(function (c) {
+          return '<a href="' + esc(c.u) + '"' + (c.u === PATH ? ' aria-current="page"' : "") + "><span>" + esc(c.n.replace(/chapter/i, "Ch")) + "</span>" + esc(c.t) + "</a>";
+        }).join("") + '</div><a class="pbar-all" href="/' + HERE + '/#chapters">See all chapters on the overview page</a>');
+      }, function () { location.href = ch.href; });
+    };
+    document.addEventListener("click", function (e) { if (open && !box.contains(e.target) && e.target !== open) shut(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") shut(); });
+    bar.querySelector("nav").addEventListener("scroll", shut);
   }
 
   // ---------------------------------------------------------------- continue where you left off
   function remember() {
     if (!HERE || !signedIn()) return;
     var rest = PATH.slice(HERE.length + 2);
-    if (!rest || /^(exam|past-papers|formulas|tables|privacy)\//.test(rest)) return;   // only places where you study
+    if (!rest || /^(exam|past-papers|formulas|tables|privacy|notes)\//.test(rest)) return;   // only places where you study
     var h1 = document.querySelector("h1"), t = rest.indexOf("mock/") === 0 ? "Mock exam" : rest.indexOf("daily/") === 0 ? "Daily challenge"
       : rest.indexOf("progress/") === 0 ? "My progress" : ((h1 && h1.textContent) || "").replace(/ MCQs:.*$/, "") || "Practice";
     try { localStorage.setItem("mx:last", JSON.stringify({ u: PATH, t: NAMES[HERE] + " " + t })); } catch (e) { }
