@@ -112,7 +112,7 @@
     autoTried = true;
     msg.textContent = "Using your Google sign-in…";
     sdk().then(function (auth) { return new Promise(function (ok) { var off = auth.onAuthStateChanged(function (u) { off(); ok(u); }); }); })
-      .then(function (u) { if (!u) { msg.textContent = ""; return; } return u.getIdToken().then(function (t) { signedIn([u, t]); }); })
+      .then(function (u) { if (!u) { msg.textContent = ""; return; } return u.getIdToken().then(function (t) { signedIn([u, t], true); }); })
       .catch(function () { msg.textContent = ""; });
   }
   gbtn.onclick = function () {
@@ -125,7 +125,7 @@
       .then(function (r) { return r.user.getIdToken().then(function (t) { return [r.user, t]; }); })
       .then(signedIn, function (e) { if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") msg.textContent = "Google sign-in didn't work. You can type your details instead."; });
   };
-  function signedIn(x) {
+  function signedIn(x, auto) {
         msg.textContent = "";
         idToken = x[1];
         user = x[0];
@@ -134,7 +134,7 @@
         form.elements.email.readOnly = true;
         gbtn.hidden = true; if (document.getElementById("bkor")) document.getElementById("bkor").hidden = true;
         document.getElementById("bkverified").hidden = false;
-        quick();
+        quick(auto);
   }
   function rememberPaper() {   // nav.js shows the student's level and papers from this
     if (!ICAP || !/^(prc|caf)\d$/.test(BOOK)) return;
@@ -142,20 +142,37 @@
     if (window.mxNavWho) window.mxNavWho();
   }
 
+  // Already sent earlier: say so, and send again only when the student asks (old links expire after 7 days).
+  var resend = null;
+  function haveView(email) {
+    btn.disabled = false; btn.textContent = label;
+    copy.sh.textContent = "We've already sent you this";
+    copy.sp.innerHTML = "We emailed the download link to <b></b> earlier. Search your inbox (and Spam) for <b>mirakx</b>. If you can't find it or the link has expired, send it again.";
+    copy.sp.querySelector("b").textContent = email;
+    if (!resend) {
+      resend = document.createElement("button"); resend.type = "button"; resend.className = "btn primary"; resend.style.marginTop = "6px";
+      resend.onclick = function () { resend.disabled = true; resend.textContent = "Sending…"; quick(); };
+      copy.sp.parentNode.insertBefore(resend, copy.sp.nextSibling);
+    }
+    resend.hidden = false; resend.disabled = false; resend.textContent = "Send it again";
+    document.getElementById("bkagain").hidden = true;
+    show("bksent");
+  }
   function sentView(email, again) {
     btn.disabled = false; btn.textContent = label;
+    if (resend) { resend.hidden = true; copy.sh.textContent = orig.sh; copy.sp.innerHTML = orig.sp; }
     document.querySelector("#bksent [data-email]").textContent = email;
     document.getElementById("bkagain").hidden = !again;
     remember(email);
     show("bksent");
   }
   // step 1: email (or Google) only
-  function quick() {
+  function quick(check) {
     var f = form.elements, utm = ["utm_source", "utm_medium", "utm_campaign"].map(function (k) { return q.get(k); }).filter(Boolean).join(" / ");
     if (!idToken && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { msg.textContent = "Please enter a valid email address."; return; }
     if (ICAP && !idToken) { msg.textContent = "Please continue with Google first."; return; }
     msg.textContent = ""; btn.disabled = true; btn.textContent = "Checking…";
-    call("bookLead", { book: BOOK, idToken: idToken, email: f.email.value, quick: true, website: f.website.value, utm: utm, referrer: document.referrer })
+    call("bookLead", { book: BOOK, idToken: idToken, email: f.email.value, quick: true, check: check === true, website: f.website.value, utm: utm, referrer: document.referrer })
       .then(function (r) {
         if (r.need) {   // first time on this track: ask for the details
           full = true; btn.disabled = false; btn.textContent = label;
@@ -163,11 +180,13 @@
           else { more.hidden = false; (f.name.value ? src : f.name).focus(); }
           return;
         }
+        if (r.have) return haveView(r.email);
         if (r.profile && user) { try { localStorage.setItem("caf3:student", JSON.stringify(Object.assign({}, r.profile, { google: true, id: "G" + user.uid }))); } catch (e) { } rememberPaper(); }
         sentView(r.email || f.email.value.trim(), r.again);
       }, function (err) {
         msg.textContent = /fetch|network/i.test(err.message) ? "We couldn't reach the server. Please check your connection and try again." : err.message;
         btn.disabled = false; btn.textContent = label;
+        if (resend && !resend.hidden) { resend.disabled = false; resend.textContent = "Couldn't send. Try again"; }
       });
   }
 

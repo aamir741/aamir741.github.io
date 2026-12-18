@@ -49,7 +49,7 @@
     var nav = document.querySelector("nav.top");
     if (!HERE || !nav || document.getElementById("pbar")) return;
     var rest = PATH.slice(HERE.length + 2), sub = rest.split("/")[0] + (rest ? "/" : "");
-    var cur = !rest ? "" : /^(mock|daily|progress|exam|past-papers|formulas|tables|notes)\/$/.test(sub) ? sub : "#chapters";   // chapter pages count as Chapters
+    var cur = !rest ? "" : sub === "notes/" ? "#study-guide" : /^(mock|daily|progress|exam|past-papers|formulas|tables)\/$/.test(sub) ? sub : "#chapters";   // chapter pages count as Chapters
     var bar = document.createElement("div");
     bar.id = "pbar"; bar.className = "pbar";
     bar.innerHTML = '<div class="wrap"><button type="button" class="pbar-dd" id="pbar-paper" aria-expanded="false">' + NAMES[HERE] + '</button><nav aria-label="' + NAMES[HERE] + ' sections">' + tabs(HERE).map(function (x) {
