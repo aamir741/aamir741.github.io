@@ -104,11 +104,22 @@
       .then(function () { if (!window.firebase.apps.length) window.firebase.initializeApp(FBCONF); return window.firebase.auth(); });
   }
   // Already signed in on this site (practice pages, earlier request): use that Google account, don't ask again.
+  // Each time the form opens, ask the server first: a book this reader already has is never re-sent without a click.
   var autoTried = false;
+  function sentTo() { try { return (JSON.parse(localStorage.getItem("mx:sent")) || {})[BOOK] || ""; } catch (e) { return ""; } }
   function useSignedIn() {
-    if (!ICAP || autoTried || idToken) return;
-    var signed = null; try { signed = JSON.parse(localStorage.getItem("mx:signed")); } catch (e) { }
-    if (signed !== 1) return;
+    if (user) {   // signed in earlier on this page (another book, or reopened)
+      msg.textContent = "Using your Google sign-in…";
+      user.getIdToken().then(function (t) { idToken = t; msg.textContent = ""; quick(true); }, function () { msg.textContent = ""; });
+      return;
+    }
+    var signed = null; try { signed = JSON.parse(localStorage.getItem(ICAP ? "mx:signed" : "mx:gsigned")); } catch (e) { }
+    if (signed !== 1) {   // email readers (CISA): this browser already got this book at the saved address
+      var had = !ICAP && sentTo();
+      if (had && had === form.elements.email.value.trim()) haveView(had);
+      return;
+    }
+    if (autoTried) return;
     autoTried = true;
     msg.textContent = "Using your Google sign-in…";
     sdk().then(function (auth) { return new Promise(function (ok) { var off = auth.onAuthStateChanged(function (u) { off(); ok(u); }); }); })
@@ -134,6 +145,7 @@
         form.elements.email.readOnly = true;
         gbtn.hidden = true; if (document.getElementById("bkor")) document.getElementById("bkor").hidden = true;
         document.getElementById("bkverified").hidden = false;
+        if (!ICAP) try { localStorage.setItem("mx:gsigned", "1"); } catch (e) { }
         quick(auto);
   }
   function rememberPaper() {   // nav.js shows the student's level and papers from this
@@ -147,7 +159,7 @@
   function haveView(email) {
     btn.disabled = false; btn.textContent = label;
     copy.sh.textContent = "We've already sent you this";
-    copy.sp.innerHTML = "We emailed the download link to <b></b> earlier. Search your inbox (and Spam) for <b>mirakx</b>. If you can't find it or the link has expired, send it again.";
+    copy.sp.innerHTML = "We emailed it to <b></b> earlier. Search your inbox (and Spam) for <b>mirakx</b>. If you can't find it" + (ICAP ? " or the link has expired" : "") + ", send it again.";
     copy.sp.querySelector("b").textContent = email;
     if (!resend) {
       resend = document.createElement("button"); resend.type = "button"; resend.className = "btn primary"; resend.style.marginTop = "6px";
@@ -160,7 +172,8 @@
   }
   function sentView(email, again) {
     btn.disabled = false; btn.textContent = label;
-    if (resend) { resend.hidden = true; copy.sh.textContent = orig.sh; copy.sp.innerHTML = orig.sp; }
+    if (resend && !resend.hidden) { resend.hidden = true; if (ICAP) { copy.sh.textContent = orig.sh; copy.sp.innerHTML = orig.sp; } else setBook(BOOK); }
+    try { var m = JSON.parse(localStorage.getItem("mx:sent")) || {}; m[BOOK] = email; localStorage.setItem("mx:sent", JSON.stringify(m)); } catch (e) { }
     document.querySelector("#bksent [data-email]").textContent = email;
     document.getElementById("bkagain").hidden = !again;
     remember(email);
