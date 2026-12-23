@@ -109,6 +109,12 @@
     var m = rows.length ? rows[0][1] : 1;
     return rows.map(function (r) { return '<div class="hbar"><span>' + esc(r[0]) + '</span><i style="width:' + r[1] / m * 100 + '%"></i><b>' + r[1] + "</b></div>"; }).join("") || '<p class="muted">No data yet.</p>';
   }
+  function bars30(dates) {   // dates -> a 30-day bar chart (Pakistan days), same look as "Attempts per day"
+    var days = last30(), c = {};
+    dates.forEach(function (v) { var x = day(v); if (x) c[x] = (c[x] || 0) + 1; });
+    var max = Math.max.apply(null, days.map(function (x) { return c[x] || 0; }).concat([1]));
+    return '<div class="bars">' + days.map(function (x) { var n = c[x] || 0; return '<div style="height:' + Math.max(1, n / max * 100) + '%" title="' + x + ": " + n + '" data-t="' + x.slice(5) + ": " + n + '"></div>'; }).join("") + "</div>";
+  }
   function countBy(list, fn) { var g = {}; list.forEach(function (x) { var v = fn(x) || "—"; g[v] = (g[v] || 0) + 1; }); return hbars(Object.keys(g).map(function (k) { return [k, g[k]]; })); }
 
   // ---------------------------------------------------------------- sign-in and role
@@ -155,7 +161,7 @@
     subject = k; localStorage.setItem("mxaSubject", k); D = DS[k] || null;
     closeDrawer(); route();
   };
-  document.getElementById("prepref").onclick = function () { DS = {}; D = null; REQ = null; route(); };
+  document.getElementById("prepref").onclick = function () { DS = {}; D = null; REQ = null; OV = null; route(); };
 
   // ---------------------------------------------------------------- data
   function all(q) { return q.get().then(function (s) { return s.docs.map(function (d) { var x = d.data(); x._id = d.id; return x; }); }); }
@@ -197,7 +203,7 @@
 
   // ---------------------------------------------------------------- router: #ca/<section>, #cisa/<section>, #money (owner-only: cisa, money, ca/signups, ca/helpers)
   window.onhashchange = function () { closeDrawer(); route(); };
-  var CA_TABS = { dashboard: 1, students: 1, marking: 1, mocks: 1, books: 1, signups: 1, helpers: 1 };
+  var CA_TABS = { overview: 1, dashboard: 1, students: 1, marking: 1, mocks: 1, books: 1, signups: 1, helpers: 1 };
   function route() {
     if (!role) return;   // not signed in yet
     var own = role === "owner", h = (location.hash || "#ca").slice(1), p = h.split("/");
@@ -205,7 +211,7 @@
     if (bk) { bookFilter = bk; p = [BK[bk].icap ? "ca" : "cisa", "books"]; }
     else if (["ca", "cisa", "money"].indexOf(p[0]) < 0) p = [p[0] === "books" && own ? "cisa" : "ca", p[0]];   // old flat hashes: #books, #signups, #dashboard...
     ws = own ? p[0] : "ca";
-    var tab = ws === "ca" ? (CA_TABS[p[1]] && (own || (p[1] !== "signups" && p[1] !== "helpers")) ? p[1] : "dashboard") : ws === "cisa" ? (p[1] === "links" ? "links" : "books") : "";
+    var tab = ws === "ca" ? (CA_TABS[p[1]] && (own || (p[1] !== "signups" && p[1] !== "helpers")) ? p[1] : "overview") : ws === "cisa" ? (p[1] === "links" ? "links" : "books") : "";
     var canon = "#" + ws + (tab ? "/" + tab : "");
     if (location.hash !== canon) history.replaceState(null, "", canon);
     document.querySelectorAll("#mainnav a").forEach(function (a) { a.classList.toggle("on", a.dataset.w === ws); });
@@ -214,11 +220,12 @@
       a.hidden = a.dataset.ws !== ws || (a.hasAttribute("data-owner") && !own);
       a.classList.toggle("on", a.getAttribute("href") === canon);
     });
-    subjEl.hidden = ws !== "ca" || ["books", "signups", "helpers"].indexOf(tab) >= 0;   // these pages are not per-subject
+    subjEl.hidden = ws !== "ca" || ["overview", "books", "signups", "helpers"].indexOf(tab) >= 0;   // these pages are not per-subject
     if (ws === "money") return money();
     if (ws === "cisa") return tab === "links" ? cisaLinks() : books();
     if (tab === "books") return books();
     if (tab === "signups") return signups();
+    if (tab === "overview") return overview();
     subjEl.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.s === subject); });
     if (!D) return loadAll().then(route, function (e) { app.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
     badges();   // the marking badge belongs to the subject now shown
@@ -284,6 +291,44 @@
     }, function (e) { app.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
   }
 
+  // ---------------------------------------------------------------- overview: every paper this staff member can see, at one glance (CA only)
+  var OV = null;   // [{k, en, att}] per paper
+  function overview() {
+    if (!OV) {
+      app.innerHTML = '<p class="mxa-msg">Loading all papers…</p>';
+      return Promise.all(MYSUBS.map(function (k) {
+        return Promise.all([all(db.collection("enrollments").where("subject", "==", k)),
+          all(db.collection("attempts").where("subject", "==", k).orderBy("t", "desc").limit(3000))]).then(function (r) { return { k: k, en: r[0], att: r[1] }; });
+      })).then(function (rows) { OV = rows; overview(); }, function (e) { app.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
+    }
+    var now = Date.now(), d7 = now - 7 * 864e5, d30 = now - 30 * 864e5;
+    var since = function (v, t) { var x = ts(v); return x && x >= t; };
+    var rows = OV.map(function (o) {
+      var active = {}, scored = o.att.filter(function (a) { return typeof a.pct === "number"; });
+      o.att.forEach(function (a) { if (since(a.t, d7)) active[a.email] = 1; });
+      var recent = o.att.filter(function (a) { return since(a.t, d30); });
+      return { k: o.k, students: o.en.length, active: Object.keys(active).length, fresh: o.en.filter(function (e) { return since(e.created, d30); }).length,
+        att: recent.length, daily: recent.filter(function (a) { return a.kind === "Daily challenge"; }).length,
+        avg: scored.length ? Math.round(scored.reduce(function (s, a) { return s + a.pct; }, 0) / scored.length) + "%" : "—" };
+    });
+    var sum = function (f) { return rows.reduce(function (s, r) { return s + r[f]; }, 0); };
+    var created = [].concat.apply([], OV.map(function (o) { return o.en.map(function (e) { return e.created; }); }));
+    app.innerHTML = "<h2>Overview · all papers</h2>" +
+      '<div class="kpis">' + kpi(sum("students"), "paper enrolments") + kpi(sum("active"), "active in last 7 days") + kpi(sum("fresh"), "new in last 30 days") +
+      kpi(sum("att"), "attempts, last 30 days") + kpi(sum("daily"), "daily challenges, last 30 days") + "</div>" +
+      '<div class="card"><table><tr><th>Paper</th><th>Students</th><th>Active 7d</th><th>New 30d</th><th>Attempts 30d</th><th>Daily challenge 30d</th><th>Average score</th></tr>' +
+      rows.map(function (r) {
+        return '<tr><td><a href="#ca/dashboard" data-go="' + r.k + '">' + esc(SUBJECTS[r.k].short) + "</a></td><td>" + r.students + "</td><td>" + r.active + "</td><td>" + r.fresh +
+          "</td><td>" + r.att + "</td><td>" + r.daily + "</td><td>" + r.avg + "</td></tr>";
+      }).join("") + "</table></div>" +
+      '<div class="grid2"><div class="card"><h3 style="margin-top:0">New sign-ups per day (last 30 days, all papers)</h3>' + bars30(created) + "</div>" +
+      '<div class="card"><h3 style="margin-top:0">Daily challenge attempts by paper (last 30 days)</h3>' +
+      hbars(rows.filter(function (r) { return r.daily; }).map(function (r) { return [SUBJECTS[r.k].short, r.daily]; })) + "</div></div>";
+    app.querySelectorAll("[data-go]").forEach(function (a) {   // open that paper's dashboard
+      a.onclick = function () { subject = a.dataset.go; localStorage.setItem("mxaSubject", subject); D = DS[subject] || null; };
+    });
+  }
+
   // ---------------------------------------------------------------- dashboard
   function dashboard() {
     var now = Date.now(), d7 = now - 7 * 864e5, d30 = now - 30 * 864e5;
@@ -292,6 +337,12 @@
     var avg = scored.length ? Math.round(scored.reduce(function (s, a) { return s + a.pct; }, 0) / scored.length) : 0;
     var active7 = {}; att.forEach(function (a) { var t = ts(a.t); if (t && t >= d7) active7[a.email] = 1; });
     var newUsers = D.students.filter(function (s) { var t = ts(s.created); return t && t >= d30; }).length;
+    // inactive: latest of last attempt, last activity and enrolment is 14+ days ago (attempts are newest first)
+    var lastAtt = {}; att.forEach(function (a) { var t = ts(a.t); if (t && !lastAtt[a.email]) lastAtt[a.email] = t.getTime(); });
+    var idle = D.students.map(function (s) {
+      var last = Math.max(lastAtt[s.email] || 0, (ts(s.en.lastActive) || 0) * 1, (ts(s.en.created) || 0) * 1);
+      return { s: s, last: last || null, days: last ? Math.floor((now - last) / 864e5) : null };
+    }).filter(function (x) { return x.last && x.days >= 14; }).sort(function (a, b) { return a.last - b.last; });
     // attempts per day, last 30 days (Pakistan time)
     var days = last30(), counts = {};
     recent.forEach(function (a) { var x = day(a.t); counts[x] = (counts[x] || 0) + 1; });
@@ -315,13 +366,22 @@
       '<div class="kpis">' + kpi(D.students.length, "students") + kpi(D.en.filter(function (e) { return e.access === "approved"; }).length, "full access") +
       kpi(D.en.filter(function (e) { return e.daily && e.daily.last; }).length, "took a daily challenge") + kpi(Object.keys(active7).length, "active in last 7 days") +
       kpi(newUsers, "new in last 30 days") + kpi(recent.length, "attempts, last 30 days") + kpi(avg + "%", "average score") + kpi(D.gradings.length, "AI-graded papers") + "</div>" +
-      '<div class="card"><h3 style="margin-top:0">Attempts per day (last 30 days)</h3><div class="bars">' + bars + "</div></div>" +
+      '<div class="grid2"><div class="card"><h3 style="margin-top:0">Attempts per day (last 30 days)</h3><div class="bars">' + bars + "</div></div>" +
+      '<div class="card"><h3 style="margin-top:0">New sign-ups per day (last 30 days)</h3>' + bars30(D.en.map(function (e) { return e.created; })) + "</div></div>" +
       '<div class="grid2"><div class="card"><h3 style="margin-top:0">Chapters by average practice score (weakest first)</h3>' +
       (chRows.length ? chRows.map(function (r) {
         return '<div class="hbar"><span>Ch ' + r[0] + " " + esc(titles[r[0]] || "") + '</span><i class="' + (r[1] < 50 ? "bad" : r[1] < 70 ? "mid" : "") +
           '" style="width:' + r[1] + '%"></i><b>' + r[1] + "%</b></div>";
       }).join("") : '<p class="muted">No practice attempts yet.</p>') + "</div>" +
-      '<div class="card"><h3 style="margin-top:0">Institutes</h3>' + group("institute") + '<h3>Cities</h3>' + group("city") + "</div></div>";
+      '<div class="card"><h3 style="margin-top:0">Institutes</h3>' + group("institute") + '<h3>Cities</h3>' + group("city") + "</div></div>" +
+      '<div class="card"><h3 style="margin-top:0">Inactive students (no activity for 14+ days): ' + idle.length + "</h3>" +
+      (idle.length ? '<p><button class="btn" id="idlecsv">Export CSV</button></p><table><tr><th>Name</th><th>Email</th><th>Institute</th><th>Last activity</th><th>Days</th></tr>' +
+        idle.slice(0, 300).map(function (x) { return "<tr><td>" + esc(x.s.name || "") + "</td><td>" + esc(x.s.email) + "</td><td>" + esc(x.s.institute || "") + "</td><td>" + fmt(x.last) + "</td><td>" + x.days + "</td></tr>"; }).join("") + "</table>"
+        : '<p class="muted">Everyone has been active in the last 14 days.</p>') + "</div>";
+    if ($("#idlecsv")) $("#idlecsv").onclick = function () {
+      csv([["Name", "Email", "Mobile", "Institute", "City", "Last activity", "Days"]].concat(idle.map(function (x) {
+        return [x.s.name || "", x.s.email, x.s.phone || "", x.s.institute || "", x.s.city || "", fmt(x.last), x.days]; })), "inactive-" + subject + ".csv");
+    };
   }
 
   // ---------------------------------------------------------------- Books: every free book on one page

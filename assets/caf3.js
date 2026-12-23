@@ -146,7 +146,7 @@
     }));
   }
 
-  var CALLS = { status: "status", mcq: "mcq", mock: "mock", request: "request", me: "me", grade: "grade", daily: "daily", dailyDone: "dailyDone", explain: "explain", mistakes: "mistakes", drills: "drills" };
+  var CALLS = { status: "status", mcq: "mcq", mock: "mock", request: "request", me: "me", grade: "grade", daily: "daily", dailyDone: "dailyDone", dailyCheck: "dailyCheck", explain: "explain", mistakes: "mistakes", drills: "drills" };
   // Call a backend function (signed-in); errors carry .code ("auth", "limit", "daily", "blocked", "locked") like the old server.
   function call(payload) {
     var fn = CALLS[payload.action], data = {};
@@ -1511,10 +1511,80 @@
     var NM = root.dataset.subjectName || NAME;
     start();
     function streakText(s) { return "Streak: " + s.current + " day" + (s.current === 1 ? "" : "s") + " (best " + s.best + ")"; }
+    // Signed-in students get today's flow; everyone else tries the set first and signs in afterwards to save it.
+    var PEND = KP + "dailyPending";
     function start() {
-      if (!ready()) return register(root, start);
-      api(waitBox(root, "Loading today's challenge…"), { action: "daily" }, "Sign in with Google to take today's challenge.")
-        .then(show, function (e) { failed(root, e, start); });
+      fb().then(function () {
+        if (!user) return guest();
+        if (!ready()) return register(root, start);
+        api(waitBox(root, "Loading today's challenge…"), { action: "daily" }, "Sign in with Google to take today's challenge.")
+          .then(show, function (e) { failed(root, e, start); });
+      }, guest);
+    }
+    function pending(date) {
+      try { var p = JSON.parse(sessionStorage.getItem(PEND) || "null"); return p && p.date === date ? p.answers : null; } catch (e) { return null; }
+    }
+    function guestQ(q) {   // placeholder answers (same count) so prep() sets up single/multi; the real ones arrive after submitting
+      var c = {}, k, a = [];
+      for (k in q) c[k] = q[k];
+      for (k = 0; k < (q.answerCount || 0); k++) a.push(-1);
+      c.answer = q.answerCount ? a : -1;
+      c.explain = "";
+      return c;
+    }
+    function guest() {
+      waitBox(root, "Loading today's challenge…");
+      call({ action: "daily" }).then(function (d) {
+        if (!d.guest) return show(d);
+        var n = d.questions.length;
+        root.innerHTML = '<div class="qz-card qz-daily"><span class="pill ok">DAILY CHALLENGE</span><h3>' + esc("Today's " + n + "-question challenge · " + d.date) + "</h3>" +
+          "<p>Try it now, no sign-in needed. Answer all " + n + " questions, then submit to see your score and the explanations. " +
+          "Sign in afterwards (free) to save your score and start a streak.</p>" +
+          '<button type="button" class="btn primary dl-go">Start today\'s challenge →</button></div>';
+        on(root, ".dl-go", function () {
+          track("daily_start", { subject: SUBJECT, guest: 1 });
+          runQuiz(root, d.questions.map(function (q) { return prep(guestQ(q)); }),
+            { mode: "test", seconds: n * SEC_PER_Q, label: "Daily challenge", onFinish: function (r) { guestDone(d, r); } });
+        });
+      }, function (e) { failed(root, e, start); });
+    }
+    function guestDone(d, r) {
+      var answers = {};
+      r.qs.forEach(function (x) { if (has(x)) answers[x.id] = orig(x); });
+      function check() {
+        waitBox(root, "Marking your answers…");
+        call({ action: "dailyCheck", date: d.date, answers: answers }).then(function (res) {
+          var by = {};
+          res.review.forEach(function (k) { by[k.id] = k; });
+          r.qs.forEach(function (x) {
+            var k = by[x.id];
+            if (!k) return;
+            x.explain = k.explain;
+            x.answer = x.multi ? k.answer.map(function (a) { return x.order.indexOf(a); }).sort() : x.order.indexOf(k.answer);
+          });
+          try { sessionStorage.setItem(PEND, JSON.stringify({ date: d.date, answers: answers })); } catch (e) { /* private mode: saving still works in this visit */ }
+          var pct = res.total ? Math.round(res.correct / res.total * 100) : 0, b = band(pct);
+          track("daily_done", { subject: SUBJECT, score_pct: pct, guest: 1 });
+          root.innerHTML = '<div class="qz-card qz-result ' + b[0] + '">' + (r.timeUp ? '<p class="qz-timeup">Time is up. Your answers were submitted automatically.</p>' : "") +
+            scoreRing({ pct: pct, right: res.correct, qs: { length: res.total } }) + "<h3>" + b[1] + "</h3>" + share({ right: res.correct, n: res.total }) + "</div>" +
+            '<div class="qz-card qz-save"><h3 style="margin-top:0">Save your score and start a streak</h3>' +
+            "<p>Sign in with Google (free) to save today's score, keep a daily streak and track your " + esc(NM) + " progress. A new set opens every midnight, Pakistan time.</p>" +
+            '<button type="button" class="btn primary dl-save">Sign in to save my score →</button></div>' + review(r.qs);
+          wireCopy(root);
+          wireReview(root, r.qs);
+          on(root, ".dl-save", function () { register(root, function () { saved(d.date, answers); }); });
+          root.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, function (e) { failed(root, e, check); });
+      }
+      check();
+    }
+    function saved(date, answers) {   // the guest's answers, now saved to the streak by the usual signed-in call
+      api(waitBox(root, "Saving your score…"), { action: "dailyDone", date: date, answers: answers }, "Sign in with Google to save your score.").then(function (res) {
+        try { sessionStorage.removeItem(PEND); } catch (e) { /* nothing to clear */ }
+        root.innerHTML = '<div class="qz-card qz-daily"><span class="pill ok">SAVED</span><h3>' + esc("Today's score: " + res.correct + " / " + res.total) + "</h3>" +
+          "<p>" + streakText(res.streak) + " · Come back tomorrow for a new set.</p>" + share({ right: res.correct, n: res.total }) + "</div>";
+        wireCopy(root);
+      }, function (e) { failed(root, e, function () { saved(date, answers); }); });
     }
     function share(r) {
       var t = "I scored " + r.right + "/" + r.n + " on today's " + NM + " challenge on ca.mirakx.com";
@@ -1530,6 +1600,8 @@
         wireCopy(root);
         return;
       }
+      var p = pending(d.date);
+      if (p) return saved(d.date, p);
       root.innerHTML = '<div class="qz-card qz-daily"><span class="pill ok">DAILY CHALLENGE</span><h3>' + esc(head) + "</h3>" +
         "<p>Answer all " + n + " questions, then submit. Answers and explanations appear after you submit.</p>" +
         '<button type="button" class="btn primary dl-go">Start today\'s challenge →</button></div>';
