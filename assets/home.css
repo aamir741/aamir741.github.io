@@ -28,7 +28,7 @@
 section{padding:60px 0}
 section h2{margin-bottom:6px}
 .pgrid,.why{margin-top:26px!important;gap:18px}
-@media(min-width:1100px){.pgrid{grid-template-columns:repeat(5,1fr)}.why{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1100px){.pgrid{grid-template-columns:repeat(3,1fr)}.why{grid-template-columns:repeat(4,1fr)}}
 .pgrid .card{display:flex;flex-direction:column;padding:22px;border-top:3px solid var(--teal2);transition:transform .2s,box-shadow .2s}
 .pgrid .card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,42,116,.12)}
 .pgrid .card p{flex:1;font-size:14.5px}
