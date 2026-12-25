@@ -30,11 +30,10 @@
 - [Founder: Muhammad Aamir](https://mirakx.com/about/#founder): IT audit and technology risk professional with 18+ years of experience; certifications include CISA, ISO/IEC 27001 Lead Auditor, EXIN CDCP and CNCDP, Oracle Cloud Infrastructure 2025 Foundations and AI Foundations Associate, Microsoft MCITP and MCSE, and EC-Council network and cyber security. Co-founder of CertPrepX.
 - Content quality: ICAP CA content is reviewed and checked by a qualified Chartered Accountant with extensive experience; the CISA and CAF-3 DSR guides are written by a CISA-certified IT audit professional.
 - [Responsible AI](https://mirakx.com/ai/): articles and videos on AI governance, AI risks and everyday AI.
-- [MirakX Money](https://money.mirakx.com/): free personal finance management app for Pakistan (no ads, no paid tier): accounts, expenses, budgets and goals, bill reminders, udhaar, reports, Hisaab Agent statement reading on device, phone and laptop sync. Coming next: preparing your income tax return from tracked data.
+- [MirakX Money](https://mirakx.com/money/): free personal finance management app for Pakistan (no ads, no paid tier): voice entry in English, Roman Urdu or Urdu (voice is not recorded or stored), accounts, expenses, budgets and goals, bill reminders, udhaar, reports, Hisaab Agent statement reading on device, web and Android synced, moving in from another expense app. Web app: https://money.mirakx.com/ . Coming next: preparing your income tax return from tracked data.
 - [Salary tax calculator Pakistan](https://money.mirakx.com/salary-tax-calculator/): income tax on salary for tax year 2027 and past years back to 2023 on FBR salaried slabs. Free, no sign-in.
 - [Zakat calculator Pakistan](https://money.mirakx.com/zakat-calculator/): zakatable wealth, nisab (gold or silver) and zakat due at 2.5%. Free, no sign-in.
 - [MirakX YouTube channel](https://www.youtube.com/@MirakXOfficial): CISA full courses (each domain in one video), 65 lesson-by-lesson CISA videos, CISA exam technique, Responsible AI and beginner AI tool tutorials.
-- [MirakX Money features](https://mirakx.com/money/): voice entry, accounts, Hisaab Agent, budgets, phone and laptop sync, and moving in from another expense app.
 - [MirakX Taajir](https://mirakx.com/taajir/): stock, sales, purchases, udhaar and accounts app for shops in Pakistan. Portal: https://taajir.mirakx.com/app/
 - Coming soon: new CertPrepX tracks.
 - [MirakX CA](https://ca.mirakx.com/): free ICAP CA exam prep on its own site.
