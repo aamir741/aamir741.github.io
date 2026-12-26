@@ -161,7 +161,7 @@
   <p class="cmsg" role="status" aria-live="polite"></p>
 </form>
 <script>document.getElementById('cform').addEventListener('submit',function(e){e.preventDefault();
-var f=e.target,m=f.querySelector('.cmsg'),b=f.querySelector('button'),fail='Sorry, that did not send. Please email aamir@mirakx.com.';
+var f=e.target,m=f.querySelector('.cmsg'),b=f.querySelector('button'),fail='Sorry, that did not send. Please email support@mirakx.com.';
 if(!f.reportValidity())return;var d={action:'contact',page:location.pathname};new FormData(f).forEach(function(v,k){d[k]=v});
 b.disabled=true;m.textContent='Sending...';
 fetch('https://script.google.com/macros/s/AKfycbzuLL9UHw5mbNmnZP9NvjbKZPyBWyp6Av4WezRqbwOGKbb5TMan4oP2uPK0SnHNRtEovA/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)})

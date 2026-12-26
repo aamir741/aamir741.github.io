@@ -287,7 +287,7 @@
   function reqBox(box) {
     var a = ACCESS || { access: "free" };
     if (a.access === "approved") { box.innerHTML = ""; return; }
-    if (a.access === "blocked") { box.innerHTML = '<p class="qz-err">Your access has been paused. Please email aamir@mirakx.com.</p>'; return; }
+    if (a.access === "blocked") { box.innerHTML = '<p class="qz-err">Your access has been paused. Please email support@mirakx.com.</p>'; return; }
     if (a.access === "requested") {
       box.innerHTML = '<div class="ax-sent"><b>✔ Your full access request is under review.</b><br>Request received' +
         (a.requested ? " on " + new Date(a.requested).toLocaleDateString() : "") + ". Access will be granted shortly, and we will email you at <b>" +
@@ -560,7 +560,7 @@
       if (!ready()) { register(root, function () { setup(cfg); }); return trySample(cfg); }
       if (!ACCESS) return api(waitBox(root, "Checking your access…"), { action: "status" }, "Sign in with Google to continue practising.")
         .then(function () { setup(cfg); }, function (e) { failed(root, e, function () { setup(cfg); }); });
-      if (ACCESS.access === "blocked") return failed(root, { message: "Your access has been paused. Please email aamir@mirakx.com." });
+      if (ACCESS.access === "blocked") return failed(root, { message: "Your access has been paused. Please email support@mirakx.com." });
       if (!full() && ACCESS.mcqLeft <= 0) return locked();
       var s = load(KEY, {}), seenCount = (s.seen || []).length;
       var presets = [10, 20, 30].filter(function (n) { return n < total; }).concat([total]);
@@ -715,7 +715,7 @@
       if (!ready()) return register(root, builder);
       if (!ACCESS) return api(waitBox(root, "Checking your access…"), { action: "status" }, "Sign in with Google to build a mock paper.")
         .then(builder, function (e) { failed(root, e, builder); });
-      if (ACCESS.access === "blocked") return failed(root, { message: "Your access has been paused. Please email aamir@mirakx.com." });
+      if (ACCESS.access === "blocked") return failed(root, { message: "Your access has been paused. Please email support@mirakx.com." });
       var papers = papersKept(), canBuild = ACCESS.mocksLeft != null ? ACCESS.mocksLeft > 0 : full();
       root.innerHTML = '<div class="qz-card qz-setup">' + whoBar() +
         "<h3>1. Choose chapters</h3>" +
