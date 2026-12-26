@@ -144,3 +144,4 @@ section h2{margin-bottom:6px}
 .stackbook:hover .bstack .book3d:nth-child(1),.stackbook:focus-visible .bstack .book3d:nth-child(1){transform:translate(-44px,-4px) rotate(-16deg) scale(.95)}
 .stackbook:hover .bstack .book3d:nth-child(2),.stackbook:focus-visible .bstack .book3d:nth-child(2){transform:translate(-22px,-4px) rotate(-8deg) scale(.975)}
 @media(max-width:600px){.bstack .book3d:nth-child(1){transform:rotateY(24deg) translate(-16px,-2px) rotate(-9deg) scale(.95)}.bstack .book3d:nth-child(2){transform:rotateY(24deg) translate(-8px,-1px) rotate(-4.5deg) scale(.975)}.bstack{margin-left:14px}}
+.tjr{background:linear-gradient(135deg,#06142f,#2b2307 60%,#4a3300)}.tjr .eyebrow{color:#FFC857}.tjr-ur{font-size:24px;color:#fff;margin:6px 0 10px}.tjr .btns{margin-top:22px}
