@@ -238,3 +238,4 @@ ol.steps { list-style: none; padding: 0; }
 .cmp td { color: var(--muted); }
 .cmp td.c { text-align: center; font-size: 1.15rem; }
 .cmp .yes { color: var(--in); } .cmp .no { color: var(--out); }
+.hero .hk-link a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
