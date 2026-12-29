@@ -19,7 +19,7 @@
     root.dataset.theme = t;
     root.lang = lang;
     root.dir = lang === 'ur' ? 'rtl' : 'ltr';
-    document.title = TITLE[lang];
+    document.title = root.dataset['title' + (lang === 'ur' ? 'Ur' : 'En')] || TITLE[lang];  // a sub-page sets its own titles on <html data-title-en/-ur>
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'dark' ? '#0b1325' : '#082e73'));
     document.querySelectorAll('img[data-alt-ur]').forEach((img) => {
       if (!img.dataset.altEn) img.dataset.altEn = img.alt;
