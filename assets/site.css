@@ -1,8 +1,15 @@
+/* Arial/Roboto resized to Inter/Poppins widths, so text does not re-wrap when the web fonts arrive */
+@font-face{font-family:"Inter Fallback";font-weight:400;src:local("Arial");size-adjust:106.2%}
+@font-face{font-family:"Inter Fallback";font-weight:700;src:local("Arial Bold");size-adjust:101%}
+@font-face{font-family:"Inter Fallback R";font-weight:400;src:local("Roboto");size-adjust:107.3%}
+@font-face{font-family:"Inter Fallback R";font-weight:700;src:local("Roboto Bold");size-adjust:107.5%}
+@font-face{font-family:"Poppins Fallback";font-weight:700;src:local("Arial Bold");size-adjust:105.9%}
+@font-face{font-family:"Poppins Fallback R";font-weight:700;src:local("Roboto Bold");size-adjust:112.5%}
 :root{--navy:#002A74;--navy2:#0A3A8C;--teal:#0F7A4A;--teal2:#9CD20C;--ink:#0F1B33;--muted:#5A6A85;--line:#E3E9F1;--bg:#F5F7FA}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.65;font-size:16px}
-  h1,h2,h3,.logo,.num{font-family:Poppins,Segoe UI,Arial,sans-serif}
+  body{font-family:Inter,"Inter Fallback","Inter Fallback R",Segoe UI,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.65;font-size:16px}
+  h1,h2,h3,.logo,.num{font-family:Poppins,"Poppins Fallback","Poppins Fallback R",Segoe UI,Arial,sans-serif}
   a{color:var(--teal);text-decoration:none}
   .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
   svg.i{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -129,7 +136,7 @@
   /* books */
   .book{display:grid;grid-template-columns:170px 1fr;gap:30px;align-items:center}
   .cover{height:236px;border-radius:6px 12px 12px 6px;background:linear-gradient(160deg,var(--navy2),var(--navy));color:#fff;padding:20px 16px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:-6px 0 0 var(--teal) inset,0 16px 34px rgba(0,42,116,.3)}
-  .cover b{font-family:Poppins;font-size:19px;line-height:1.15}
+  .cover b{font-family:Poppins,"Poppins Fallback","Poppins Fallback R";font-size:19px;line-height:1.15}
   .cover small{font-size:10.5px;color:var(--teal2);font-weight:600;letter-spacing:1px}
   .cover em{font-style:normal;font-size:11px;color:#C9D5E7}
   .pill{display:inline-block;font-weight:600;font-size:12px;padding:4px 12px;border-radius:20px;margin-bottom:10px;letter-spacing:.5px}
@@ -231,7 +238,7 @@ article.blog blockquote{border-left:4px solid var(--teal);background:#F3FAEC;pad
 .cr:last-child{border-right:none}
 .crl{height:54px;display:flex;align-items:center;justify-content:center;mix-blend-mode:multiply}
 .crl img{max-height:48px;width:auto;height:auto}
-.exin{display:flex;flex-direction:column;align-items:center;line-height:1;font-family:Poppins;font-weight:800;color:#0B3D91;font-size:22px}
+.exin{display:flex;flex-direction:column;align-items:center;line-height:1;font-family:Poppins,"Poppins Fallback","Poppins Fallback R";font-weight:800;color:#0B3D91;font-size:22px}
 .exin b{font-size:11px;letter-spacing:3px}
 .cr h3{font-size:14px;color:var(--navy);margin-top:6px;line-height:1.25}
 .cr h3 sup{font-size:9px}
@@ -372,7 +379,7 @@ nav.top .dd ul li.m2 a{font-size:14px;padding:7px 12px}
 @media (max-width:600px){.fbk-row{grid-template-columns:1fr}}
 /* Free books panel: one PRC tile with the three notes covers fanned */
 .fo-fan{position:relative;height:64px}.fo-fan img{position:absolute;top:2px;width:38px;height:auto}.fo-fan img:nth-child(1){left:-14px;transform:perspective(500px) rotateY(24deg) rotate(-8deg)}.fo-fan img:nth-child(2){left:0;z-index:1;transform:perspective(500px) rotateY(24deg)}.fo-fan img:nth-child(3){left:14px;z-index:2;transform:perspective(500px) rotateY(24deg) rotate(8deg)}
-  .cs-new{position:relative}.cs-new:before{content:"NEW";position:absolute;top:14px;right:-6px;background:#B42318;color:#fff;font:700 12px Inter,Arial;padding:4px 12px;border-radius:3px 0 0 3px;letter-spacing:1px;z-index:2}
+  .cs-new{position:relative}.cs-new:before{content:"NEW";position:absolute;top:14px;right:-6px;background:#B42318;color:#fff;font:700 12px Inter,"Inter Fallback","Inter Fallback R",Arial;padding:4px 12px;border-radius:3px 0 0 3px;letter-spacing:1px;z-index:2}
 
 /* MirakX nav, social icons, breadcrumbs, CISA lessons, CA strip */
 .logo img.mk{width:auto;height:36px;border:0;border-radius:8px;object-fit:contain}
@@ -417,7 +424,7 @@ nav.top .soc,.fgrid .soc{gap:8px}
 .lessons{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .lessons a{display:flex;gap:12px;align-items:baseline;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-weight:500}
 .lessons a:hover{border-color:var(--teal);color:var(--navy)}
-.lessons .no{flex:none;min-width:40px;font-family:Poppins,Segoe UI,Arial,sans-serif;font-weight:700;color:var(--teal)}
+.lessons .no{flex:none;min-width:40px;font-family:Poppins,"Poppins Fallback","Poppins Fallback R",Segoe UI,Arial,sans-serif;font-weight:700;color:var(--teal)}
 @media (min-width:900px){.lessons{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.lessonnav{grid-template-columns:1fr}.lessonnav .next{grid-column:1;text-align:left}}
 /* ca.mirakx.com: slim strip back to mirakx.com */

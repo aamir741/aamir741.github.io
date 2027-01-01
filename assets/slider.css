@@ -1,7 +1,7 @@
 /* shared hero slider: mirakx.com home and ca.mirakx.com */
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 26px;list-style:none}
 .chips li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:30px;padding:6px 14px;font-size:14px;color:#E6EEFA}
-.chips b{color:#9CD20C;font-family:Poppins,Segoe UI,Arial,sans-serif}
+.chips b{color:#9CD20C;font-family:Poppins,"Poppins Fallback","Poppins Fallback R",Segoe UI,Arial,sans-serif}
 .follow-row{display:flex;gap:14px;align-items:center;margin-top:26px;color:#C9D5E7;font-size:14px}
 .follow-row a{display:inline-flex;color:#fff;opacity:.85}
 .follow-row a:hover{opacity:1;color:#9CD20C}
@@ -77,7 +77,7 @@ header.hm-slider{padding:44px 0 26px;overflow:hidden}
 .mini-bar{height:10px;border-radius:5px;background:#E3EAF4;margin:0 0 12px;overflow:hidden}.mini-bar i{display:block;height:100%;background:#9CD20C}
 .mini-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:min(380px,100%);animation:hmfloat 5s ease-in-out infinite}
 .mini-list li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:center;background:#fff;color:#16233a;border-radius:14px;padding:12px 16px;box-shadow:0 12px 28px rgba(0,10,40,.4)}
-.mini-list b{color:#002A74;font-family:Poppins,Segoe UI,Arial,sans-serif}.mini-list span{font-size:13.5px;color:#4a5a73}
+.mini-list b{color:#002A74;font-family:Poppins,"Poppins Fallback","Poppins Fallback R",Segoe UI,Arial,sans-serif}.mini-list span{font-size:13.5px;color:#4a5a73}
 .mini-list em{font-style:normal;font-weight:700;font-size:13px;color:#137a3a}
 .mini-list:not(.caf) li{grid-template-columns:auto 1fr}
 .mini-list li:not(:has(em)) b{min-width:70px}
