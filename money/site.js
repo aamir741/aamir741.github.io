@@ -3,7 +3,7 @@
   const root = document.documentElement;
   const THEME_KEY = 'money.site.theme';
   const LANG_KEY = 'money.site.lang';
-  const TITLE = {"en": "MirakX Money: free money tracker app for Pakistan", "ur": "MirakX Money: پاکستان کے لیے مفت منی ٹریکر ایپ"};
+  const TITLE = {"en": "MirakX Money: Free Expense Tracker App for Pakistan, in Urdu", "ur": "MirakX Money: پاکستان کے لیے مفت منی ٹریکر ایپ"};
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode: this visit only */ } },
@@ -19,6 +19,10 @@
     root.dataset.theme = t;
     root.lang = lang;
     root.dir = lang === 'ur' ? 'rtl' : 'ltr';
+    // ?lang=ur is its own indexable page (hreflang): point canonical and og:url at it
+    const canon = document.querySelector('link[rel="canonical"]');
+    if (canon) { const base = canon.href.split('?')[0]; const url = urlLang === 'ur' ? base + '?lang=ur' : base;
+      canon.href = url; document.querySelector('meta[property="og:url"]')?.setAttribute('content', url); }
     document.title = root.dataset['title' + (lang === 'ur' ? 'Ur' : 'En')] || TITLE[lang];  // a sub-page sets its own titles on <html data-title-en/-ur>
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'dark' ? '#0b1325' : '#082e73'));
     document.querySelectorAll('img[data-alt-ur]').forEach((img) => {
