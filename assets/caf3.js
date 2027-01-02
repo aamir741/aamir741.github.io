@@ -1490,11 +1490,39 @@
       }, function (e) { btn.disabled = false; box.innerHTML = '<p class="qz-err">' + esc(e.message) + "</p>"; });
     }
 
+    // Messages and practice tasks from the student's teacher (set in the admin panel); nothing shows when there are none.
+    function inbox() {
+      fnCall("myInbox", { subject: SUBJECT }).then(function (d) {
+        if (d.tasks.length) {
+          var tb = document.createElement("div");
+          tb.className = "qz-card";
+          tb.innerHTML = '<h3 style="margin-top:0">My tasks</h3><p class="qz-note">Set by your teacher. Progress updates by itself as you answer MCQs in each chapter.</p>' +
+            d.tasks.map(function (t) {
+              var late = !t.done && Date.now() > t.deadline;
+              return '<div class="mk-paper"><span><b>Answer ' + t.n + " MCQs in " + (t.chapters.length > 1 ? "each of these chapters" : "this chapter") + "</b> · due " + new Date(t.deadline).toLocaleString() +
+                (t.note ? "<br>" + esc(t.note) : "") + "<br>" + t.chapters.map(function (c) {
+                  var got = Math.min(t.progress[c] || 0, t.n), ch = info[c];
+                  return (ch ? '<a class="qz-link" href="' + BASE + ch.slug + '/">Chapter ' + c + "</a>" : "Chapter " + c) + ": " + got + "/" + t.n + (got >= t.n ? " ✔" : "");
+                }).join(" · ") + "</span>" + (t.done ? "<b>Done ✔</b>" : late ? '<b class="qz-err">Deadline passed</b>' : "") + "</div>";
+            }).join("");
+          root.insertBefore(tb, root.firstChild);
+        }
+        if (d.messages.length) {
+          var mb = document.createElement("div");
+          mb.className = "qz-card";
+          mb.innerHTML = '<h3 style="margin-top:0">From your teacher</h3>' + d.messages.map(function (m) {
+            return '<div class="mk-paper"><span>' + esc(m.text).replace(/\n/g, "<br>") + "</span><small>" + new Date(m.at).toLocaleDateString() + "</small></div>";
+          }).join("");
+          root.insertBefore(mb, root.firstChild);
+        }
+      }, function () { /* an inbox problem must never hide the student's progress */ });
+    }
+
     // The readiness score is part of full access; free students see the full-access card.
     function start() {
       if (!ENDPOINT || !GCLIENT) return;
       if (!ready()) return register(root, start);
-      api(waitBox(root, "Loading your progress…"), { action: "me" }, "Sign in with Google to see your progress.").then(function (d) { render(d.attempts); assigned(root, start); },
+      api(waitBox(root, "Loading your progress…"), { action: "me" }, "Sign in with Google to see your progress.").then(function (d) { render(d.attempts); assigned(root, start); inbox(); },
         function (e) {
           if (e.code !== "locked") return failed(root, e, start);
           root.innerHTML = lockCard("Your exam readiness score is part of full access", "With full access, this page turns all your practice and " +

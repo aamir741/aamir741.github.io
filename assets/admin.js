@@ -183,17 +183,20 @@
       all(db.collection("submissions").where("subject", "==", s)),
       role === "owner" ? all(db.collection("admins")) : Promise.resolve([]),
       all(db.collection("bookLeads").where("subject", "==", s)),
+      all(db.collection("tasks").where("subject", "==", s)),
       Promise.all(MYSUBS.map(function (k) { return all(db.collection("enrollments").where("subject", "==", k).where("access", "==", "requested")); }))
-        .then(function (a) { return [].concat.apply([], a); })
+        .then(function (a) { return [].concat.apply([], a); }),
+      loadAreas()
     ]).then(function (r) {
       var users = {};
       r[1].forEach(function (u) { users[u._id] = u; });
       var x = { en: r[0], users: users, attempts: r[2], gradings: r[3], assignments: r[4], submissions: r[5], admins: r[6], book: {} };
       r[7].forEach(function (l) { x.book[l.email] = l; });
+      x.tasks = r[8];
       x.students = x.en.map(function (e) { var u = users[e.email] || {}; return Object.assign({}, u, { email: e.email, en: e }); });
       DS[s] = x;
       if (s === subject) D = x;
-      REQ = r[8];
+      REQ = r[9];
       badges();
     });
   }
@@ -635,38 +638,154 @@
   }
 
   // ---------------------------------------------------------------- students
+  // ---- preparation: the same readiness formula as the student's Progress page (analyse() in caf3.js)
+  var AREAS_BY = null;   // {subject: [{name, range, w, chs}]} from /assets/ca-areas.json (written by build_site.py)
+  function loadAreas() {
+    if (AREAS_BY) return Promise.resolve(AREAS_BY);
+    return fetch("/assets/ca-areas.json").then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; }).then(function (j) { return (AREAS_BY = j || {}); });
+  }
+  function analyse(hist, nch, areasDef) {
+    var st = {}, mcqTotal = 0, mcqRight = 0;
+    for (var c = 1; c <= nch; c++) st[c] = { mc: 0, mn: 0, sm: 0, sx: 0, sp: 0, all: 0, allR: 0 };
+    hist.forEach(function (a) {
+      var d = a.detail || {}, mcq = d.mcq;
+      if (!mcq && /^Chapter practice/.test(a.kind || "") && +a.chapters) { mcq = {}; mcq[+a.chapters] = [+a.correct || 0, +a.questions || 0]; }
+      Object.keys(mcq || {}).forEach(function (ch) {
+        var s = st[ch], v = mcq[ch];
+        mcqTotal += v[1]; mcqRight += v[0];
+        if (!s) return;
+        s.all += v[1]; s.allR += v[0];
+        if (s.mn < 60) { s.mc += v[0]; s.mn += v[1]; }
+      });
+      Object.keys(d.secb || {}).forEach(function (ch) {
+        var s = st[ch], v = d.secb[ch];
+        if (s && s.sp < 3) { s.sm += v[0]; s.sx += v[1]; s.sp++; }
+      });
+    });
+    var chapters = Object.keys(st).map(function (ch) {
+      var s = st[ch], mcq = s.mn ? s.mc / s.mn : null, sb = s.sx ? s.sm / s.sx : null;
+      var mastery = mcq != null && sb != null ? 0.6 * mcq + 0.4 * sb : mcq != null ? mcq : sb != null ? sb : 0;
+      var conf = Math.min(1, (s.mn + s.sp * 10) / 20);
+      return { ch: +ch, answered: s.all, mcq: mcq, sb: sb, mastery: mastery, eff: mastery * conf, started: s.all > 0 || s.sp > 0, enough: s.mn + s.sp * 10 >= 20 };
+    });
+    var defs = areasDef && areasDef.length ? areasDef : [{ name: "All chapters", range: "", w: 1, chs: chapters.map(function (c) { return c.ch; }) }];
+    var areas = defs.map(function (A) {
+      var v = chapters.filter(function (c) { return A.chs.indexOf(c.ch) >= 0; });
+      return { name: A.name, range: A.range, w: A.w, score: v.length ? v.reduce(function (t, c) { return t + c.eff; }, 0) / v.length : 0 };
+    });
+    var wsum = areas.reduce(function (t, a) { return t + a.w; }, 0) || 1;
+    return { chapters: chapters, areas: areas, readiness: Math.round(100 * areas.reduce(function (t, a) { return t + a.w * a.score; }, 0) / wsum),
+      mcqTotal: mcqTotal, mcqPct: mcqTotal ? Math.round(100 * mcqRight / mcqTotal) : null };
+  }
+  function chStatus(c) {
+    if (!c.started) return ["Not started", "blocked"];
+    if (c.mastery < 0.5) return ["Weak", "blocked"];
+    if (c.mastery >= 0.7 && c.enough) return ["Ready", "approved"];
+    return ["Building", "requested"];
+  }
+  var MOCK_RE = /^(MCQ-only mock|PRC mock|Mock Q1|Mock total|Assigned mock)/;
+  // everything the table and the status page show for one student, worked out once per load
+  function prep(s) {
+    D._prep = D._prep || {};
+    if (D._prep[s.email]) return D._prep[s.email];
+    var S = SUBJECTS[subject], att = D.attempts.filter(function (a) { return a.email === s.email; });
+    var an = analyse(att, S.chapters.length, (AREAS_BY || {})[subject]);
+    var papers = {};   // one row per mock paper: the marked total wins over its MCQ part
+    att.forEach(function (a) {
+      if (!MOCK_RE.test(a.kind || "")) return;
+      var code = /^Assigned mock/.test(a.kind) ? a.kind : a.kind.split(" ").pop(), cur = papers[code], total = /^(Mock total|Assigned|MCQ-only|PRC)/.test(a.kind);
+      if (!cur || (total && !cur.total)) papers[code] = { t: ts(a.t), pct: a.pct, kind: a.kind, total: total, code: code };
+    });
+    var mockList = Object.keys(papers).map(function (k) { return papers[k]; }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    var d30 = Date.now() - 30 * 864e5, daily = att.filter(function (a) { return a.kind === "Daily challenge"; });
+    var daily30 = daily.filter(function (a) { var t = ts(a.t); return t && t >= d30; });
+    var dl = s.en.daily || {}, today = pkt(Date.now()), yday = pkt(Date.now() - 864e5);
+    var last = att.length ? ts(att[0].t) : null;
+    return (D._prep[s.email] = { an: an, att: att, mocks: mockList, daily: daily, daily30: daily30.length,
+      dailyAvg: daily.length ? Math.round(daily.reduce(function (t, a) { return t + (a.pct || 0); }, 0) / daily.length) : null,
+      streak: dl.last === today || dl.last === yday ? dl.streak || 0 : 0, bestStreak: dl.best || 0, last: last,
+      notStarted: an.chapters.filter(function (c) { return !c.started; }).length });
+  }
+  function ranks() {   // rank by readiness among students who have practised at least once
+    if (D._rank) return D._rank;
+    var list = D.students.filter(function (s) { return prep(s).att.length; }).sort(function (a, b) { return prep(b).an.readiness - prep(a).an.readiness; });
+    var r = { n: list.length, of: {} };
+    list.forEach(function (s, i) { r.of[s.email] = i > 0 && prep(list[i - 1]).an.readiness === prep(s).an.readiness ? r.of[list[i - 1].email] : i + 1; });
+    return (D._rank = r);
+  }
+  function bar(p) { var cls = p >= 70 ? "" : p >= 50 ? "mid" : "bad"; return '<span class="rbar"><i class="' + cls + '" style="width:' + Math.max(2, p) + '%"></i></span> ' + p + "%"; }
+  function pct(v) { return v == null ? "—" : Math.round(v * 100) + "%"; }
+
   function students() {
+    if (!AREAS_BY) return loadAreas().then(students);
+    var R = ranks(), sortKey = "last", sortDir = -1, picked = {};
     app.innerHTML = '<h2>Students</h2><div class="tools"><input type="search" id="q" placeholder="Search name, email, phone, ICAP no., institute, city">' +
       '<select id="fa"><option value="">All access</option><option>approved</option><option>requested</option><option>free</option><option>blocked</option>' +
-      '<option value="idle">Never practised</option><option value="idle14">No practice in 14 days</option></select>' +
-      '<button class="btn" id="exp">Export CSV</button><span class="muted" id="cnt"></span></div><div class="card"><table id="tbl"></table></div>';
-    var last = {};
-    D.attempts.forEach(function (a) { var t = ts(a.t); if (t && (!last[a.email] || t > last[a.email])) last[a.email] = t; });
+      '<option value="idle">Never practised</option><option value="idle14">No practice in 14 days</option><option value="weak">Readiness under 50%</option></select>' +
+      '<button class="btn" id="exp">Export CSV</button><span class="muted" id="cnt"></span></div>' +
+      '<div class="tools" id="selbar"><span id="seln" class="muted">Tick students to message them or assign work.</span> <button class="btn" id="selmsg" disabled>✉ Message selected</button> <button class="btn" id="selasg" disabled>📝 Assign to selected</button></div>' +
+      '<div class="card" style="overflow-x:auto"><table id="tbl"></table></div>';
+    var COLS = [["name", "Student"], ["ready", "Readiness"], ["rank", "Rank"], ["mcq", "MCQs"], ["mock", "Mocks"], ["daily", "Daily challenge"], ["ns", "Chapters not started"], ["access", "Access"], ["last", "Last practice"]];
+    var val = {
+      name: function (s) { return (s.name || s.email).toLowerCase(); }, ready: function (s) { return prep(s).an.readiness; },
+      rank: function (s) { return -(R.of[s.email] || 1e9); }, mcq: function (s) { return prep(s).an.mcqTotal; }, mock: function (s) { return prep(s).mocks.length; },
+      daily: function (s) { return prep(s).daily30; }, ns: function (s) { return prep(s).notStarted; }, access: function (s) { return s.en.access || "free"; },
+      last: function (s) { return prep(s).last ? prep(s).last.getTime() : 0; }
+    };
     function filtered() {
       var q = $("#q").value.toLowerCase().trim(), fa = $("#fa").value;
       return D.students.filter(function (s) {
-        if (fa === "idle") { if (last[s.email]) return false; }
-        else if (fa === "idle14") { if (last[s.email] && last[s.email] >= Date.now() - 14 * 864e5) return false; }
+        var P = prep(s);
+        if (fa === "idle") { if (P.last) return false; }
+        else if (fa === "idle14") { if (P.last && P.last >= Date.now() - 14 * 864e5) return false; }
+        else if (fa === "weak") { if (!P.last || P.an.readiness >= 50) return false; }
         else if (fa && (s.en.access || "free") !== fa) return false;
         return !q || [s.name, s.email, s.phone, s.icapRegNo, s.institute, s.city].join(" ").toLowerCase().indexOf(q) >= 0;
-      }).sort(function (a, b) { return (last[b.email] || 0) - (last[a.email] || 0); });
+      }).sort(function (a, b) { var x = val[sortKey](a), y = val[sortKey](b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
+    }
+    function selbar() {
+      var n = Object.keys(picked).length;
+      $("#seln").textContent = n ? n + " selected" : "Tick students to message them or assign work.";
+      $("#selmsg").disabled = $("#selasg").disabled = !n;
     }
     function draw() {
       var rows = filtered();
       $("#cnt").textContent = rows.length + " students";
-      $("#tbl").innerHTML = "<tr><th>Student</th><th>Phone</th><th>ICAP reg. no.</th><th>Institute</th><th>City</th><th>Heard via</th><th>Book</th><th>Access</th><th>Last practice</th></tr>" +
+      $("#tbl").innerHTML = '<tr><th><input type="checkbox" id="all" title="Select all shown"></th>' + COLS.map(function (c) {
+        return '<th class="sort" data-k="' + c[0] + '">' + c[1] + (sortKey === c[0] ? (sortDir > 0 ? " ▲" : " ▼") : "") + "</th>"; }).join("") + "</tr>" +
         rows.map(function (s) {
-          return '<tr class="click" data-e="' + esc(s.email) + '"><td><b>' + esc(s.name) + "</b><br><span class=muted>" + esc(s.email) + "</span></td><td>" + esc(s.phone) +
-            "</td><td>" + esc(s.icapRegNo || "—") + "</td><td>" + esc(s.institute) + "</td><td>" + esc(s.city) + "</td><td>" + esc(s.source || (D.book[s.email] || {}).source || "—") + "</td><td>" + (D.book[s.email] ? "✅" : "") +
-            "</td><td>" + pill(s.en.access) + "</td><td>" + fmt(last[s.email]) + "</td></tr>";
+          var P = prep(s), m = P.mocks[0];
+          return '<tr class="click" data-e="' + esc(s.email) + '"><td><input type="checkbox" class="pick" value="' + esc(s.email) + '"' + (picked[s.email] ? " checked" : "") + "></td>" +
+            "<td><b>" + esc(s.name) + "</b><br><span class=muted>" + esc(s.email) + "<br>" + esc([s.institute, s.city].filter(Boolean).join(" · ")) + "</span></td>" +
+            '<td style="white-space:nowrap">' + (P.last ? bar(P.an.readiness) : '<span class="muted">—</span>') + "</td>" +
+            "<td>" + (R.of[s.email] ? "#" + R.of[s.email] + ' <span class="muted">of ' + R.n + "</span>" : "—") + "</td>" +
+            "<td>" + P.an.mcqTotal + (P.an.mcqPct != null ? '<br><span class="muted">' + P.an.mcqPct + "% right</span>" : "") + "</td>" +
+            "<td>" + P.mocks.length + (m && m.pct != null ? '<br><span class="muted">last ' + m.pct + "%</span>" : "") + "</td>" +
+            "<td>" + P.daily30 + ' <span class="muted">of last 30 days</span>' + (P.streak ? "<br>🔥 " + P.streak + "-day streak" : "") + "</td>" +
+            "<td>" + P.notStarted + ' <span class="muted">of ' + P.an.chapters.length + "</span></td>" +
+            "<td>" + pill(s.en.access) + "</td><td>" + fmt(P.last) + "</td></tr>";
         }).join("");
+      $("#all").checked = rows.length > 0 && rows.every(function (s) { return picked[s.email]; });
+      $("#all").onclick = function (e) { e.stopPropagation(); var on = this.checked; rows.forEach(function (s) { if (on) picked[s.email] = 1; else delete picked[s.email]; }); draw(); selbar(); };
+      document.querySelectorAll("#tbl th.sort").forEach(function (th) {
+        th.onclick = function () { var k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (k === "name" ? 1 : -1); sortKey = k; draw(); };
+      });
+      document.querySelectorAll("#tbl .pick").forEach(function (cb) {
+        cb.onclick = function (e) { e.stopPropagation(); if (cb.checked) picked[cb.value] = 1; else delete picked[cb.value]; selbar(); };
+      });
       document.querySelectorAll("#tbl tr.click").forEach(function (tr) { tr.onclick = function () { profile(tr.dataset.e); }; });
     }
     $("#q").oninput = draw;
     $("#fa").onchange = draw;
+    $("#selmsg").onclick = function () { messageMany(Object.keys(picked)); };
+    $("#selasg").onclick = function () { assignWork(Object.keys(picked)); };
     $("#exp").onclick = function () {
-      csv([["Name", "Email", "Phone", "ICAP reg. no.", "Institute", "City", "Heard via", "Study guide", "Access", "MCQs used", "Mock papers", "Last practice"]].concat(filtered().map(function (s) {
-        return [s.name, s.email, s.phone, s.icapRegNo, s.institute, s.city, s.source || (D.book[s.email] || {}).source || "", D.book[s.email] ? "Yes" : "", s.en.access, s.en.mcqsUsed || (s.en.seenM || []).length, s.en.mockPapers, last[s.email] ? last[s.email].toISOString() : ""];
+      csv([["Name", "Email", "Phone", "ICAP reg. no.", "Institute", "City", "Heard via", "Study guide", "Access", "Readiness %", "Rank", "MCQs answered", "MCQ % right",
+        "Mock papers", "Last mock %", "Daily challenges (30 days)", "Streak", "Chapters not started", "Last practice"]].concat(filtered().map(function (s) {
+        var P = prep(s);
+        return [s.name, s.email, s.phone, s.icapRegNo, s.institute, s.city, s.source || (D.book[s.email] || {}).source || "", D.book[s.email] ? "Yes" : "", s.en.access,
+          P.last ? P.an.readiness : "", R.of[s.email] || "", P.an.mcqTotal, P.an.mcqPct == null ? "" : P.an.mcqPct, P.mocks.length, P.mocks[0] && P.mocks[0].pct != null ? P.mocks[0].pct : "",
+          P.daily30, P.streak, P.notStarted, P.last ? P.last.toISOString() : ""];
       })), "students-" + subject + ".csv");
     };
     draw();
@@ -680,33 +799,141 @@
   }
 
   function profile(email) {
+    if (!AREAS_BY) return loadAreas().then(function () { profile(email); });
     var s = D.students.filter(function (x) { return x.email === email; })[0];
     if (!s) return;
-    var att = D.attempts.filter(function (a) { return a.email === email; });
+    var S = SUBJECTS[subject], P = prep(s), R = ranks(), att = P.att, names = {};
+    S.chapters.forEach(function (c) { names[c[0]] = c[1]; });
     var gr = D.gradings.filter(function (g) { return g.email === email; });
     var sub = D.submissions.filter(function (x) { return x.email === email; });
+    var tasks = (D.tasks || []).filter(function (t) { return (t.emails || []).indexOf(email) >= 0; }).sort(function (a, b) { return b.created - a.created; });
     var titles = {}; D.assignments.forEach(function (a) { titles[a._id] = a.title; });
+    var hist = att.map(function (a) { return { t: (ts(a.t) || new Date(0)).getTime(), kind: a.kind, chapters: a.chapters, questions: a.questions, detail: a.detail }; });
+    var groups = { "Not started": [], Weak: [], Building: [], Ready: [] };
+    P.an.chapters.forEach(function (c) { groups[chStatus(c)[0]].push(c.ch); });
     var d = drawer("<h2>" + esc(s.name) + "</h2><p>" + esc(email) + " · " + esc(s.phone) + "<br>" + esc(s.institute) + " · " + esc(s.city) +
       "<br>ICAP reg. no.: <b>" + esc(s.icapRegNo || "not given") + "</b></p><p style=\"margin:10px 0\">" + pill(s.en.access) +
       (s.en.approvedAt ? ' <span class="muted">approved ' + fmt(s.en.approvedAt) + (s.en.approvedBy ? " by " + esc(s.en.approvedBy) : "") + "</span>" : "") + "</p>" +
-      "<p>" + accessButtons(s) + ' <button class="btn" id="msg1">✉ Message this student</button></p>' +
+      '<p><button class="btn primary" id="asg1">📝 Assign work</button> <button class="btn" id="msg1">✉ Message this student</button> ' + accessButtons(s) + "</p>" +
+      "<h3>Preparation status</h3>" +
+      '<div class="kpis">' + kpi(P.last ? P.an.readiness + "%" : "—", "Readiness") + kpi(R.of[email] ? "#" + R.of[email] + " of " + R.n : "—", "Rank in " + esc(S.short)) +
+        kpi(P.an.mcqTotal, "MCQs answered") + kpi(P.an.mcqPct == null ? "—" : P.an.mcqPct + "%", "MCQs right") + kpi(P.mocks.length, "Mock papers") +
+        kpi(P.daily.length, "Daily challenges") + kpi(P.streak, "Day streak") + kpi(fmt(P.last) || "never", "Last practice") + "</div>" +
+      '<p class="muted">Same score the student sees on their Progress page: recent MCQ and written results per chapter, weighted by syllabus area. A chapter needs about 20 answers to count fully.</p>' +
+      P.an.areas.map(function (a) { return '<div class="hbar"><span>' + esc(a.name) + (a.range ? " (" + esc(a.range) + ")" : "") + "</span><i class=\"" + (a.score >= 0.7 ? "" : a.score >= 0.5 ? "mid" : "bad") +
+        '" style="width:' + Math.max(1, a.score * 100) + '%"></i><b>' + Math.round(a.score * 100) + "%</b></div>"; }).join("") +
+      '<p style="margin-top:10px">' + ["Not started", "Weak", "Building", "Ready"].map(function (k) {
+        return "<b>" + k + ":</b> " + (groups[k].length ? "Ch " + groups[k].join(", ") : "none"); }).join("<br>") + "</p>" +
+      "<table><tr><th>Chapter</th><th>MCQs answered</th><th>MCQs right</th><th>Written</th><th>Status</th></tr>" + P.an.chapters.map(function (c) {
+        var st = chStatus(c);
+        return "<tr><td>" + c.ch + ". " + esc(names[c.ch] || "") + "</td><td>" + c.answered + "</td><td>" + pct(c.mcq) + "</td><td>" + pct(c.sb) + '</td><td><span class="pill ' + st[1] + '">' + st[0] + "</span></td></tr>";
+      }).join("") + "</table>" +
+      "<h3>Work assigned</h3>" + (tasks.length || sub.length ? "<table><tr><th>Work</th><th>Set</th><th>Deadline</th><th>Progress</th><th></th></tr>" +
+        tasks.map(function (t) {
+          var pr = taskProgressOf(t, hist), done = t.chapters.every(function (c) { return (pr[c] || 0) >= t.n; });
+          return "<tr><td><b>Practice:</b> " + t.n + " MCQs · Ch " + t.chapters.join(", ") + (t.note ? '<br><span class="muted">' + esc(t.note) + "</span>" : "") + "</td><td>" + fmt(t.created) + "<br><span class=muted>" + esc(t.createdBy) + "</span></td><td>" + fmt(t.deadline) +
+            "</td><td>" + (done ? '<span class="pill approved">Done</span>' : t.chapters.map(function (c) { return "Ch " + c + ": " + Math.min(pr[c] || 0, t.n) + "/" + t.n; }).join("<br>")) +
+            "</td><td>" + (t.active ? '<button class="btn" data-tclose="' + t._id + '">Close</button>' : '<span class="muted">closed</span>') + "</td></tr>";
+        }).join("") +
+        sub.map(function (x) {
+          return "<tr><td><b>Mock:</b> " + esc(titles[x.assignment] || x.assignment) + "</td><td></td><td></td><td>" + (x.submitted ? (x.max ? x.total + "/" + x.max + " (" + x.pct + "%)" : "submitted") : "started, not submitted") + "</td><td></td></tr>";
+        }).join("") + "</table>" : '<p class="muted">Nothing assigned yet.</p>') +
       ((s.en.messages || []).length ? "<h3>Messages sent</h3><ul style=\"margin:0 0 0 18px\">" + s.en.messages.slice(-5).reverse().map(function (m) {
         return "<li>" + fmt(m.at) + " · " + esc(m.by) + "<br><span class=muted>" + esc(m.text) + "</span></li>"; }).join("") + "</ul>" : "") +
-      "<h3>Usage</h3><p>" + (s.en.mcqsUsed || (s.en.seenM || []).length || 0) + " MCQs seen · " + (s.en.mockPapers || 0) + " mock papers · " + att.length + " attempts</p>" +
-      "<h3>Assigned mocks</h3>" + (sub.length ? "<table><tr><th>Mock</th><th>Submitted</th><th>Score</th></tr>" + sub.map(function (x) {
-        return "<tr><td>" + esc(titles[x.assignment] || x.assignment) + "</td><td>" + (x.submitted ? fmt(x.submitted) : "started, not submitted") + "</td><td>" +
-          (x.max ? x.total + "/" + x.max + " (" + x.pct + "%)" : "—") + "</td></tr>";
-      }).join("") + "</table>" : '<p class="muted">None.</p>') +
+      "<h3>Mock papers</h3>" + (P.mocks.length ? "<table><tr><th>When</th><th>Paper</th><th>Score</th></tr>" + P.mocks.map(function (m) {
+        return "<tr><td>" + fmt(m.t) + "</td><td>" + esc(m.kind) + "</td><td>" + (m.pct == null ? "—" : m.pct + "%") + "</td></tr>"; }).join("") + "</table>" : '<p class="muted">None.</p>') +
+      "<h3>Daily challenge</h3><p>" + P.daily.length + " done · " + P.daily30 + " in the last 30 days · current streak " + P.streak + " · best " + P.bestStreak +
+        (P.dailyAvg != null ? " · average " + P.dailyAvg + "%" : "") + "</p>" +
       "<h3>AI-graded papers</h3>" + (gr.length ? "<table><tr><th>When</th><th>Paper</th><th>Marks</th><th></th></tr>" + gr.map(function (g) {
         return "<tr><td>" + fmt(g.created) + "</td><td>" + esc(g.paper) + "</td><td>" + g.marks + "/" + g.max + '</td><td><button class="btn" data-g="' + g._id + '">Review</button></td></tr>';
       }).join("") + "</table>" : '<p class="muted">None.</p>') +
-      "<h3>Attempts</h3>" + (att.length ? "<table><tr><th>When</th><th>Type</th><th>Chapters</th><th>Mode</th><th>Score</th></tr>" + att.slice(0, 200).map(function (a) {
+      "<h3>All attempts</h3>" + (att.length ? "<table><tr><th>When</th><th>Type</th><th>Chapters</th><th>Mode</th><th>Score</th></tr>" + att.slice(0, 200).map(function (a) {
         return "<tr><td>" + fmt(a.t) + "</td><td>" + esc(a.kind) + "</td><td>" + esc(a.chapters) + "</td><td>" + esc(a.mode) + "</td><td>" +
           (a.questions ? a.correct + "/" + a.questions + " (" + a.pct + "%)" : "—") + "</td></tr>";
       }).join("") + "</table>" : '<p class="muted">None.</p>'));
     wireAccess(d);
     $("#msg1", d).onclick = function () { messageOne(email); };
+    $("#asg1", d).onclick = function () { assignWork([email], groups["Not started"].concat(groups.Weak)); };
     d.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { review("grading", b.dataset.g); }; });
+    d.querySelectorAll("[data-tclose]").forEach(function (b) {
+      b.onclick = function () {
+        if (!confirmBox("Close this task? The student will no longer see it.")) return;
+        b.disabled = true;
+        call("closeTask", { id: b.dataset.tclose }).then(function () { return reload(); }).then(function () { profile(email); }, function (e) { alertBox(e.message); b.disabled = false; });
+      };
+    });
+  }
+
+  // MCQs answered per task chapter since the task was set (same rule as taskProgress() in firebase/functions/logic.js)
+  function taskProgressOf(task, hist) {
+    var out = {};
+    task.chapters.forEach(function (c) { out[c] = 0; });
+    hist.forEach(function (a) {
+      if (!(a.t >= task.created)) return;
+      var mcq = (a.detail || {}).mcq;
+      if (!mcq && /^Chapter practice/.test(a.kind || "") && +a.chapters) { mcq = {}; mcq[+a.chapters] = [0, +a.questions || 0]; }
+      Object.keys(mcq || {}).forEach(function (ch) { if (ch in out) out[ch] += +(mcq[ch] || [])[1] || 0; });
+    });
+    return out;
+  }
+
+  function nameList(emails) {
+    return emails.map(function (e) { var s = D.students.filter(function (x) { return x.email === e; })[0]; return esc((s && s.name) || e); }).join(", ");
+  }
+
+  // one message to several chosen students: emailed (BCC) and shown on each student's Progress page
+  function messageMany(emails) {
+    if (emails.length === 1) return messageOne(emails[0]);
+    var d = drawer("<h2>Message " + emails.length + " students</h2><p class=muted>" + nameList(emails) + " · " + esc(SUBJECTS[subject].short) + "</p>" +
+      '<textarea id="mmt2" rows="7" maxlength="1500" style="width:100%" placeholder="Write your message"></textarea>' +
+      '<p class="muted">Sent by email (students do not see each other\'s addresses) and shown under "From your teacher" on their Progress page.</p>' +
+      '<p><button class="btn primary" id="mms2">Send</button> <span id="mmr2"></span></p>');
+    $("#mms2", d).onclick = function () {
+      var btn = this, text = $("#mmt2", d).value.trim();
+      if (!text) return ($("#mmr2", d).innerHTML = '<span class="err">Write a message.</span>');
+      btn.disabled = true;
+      call("messageStudents", { subject: subject, emails: emails, text: text }).then(function (r) {
+        $("#mmr2", d).innerHTML = '<span class="ok">Saved for ' + r.saved + " students · emailed " + r.sent + ".</span>";
+        D.students.forEach(function (s) { if (emails.indexOf(s.email) >= 0) (s.en.messages = s.en.messages || []).push({ at: Date.now(), by: me, text: text }); });
+      }, function (er) { $("#mmr2", d).innerHTML = '<span class="err">' + esc(er.message) + "</span>"; btn.disabled = false; });
+    };
+  }
+
+  // assign a practice task (n MCQs per chapter) or a mock paper to one or more chosen students
+  function assignWork(emails, tick) {
+    var S = SUBJECTS[subject], def = new Date(Date.now() + 7 * 864e5); def.setHours(23, 59, 0, 0);
+    var local = new Date(def.getTime() - def.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    tick = tick || [];
+    var d = drawer("<h2>Assign work</h2><p class=muted>To " + (emails.length === 1 ? nameList(emails) : emails.length + " students: " + nameList(emails)) + " · " + esc(S.short) + "</p><div class=\"form\">" +
+      '<label>Type<select id="awt"><option value="task">Practice task: MCQs in each chapter</option><option value="mcq">Mock paper: MCQs only</option><option value="full">Mock paper: ' +
+        (S.prc ? "PRC exam pattern" : "full ICAP paper (MCQs + written, AI-marked)") + "</option></select></label>" +
+      '<label id="awnw">MCQs per chapter<input id="awn" type="number" min="5" max="200" value="20"></label>' +
+      '<label id="awmw" hidden>Number of MCQs<input id="awm" type="number" min="5" max="100" value="30"></label>' +
+      '<label id="awtw" hidden>Mock title<input id="awti" maxlength="120" placeholder="e.g. Revision test: weak chapters"></label>' +
+      '<label>Deadline<input id="awd" type="datetime-local" value="' + local + '"></label>' +
+      '<label id="awnotew">Note for the student (optional)<input id="awnote" maxlength="500" placeholder="e.g. Read the chapter summary first"></label></div>' +
+      '<h3>Chapters</h3>' + (tick.length ? '<p class="muted">Weak and not-started chapters are ticked for you.</p>' : "") + '<div class="chips" id="awch">' + S.chapters.map(function (c) {
+        return '<label><input type="checkbox" value="' + c[0] + '"' + (tick.indexOf(c[0]) >= 0 ? " checked" : "") + "> Ch " + c[0] + " " + esc(c[1]) + "</label>"; }).join("") + "</div>" +
+      '<p style="margin-top:14px"><button class="btn primary" id="awgo">Assign and email</button> <span id="awr"></span></p>');
+    $("#awt", d).onchange = function () {
+      var task = this.value === "task";
+      $("#awnw", d).hidden = $("#awnotew", d).hidden = !task; $("#awtw", d).hidden = task; $("#awmw", d).hidden = this.value !== "mcq";
+    };
+    $("#awgo", d).onclick = function () {
+      var type = $("#awt", d).value, chs = [].map.call(d.querySelectorAll("#awch input:checked"), function (i) { return +i.value; });
+      var dl = new Date($("#awd", d).value).getTime(), out = $("#awr", d), btn = this;
+      if (!chs.length) return (out.innerHTML = '<span class="err">Tick at least one chapter.</span>');
+      if (!(dl > Date.now())) return (out.innerHTML = '<span class="err">The deadline must be in the future.</span>');
+      if (type !== "task" && !$("#awti", d).value.trim()) return (out.innerHTML = '<span class="err">Add a title.</span>');
+      btn.disabled = true;
+      var job = type === "task"
+        ? call("createTask", { subject: subject, emails: emails, chapters: chs, n: +$("#awn", d).value, note: $("#awnote", d).value.trim(), deadline: dl })
+            .then(function (r) { return "Task set for " + r.students + " student" + (r.students === 1 ? "" : "s") + " · emailed " + r.sent + "."; })
+        : call("createAssignment", { subject: subject, title: $("#awti", d).value.trim(), type: type, n: +$("#awm", d).value, chapters: chs, target: { kind: "emails", emails: emails }, deadline: dl })
+            .then(function (r) { return "Mock assigned · emailed " + r.emailed + "."; });
+      job.then(function (msg) { return reload().then(function () { out.innerHTML = '<span class="ok">' + esc(msg) + "</span>"; }); },
+        function (e) { out.innerHTML = '<span class="err">' + esc(e.message) + "</span>"; btn.disabled = false; });
+    };
   }
 
   // an email to one student in the current subject (owner and helpers); replies go to the owner's inbox
